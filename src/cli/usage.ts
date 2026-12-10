@@ -3,6 +3,7 @@ import { COLUMNS, OPENCODE_SERVER_MODES, SPEEDS, type Speed } from "../shared/ty
 import { isSpeed } from "../shared/speed.ts";
 import { parseOpencodeServerInput } from "../shared/opencode.ts";
 import { escapeControlChars, escapeFreeText } from "../shared/terminal-text.ts";
+import { SSH_USAGE } from "./commands/ssh.ts";
 import { c, errln } from "./output.ts";
 
 const COLUMN_IDS = COLUMNS.map((col) => col.id).join(", ");
@@ -512,6 +513,7 @@ export const USAGE: Record<string, string> = {
   background off    Turn off "Keep Agetor running in the background". Only the
                     Agetor app can turn it on.`,
 
+  ssh: SSH_USAGE,
   remote: COMPANION_ENABLED
     ? `usage: agetor remote [status | off | devices | revoke <device> | revoke-all --yes | log [--limit N]]
 
