@@ -37,6 +37,7 @@ jobs:
     timeout-minutes: 60
     env:
       GITHUB_TOKEN: ${{ github.token }}
+      AGETOR_WINDOWS_RELEASE_REPOSITORY: ${{ github.repository }}
       REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,13 +73,9 @@ jobs:
           bun run build:cli
           exit $LASTEXITCODE
 
-      - name: Verify the CLI checksum
+      - name: Smoke-test built Windows installer and CLI
         shell: pwsh
-        run: |
-          $expected = ((Get-Content artifacts-win/agetor-cli-windows-x64.exe.sha256 -Raw).Trim() -split '\s+')[0]
-          $actual = (Get-FileHash artifacts-win/agetor-cli-windows-x64.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($expected.ToLowerInvariant() -ne $actual) { throw "CLI SHA-256 mismatch" }
-          Write-Host "CLI SHA-256 $actual"
+        run: ./scripts/smoke-windows.ps1
 
       - name: Publish release assets
         shell: pwsh

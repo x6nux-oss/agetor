@@ -213,9 +213,11 @@ jobs:
         run: bun scripts/test-ci.ts --shard ${{ matrix.shard }}/4 --workers 3 --unit-timeout-ms 180000
 
   windows-test:
-    name: windows (test:win)
+    name: windows (tests, package and install smoke)
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
+    env:
+      AGETOR_WINDOWS_RELEASE_REPOSITORY: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -234,6 +236,29 @@ jobs:
 
       - name: Windows cross-platform gate
         run: bun run test:win
+
+      - name: Test Windows distribution helpers
+        run: bun test ./scripts/windows-distribution.test.ts
+
+      - name: Build Windows desktop and CLI (no release)
+        shell: pwsh
+        run: |
+          bun run build:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run build:cli
+          exit $LASTEXITCODE
+
+      - name: Smoke-test built Windows installer and CLI
+        shell: pwsh
+        run: ./scripts/smoke-windows.ps1
+
+      - name: Store tested Windows download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: agetor-windows-x64
+          path: artifacts-win/*
+          if-no-files-found: error
+          retention-days: 7
 
   # Required status check aggregator: branch protection pins `check`.
   check:

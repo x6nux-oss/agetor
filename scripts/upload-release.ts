@@ -24,7 +24,9 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { ARTIFACTS_DIR } from "./artifacts-dir.ts";
 
-const REPO = "alamops/agetor";
+import { windowsReleaseRepository } from "./windows-distribution.ts";
+
+const REPO = process.platform === "win32" ? windowsReleaseRepository() : "alamops/agetor";
 const API = "https://api.github.com";
 const VERSION = (await Bun.file("package.json").json()).version as string;
 const TAG = `v${VERSION}`;
@@ -169,6 +171,7 @@ async function main() {
   };
   const win = {
     exe: files.find((f) => f === "Agetor.exe"),
+    checksum: files.find((f) => f === "Agetor.exe.sha256"),
     zip: files.find((f) => /^stable-win-x64-Agetor-Setup.*\.zip$/.test(f))
       ?? files.find((f) => f === "Agetor-win-x64.zip"),
     tar: files.find((f) => f === "stable-win-x64-Agetor.tar.zst"),
@@ -185,6 +188,7 @@ async function main() {
   }
   if (hasWin) {
     if (!win.exe) missing.push("Windows GUI app (Agetor.exe)");
+    if (!win.checksum) missing.push("Windows GUI app SHA-256");
     if (!win.zip) missing.push("Windows installer (.zip)");
     if (!win.tar) missing.push("Windows update bundle (Agetor.tar.zst)");
     if (!win.update) missing.push("Windows update.json");
@@ -211,7 +215,7 @@ async function main() {
     );
   }
 
-  const platformAssets = [mac.dmg, mac.tar, mac.update, win.exe, win.zip, win.tar, win.update].filter(
+  const platformAssets = [mac.dmg, mac.tar, mac.update, win.exe, win.checksum, win.zip, win.tar, win.update].filter(
     (n): n is string => !!n,
   );
   const toUpload = [...platformAssets, ...cliAssets].map((n) => join(artifactsDir, n));

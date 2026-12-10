@@ -13,7 +13,7 @@ so a Windows and a macOS build of one checkout never overwrite each other.
   (`stable-win-x64-Agetor.tar.zst`) and `stable-win-x64-update.json`. It fails
   loudly if the updater tarball is missing, because Windows auto-update would
   otherwise 404.
-- **`Agetor.exe` is the primary download.** It is a GUI WinExe with the inner
+- **`Agetor.exe` is the primary download.** The build also emits its SHA-256 sidecar. It is a GUI WinExe with the inner
   extractor, app archive and metadata embedded; double-clicking installs and
   launches the app with no console and no adjacent files.
 - The zip's `Agetor-Setup.exe` is the same GUI wrapper with the payload beside
@@ -35,7 +35,11 @@ so a Windows and a macOS build of one checkout never overwrite each other.
   (SmartScreen prompts once on first install). It runs from
   `workflow_dispatch` or from a throwaway `windows-build-*` tag push (for
   environments that have git push access but no API token); it always
-  publishes to `v<package.json version>`.
+  publishes to `v<package.json version>`. Windows CI and release builds use
+  `AGETOR_WINDOWS_RELEASE_REPOSITORY` to point the updater, generated
+  `install.ps1` and release uploader at the workflow repository instead of
+  upstream. A local Windows build defaults to upstream unless the variable
+  is supplied explicitly; macOS keeps its existing behavior.
 - **Published:** `v1.2.4` now carries `Agetor.exe`, the GUI installer zip,
   `stable-win-x64-Agetor.tar.zst`, `stable-win-x64-update.json`,
   `agetor-cli-windows-x64.exe` (+ SHA-256), `core-worker.js` (+ SHA-256) and
@@ -155,7 +159,14 @@ macOS keeps the full suite. Windows has two layers:
 - `bun run test:win` is the Windows gate: platform/command resolution, capture,
   core spawn, worktrees, agents, notifier, background derivation, route policy
   and the app bar. It must stay green. CI runs it on `windows-latest` in the
-  `windows (test:win)` job; `Release Windows` builds the installer there.
+  Windows job, then builds and installs `Agetor.exe` in the disposable
+  runner. The smoke test checks both binary checksums and release metadata,
+  launches the installed GUI wrapper's app, and uses the standalone CLI to
+  list tasks against that app's isolated loopback core. CI uploads the
+  tested package as `agetor-windows-x64` (an Actions artifact, not a
+  release); `Release Windows` applies the same smoke test before publishing.
+  This checks startup and the SQLite-backed CLI route, not rendering or
+  interactive agent behavior.
 - Plain `bun test` runs every cross-platform suite. Suites that depend on
   POSIX-only fixtures (`/bin/sh` script stubs, tmux sockets, ssh stubs, POSIX
   permissions/symlink assumptions, `/tmp` paths) skip explicitly on win32 with

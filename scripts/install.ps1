@@ -40,12 +40,19 @@ try {
   Move-Item -Force (Join-Path $tmp $asset) $target
   Write-Host "Installed $target"
 
-  $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+  # A fresh account can have no user-level PATH. Do not insert a leading
+  # semicolon/empty entry or remove any existing PATH entries.
+  $userPath = [string] [Environment]::GetEnvironmentVariable("Path", "User")
   if (($userPath -split ";") -notcontains $installDir) {
-    [Environment]::SetEnvironmentVariable("Path", ($userPath.TrimEnd(";") + ";" + $installDir), "User")
-    Write-Host "Added $installDir to the user PATH (open a new terminal)."
+    $updatedUserPath = if ($userPath.TrimEnd(";")) { $userPath.TrimEnd(";") + ";" + $installDir } else { $installDir }
+    [Environment]::SetEnvironmentVariable("Path", $updatedUserPath, "User")
+    Write-Host "Added $installDir to the user PATH."
+  }
+  if (($env:Path -split ";") -notcontains $installDir) {
+    $env:Path = "$installDir;$env:Path"
   }
   & $target --version
+  if ($LASTEXITCODE -ne 0) { throw "The installed Agetor CLI did not start (exit $LASTEXITCODE)." }
 } finally {
   Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 }

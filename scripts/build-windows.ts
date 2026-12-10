@@ -29,6 +29,11 @@ if (process.platform !== "win32") {
   process.exit(1);
 }
 
+if (process.arch !== "x64") {
+  console.error("[build:win] the Windows desktop release currently targets x64 and requires x64 Bun.");
+  process.exit(1);
+}
+
 const CANARY = process.argv.includes("--canary");
 process.env.AGETOR_RELEASE_BUILD = "1";
 
@@ -126,7 +131,10 @@ async function wrapWindowsInstaller(channel: string): Promise<void> {
     nodePath.resolve("scripts/windows-installer-gui.cs"),
   ]);
   if (code !== 0) process.exit(code);
-  copyFileSync(portable, nodePath.join(ARTIFACTS_DIR, "Agetor.exe"));
+  const portableAsset = nodePath.join(ARTIFACTS_DIR, "Agetor.exe");
+  copyFileSync(portable, portableAsset);
+  const digest = new Bun.CryptoHasher("sha256").update(await Bun.file(portableAsset).arrayBuffer()).digest("hex");
+  await Bun.write(`${portableAsset}.sha256`, `${digest}  Agetor.exe\n`);
 
   rmSync(stage, { recursive: true, force: true });
   console.log(`[build:win] wrapped installer → ${zipPath}`);
@@ -166,16 +174,17 @@ const { readdir, copyFile } = await import("node:fs/promises");
 const path = await import("node:path");
 const artifacts = ARTIFACTS_DIR;
 const files = await readdir(artifacts).catch(() => [] as string[]);
-const zip = files.find((f) => /^[^-]+-win-x64-Agetor-Setup.*\.zip$/.test(f));
-if (zip) {
-  await copyFile(path.join(artifacts, zip), path.join(artifacts, "Agetor-win-x64.zip"));
-}
+const zip = `${channel}-win-x64-Agetor-Setup.zip`;
 const tar = `${channel}-win-x64-Agetor.tar.zst`;
-if (!files.includes(tar)) {
-  console.error(`[build:win] missing ${tar} in artifacts/ — Windows auto-update would 404`);
-  process.exit(1);
+const manifest = `${channel}-win-x64-update.json`;
+for (const name of [zip, tar, manifest]) {
+  if (!files.includes(name) || Bun.file(path.join(artifacts, name)).size === 0) {
+    console.error(`[build:win] missing or empty ${name} in ${artifacts}`);
+    process.exit(1);
+  }
 }
-console.log(`[build:win] staged ${tar} and ${zip ? "Agetor-win-x64.zip" : "no installer zip"}`);
+await copyFile(path.join(artifacts, zip), path.join(artifacts, "Agetor-win-x64.zip"));
+console.log(`[build:win] staged ${tar}, ${manifest} and Agetor-win-x64.zip`);
 
 code = await run(["bun", "scripts/rename-dmg.ts"]);
 process.exit(code);

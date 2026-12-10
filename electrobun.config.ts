@@ -1,5 +1,6 @@
 import type { ElectrobunConfig } from "electrobun";
 import { buildFlagDefines } from "./src/shared/build-flags.ts";
+import { windowsDownloadBase } from "./scripts/windows-distribution.ts";
 
 export default {
   app: {
@@ -21,7 +22,9 @@ export default {
     // Resources/version.json, and Updater.checkForUpdate() fetches
     // <baseUrl>/<channel>-macos-arm64-update.json from there. Filenames stay
     // identical across releases so the redirect resolves cleanly each time.
-    baseUrl: "https://github.com/alamops/agetor/releases/latest/download",
+    baseUrl: process.platform === "win32"
+      ? windowsDownloadBase()
+      : "https://github.com/alamops/agetor/releases/latest/download",
     // Delta patches carry forward old-hash → new-hash diffs; turning them on
     // means scripts/upload-release.ts must also reupload previous releases'
     // .patch files into the new release (GitHub's "latest" URL only serves
