@@ -86,10 +86,16 @@ export function onSystemLanguageChange(): void {
   syncDocumentLocale();
   for (const listener of [...subscribers]) listener();
 }
+/** English message key in module metadata; render it with uiText/useTranslations. */
+export function deferredUiText<const Key extends string>(key: Key): Key {
+  return key;
+}
 export function uiText(message: string, values?: MessageValues): string {
   return translate(getLocale(), message, values);
 }
 export function uiPlural(count: number, singular: string, plural: string, values: MessageValues = {}): string {
-  const locale = getLocale();
+  return pluralText(getLocale(), count, singular, plural, values);
+}
+export function pluralText(locale: Locale, count: number, singular: string, plural: string, values: MessageValues = {}): string {
   return translate(locale, new Intl.PluralRules(locale).select(count) === "one" ? singular : plural, { ...values, count });
 }

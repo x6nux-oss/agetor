@@ -368,7 +368,7 @@ export function DictationSection() {
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
-          placeholder={"One word or phrase per line, for example\nKubernetes\nPaulo Henrique"}
+          placeholder={agtText("One word or phrase per line, for example\nKubernetes\nPaulo Henrique")}
           aria-describedby="dictation-words-description"
           className="resize-y font-mono text-xs"
           onFocus={() => {
@@ -392,7 +392,7 @@ export function DictationSection() {
           data-testid="dictation-words-count"
           aria-live="polite"
         >
-          {draftWords.length} of {DICTATION_MAX_WORDS}{" " + agtText("words")}{pending.words ? agtText(" · Saving…") : ""}
+          {agtText("{count} of {max} words", { count: draftWords.length, max: DICTATION_MAX_WORDS })}{pending.words ? agtText(" · Saving…") : ""}
         </p>
         {wordsFailed && pending.words === undefined ? (
           <Button size="sm" variant="outline" data-testid="dictation-words-retry" onClick={() => void commitWords(false)}>

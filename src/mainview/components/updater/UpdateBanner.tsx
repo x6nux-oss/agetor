@@ -39,8 +39,8 @@ export function UpdateBanner({ snapshot, onChange }: Props) {
         ? `Restart and update to v${snapshot.version}?`
         : "Restart and update Agetor?",
       description:
-        "Any running agents will be interrupted. Their work is preserved in the task history — you can pick up from where they stopped after the restart.",
-      confirmLabel: "Restart now",
+        agtText("Any running agents will be interrupted. Their work is preserved in the task history — you can pick up from where they stopped after the restart."),
+      confirmLabel: agtText("Restart now"),
       variant: "default",
     });
     if (!ok) return;
@@ -71,10 +71,10 @@ export function UpdateBanner({ snapshot, onChange }: Props) {
       <span className="min-w-0 flex-1">
         <span className="font-medium text-foreground">
           {snapshot.version
-            ? `Agetor v${snapshot.version} is ready to install.`
-            : "An update is ready to install."}
+            ? agtText("Agetor v{arg1} is ready to install.", { arg1: String(snapshot.version) })
+            : agtText("An update is ready to install.")}
         </span>{" "}
-        <span className="text-muted-foreground">Restart Agetor to apply.</span>
+        <span className="text-muted-foreground">{agtText("Restart Agetor to apply.")}</span>
       </span>
       <Button
         variant="outline"
@@ -86,7 +86,7 @@ export function UpdateBanner({ snapshot, onChange }: Props) {
         {busy ? (
           <RefreshCw className="mr-1 size-3 animate-spin" />
         ) : null}
-        Restart now
+        {agtText("Restart now")}
       </Button>
       <button
         type="button"

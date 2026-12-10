@@ -1,3 +1,4 @@
+import { uiText } from "../i18n/locale";
 /**
  * The dictation state machine, one per window (docs/plans/agetor-whisper.md
  * §3.11, §7.1 to §7.4).
@@ -184,7 +185,7 @@ function problem(text: string, action?: DictationNotice["action"]): number {
 function captureProblem(code: CaptureErrorCode): void {
   switch (code) {
     case "denied":
-      problem(TEXT.denied, { label: "Open System Settings", type: "open-mic-settings" });
+      problem(TEXT.denied, { label: uiText("Open System Settings"), type: "open-mic-settings" });
       return;
     case "no-device":
       problem(TEXT.noDevice);
@@ -922,7 +923,7 @@ async function transcribe(s: Session): Promise<void> {
   deliver(delivery, result.text).catch((err: unknown) => {
     // Whatever went wrong, the words are not lost: they go behind a Copy button.
     console.warn("[agetor] dictation delivery failed", err);
-    problem(TEXT.discarded, { label: "Copy", type: "copy", text: result.text });
+    problem(TEXT.discarded, { label: uiText("Copy"), type: "copy", text: result.text });
   });
 }
 
@@ -985,7 +986,7 @@ function keepForRetry(s: Session, text: string, code: string): void {
     : null;
   finish(s);
   if (!slot) return;
-  slot.noticeId = problem(text, { label: "Try again", type: "retry" });
+  slot.noticeId = problem(text, { label: uiText("Try again"), type: "retry" });
   retrySlot = slot;
   setRecordingState({ error: code });
 }
@@ -1109,7 +1110,7 @@ async function deliver(d: Delivery, text: string): Promise<void> {
   // box or the run panel's composer now, with no notice (R2-S1). Offer the words behind Copy instead. A task whose panel is
   // not showing it (no sink) still goes to the server's draft below, as before.
   if (waitedOut && (!target.taskId || taskSinks.has(target.taskId))) {
-    problem(TEXT.heldTooLong, { label: "Copy", type: "copy", text });
+    problem(TEXT.heldTooLong, { label: uiText("Copy"), type: "copy", text });
     return;
   }
   // A field with an open IME composition keeps its half-typed word: wait for the composition to end (with a time limit, so the words
@@ -1121,7 +1122,7 @@ async function deliver(d: Delivery, text: string): Promise<void> {
   if (!fieldGone(target.el) && !fieldRetired(target.el) && stillItsTask) {
     const r = insertTranscript(target.el, target.kind, text, compositionEnded ? {} : { replaceSelection: false });
     // Words the field's length limit cut are not lost: the notice's Copy carries the whole transcript.
-    if (r.truncated) problem(TEXT.truncated, { label: "Copy", type: "copy", text });
+    if (r.truncated) problem(TEXT.truncated, { label: uiText("Copy"), type: "copy", text });
     else if (r.inserted === "") info(TEXT.noSpeech);
     return;
   }
@@ -1135,7 +1136,7 @@ async function deliver(d: Delivery, text: string): Promise<void> {
     return;
   }
   // The field closed in the moment between the answer and now.
-  problem(TEXT.discarded, { label: "Copy", type: "copy", text });
+  problem(TEXT.discarded, { label: uiText("Copy"), type: "copy", text });
 }
 
 /** The composer element now renders another task than the session's (it is one long-lived textarea that follows the open task). */
@@ -1169,7 +1170,7 @@ async function deliverToTask(
     task = await dictationApi().appendTaskDraft(taskId, text);
   } catch (e) {
     const status = (e as { status?: unknown } | null)?.status;
-    problem(status === 404 ? TEXT.taskGone : TEXT.appendFailed, { label: "Copy", type: "copy", text });
+    problem(status === 404 ? TEXT.taskGone : TEXT.appendFailed, { label: uiText("Copy"), type: "copy", text });
     return;
   }
   // The run panel may have opened this task while the append was in flight.

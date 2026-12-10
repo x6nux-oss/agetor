@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, AlertTriangle, Bot, Info, Loader2 } from "lucide-react";
@@ -263,9 +264,9 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
     if (submitting) return;
     if (draftDirty) {
       const ok = await confirm({
-        title: `Discard this task draft and open ${destination}?`,
-        description: "Your prompt edits, references and selections will be lost.",
-        confirmLabel: "Discard draft",
+        title: agtText("Discard this task draft and open {arg1}?", { arg1: String(destination) }),
+        description: agtText("Your prompt edits, references and selections will be lost."),
+        confirmLabel: agtText("Discard draft"),
         variant: "destructive",
       });
       if (!ok) return;
@@ -396,11 +397,7 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
                     {thread.commentsError ? (
                       agtText("The issue is embedded in the prompt (comments couldn't be fetched) and saved as a referenced snapshot file.")
                     ) : (
-                      <>
-                        {agtText("The issue and its") + " "}{thread.comments.length}{" " + agtText("comment")}
-                        {thread.comments.length === 1 ? "" : "s"}{" "}
-                        {thread.comments.length === 1 ? "is" : "are"}{" " + agtText("embedded in the prompt and saved as a referenced snapshot file.")}
-                      </>
+                      uiPlural(thread.comments.length, "The issue and its {count} comment are embedded in the prompt and saved as a referenced snapshot file.", "The issue and its {count} comments are embedded in the prompt and saved as a referenced snapshot file.")
                     )}
                     {wt.effectiveIsolate && agtText(" The agent commits locally; it never pushes.")}
                     {thread.truncated && agtText(" Thread truncated at the fetch cap.")}
@@ -476,8 +473,8 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
           <LaunchFooter
             reason={footerReason}
             error={submitError}
-            cancel={{ label: "Cancel", onClick: onClose, disabled: submitting, testId: "launch-cancel" }}
-            primary={{ label: "Run task", onClick: () => void submit(), disabled: !canSubmit, testId: "issue-task-submit", busy: submitting }}
+            cancel={{ label: agtText("Cancel"), onClick: onClose, disabled: submitting, testId: "launch-cancel" }}
+            primary={{ label: agtText("Run task"), onClick: () => void submit(), disabled: !canSubmit, testId: "issue-task-submit", busy: submitting }}
           />
         </DialogFooter>
       </div>

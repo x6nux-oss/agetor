@@ -56,10 +56,10 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
           data-enabled={p.status.enabled ? "true" : "false"}
           className="text-2xs text-muted-foreground"
         >
-          {p.status.enabled ? "On. Phones you paired can reach this Mac." : agtText("Off. Turn it on from Agetor › Remote Access…")}
+          {p.status.enabled ? agtText("On. Phones you paired can reach this Mac.") : agtText("Off. Turn it on from Agetor › Remote Access…")}
         </div>
         <div data-testid="remote-access-relay" className="text-2xs text-muted-foreground">
-          {p.status.relay.url ? `Relay: ${p.status.relay.url} (${p.status.relay.state})` : "No relay configured"}
+          {p.status.relay.url ? agtText("Relay: {arg1} ({arg2})", { arg1: String(p.status.relay.url), arg2: String(p.status.relay.state) }) : agtText("No relay configured")}
         </div>
         {p.status.bindWarning && (
           <p data-testid="remote-access-bind-warning" className="text-2xs text-warning" role="alert">
@@ -83,14 +83,14 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
             {agtText("Save")}
           </Button>
         </div>
-        <FieldDescription>{nameProblem ?? "Phones show this name for your Mac."}</FieldDescription>
+        <FieldDescription>{nameProblem ?? agtText("Phones show this name for your Mac.")}</FieldDescription>
       </Field>
 
       <div className="space-y-1">
         <div className="text-xs text-muted-foreground">{agtText("Paired phones")}</div>
         {rows.length === 0 ? (
           <p data-testid="remote-devices-empty" className="text-2xs text-muted-foreground">
-            No phones are paired. Pair a phone from the menu bar: Agetor › Pair a Phone…
+            {agtText("No phones are paired. Pair a phone from the menu bar: Agetor › Pair a Phone…")}
           </p>
         ) : (
           <ul className="space-y-1" data-testid="remote-devices">
@@ -101,7 +101,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
                   <div className="truncate text-xs text-foreground" data-testid="remote-device-name">{r.name}</div>
                   <div className="text-2xs text-muted-foreground">
                     {r.platform} · {r.level} · {r.lastSeen}
-                    {r.online ? " · connected now" : ""}
+                    {r.online ? " " + agtText("· connected now") : ""}
                   </div>
                   {r.notTrusted && (
                     <div className="text-2xs text-danger" data-testid="remote-device-not-trusted">{r.notTrusted}</div>
@@ -135,7 +135,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
               className={p.log.chain.ok ? "text-2xs text-muted-foreground" : "text-2xs text-danger"}
               role="status"
             >
-              {p.log.chain.ok ? "The log is intact." : `The log was altered at entry ${p.log.chain.firstBadSeq}.`}
+              {p.log.chain.ok ? agtText("The log is intact.") : agtText("The log was altered at entry {arg1}.", { arg1: String(p.log.chain.firstBadSeq) })}
             </p>
             <ul className="space-y-0.5" data-testid="remote-log">
               {p.log.rows.map((r) => {
@@ -143,7 +143,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
                 return (
                   <li key={r.seq} data-testid={`remote-log-row-${r.seq}`} className="text-2xs text-muted-foreground">
                     <span className="text-foreground">{v.text}</span> · {v.when}
-                    {v.outcomeUnknown && <span className="text-warning" data-testid="remote-log-unknown"> · outcome unknown (the Mac stopped before it finished)</span>}
+                    {v.outcomeUnknown && <span className="text-warning" data-testid="remote-log-unknown">{" " + agtText("· outcome unknown (the Mac stopped before it finished)")}</span>}
                   </li>
                 );
               })}
@@ -158,7 +158,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
       </div>
 
       <p data-testid="remote-pair-hint" className="text-2xs text-muted-foreground">
-        Pair a phone from the menu bar: Agetor › Pair a Phone…. Pairing happens in a native window, never from here.
+        {agtText("Pair a phone from the menu bar: Agetor › Pair a Phone…. Pairing happens in a native window, never from here.")}
       </p>
       {p.error && (
         <p data-testid="remote-access-error" className="text-2xs text-danger" role="alert">
@@ -284,8 +284,8 @@ export function RemoteAccessSection() {
       onRevoke={(id, name) => {
         void (async () => {
           const ok = await confirm({
-            title: `Revoke ${name}?`,
-            description: "This phone loses access at once and any session it has open ends. It has to be paired again to come back.",
+            title: agtText("Revoke {arg1}?", { arg1: String(name) }),
+            description: agtText("This phone loses access at once and any session it has open ends. It has to be paired again to come back."),
             confirmLabel: agtText("Revoke"),
             cancelLabel: agtText("Keep"),
             variant: "destructive",
@@ -297,7 +297,7 @@ export function RemoteAccessSection() {
         void (async () => {
           const ok = await confirm({
             title: agtText("Revoke all phones?"),
-            description: "Every phone loses access at once and this Mac's key is replaced, so each phone has to be paired again.",
+            description: agtText("Every phone loses access at once and this Mac's key is replaced, so each phone has to be paired again."),
             confirmLabel: agtText("Revoke all"),
             cancelLabel: agtText("Keep"),
             variant: "destructive",

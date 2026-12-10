@@ -1,14 +1,15 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 import type { HarnessTemplate } from "../../shared/types.ts";
 
 /** The left-sidebar sections in the Settings dialog. */
 export const SETTINGS_SECTIONS = [
-  { id: "general", label: "General" },
-  { id: "harnesses", label: "Harnesses" },
-  { id: "agents", label: "Agents" },
-  { id: "pipelines", label: "Pipelines" },
-  { id: "git", label: "Git Integration" },
-  { id: "prompts", label: "Saved Prompts" },
-  { id: "dictation", label: "Dictation" },
+  { id: "general", label: deferredUiText("General") },
+  { id: "harnesses", label: deferredUiText("Harnesses") },
+  { id: "agents", label: deferredUiText("Agents") },
+  { id: "pipelines", label: deferredUiText("Pipelines") },
+  { id: "git", label: deferredUiText("Git Integration") },
+  { id: "prompts", label: deferredUiText("Saved Prompts") },
+  { id: "dictation", label: deferredUiText("Dictation") },
 ] as const;
 
 /**

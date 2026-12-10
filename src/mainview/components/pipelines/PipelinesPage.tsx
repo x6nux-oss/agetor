@@ -71,12 +71,12 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
 
   const handleDelete = async (pipeline: Pipeline) => {
     const ok = await confirm({
-      title: `Delete "${pipeline.name}"?`,
+      title: agtText("Delete \"{arg1}\"?", { arg1: String(pipeline.name) }),
       description:
         (pipeline.taskCount ?? 0) > 0
           ? `Used by ${pipeline.taskCount} task(s). Deleting it never affects tasks that already ran — they keep their frozen snapshot — but no new run can be started from it.`
           : "This can't be undone.",
-      confirmLabel: "Delete pipeline",
+      confirmLabel: agtText("Delete pipeline"),
       variant: "destructive",
     });
     if (!ok) return;

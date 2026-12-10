@@ -5871,7 +5871,7 @@ function BacklogTray({
         // make every role-based "Cancel" lookup in the panel ambiguous. The
         // hint stays exposed as the description below, and the count is part
         // of the name so screen readers still hear how many drafts are saved.
-        aria-label={`${collapsed ? "Expand" : "Collapse"} backlog, ${items.length} ${items.length === 1 ? "saved message" : "saved messages"}`}
+        aria-label={collapsed ? uiPlural(items.length, "Expand backlog, {count} saved message", "Expand backlog, {count} saved messages") : uiPlural(items.length, "Collapse backlog, {count} saved message", "Collapse backlog, {count} saved messages")}
         aria-describedby={hintId}
         // Only when the list is actually rendered: an `aria-controls` pointing
         // at an unmounted id is a dangling reference (same rule as
@@ -8441,7 +8441,7 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
         <Field label={agtText("pattern")}>
           <code className="rounded bg-muted/40 px-1 font-mono">{String(input.pattern ?? "")}</code>
         </Field>
-        {typeof input.path === "string" && <Field label="in"><span className="font-mono">{input.path}</span></Field>}
+        {typeof input.path === "string" && <Field label={agtText("in")}><span className="font-mono">{input.path}</span></Field>}
         {typeof input.glob === "string" && <Field label={agtText("glob")}><span className="font-mono">{input.glob}</span></Field>}
         {typeof input.type === "string" && <Field label={agtText("type")}><span className="font-mono">{input.type}</span></Field>}
         {typeof input.output_mode === "string" && <Field label={agtText("mode")}><span className="font-mono">{input.output_mode}</span></Field>}
@@ -9423,7 +9423,7 @@ function TaskDetails({
 
             {kind === "cursor" && (maxModeAvailable || task.maxMode) && (
               <>
-                <dt className="text-muted-foreground">Max Mode</dt>
+                <dt className="text-muted-foreground">{agtText("Max Mode")}</dt>
                 <dd className="min-w-0">
                   {editable ? (
                     <Switch

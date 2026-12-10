@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import * as React from "react";
 import { toast } from "sonner";
 import type { ResolvedTheme, ThemePreference } from "../../shared/types.ts";
@@ -58,6 +59,7 @@ function readInjectedTheme(): string | undefined {
  * disagree with itself on the next launch.
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const agtText = useTranslations();
   const [preference, setPreferenceState] = React.useState<ThemePreference>(() => {
     if (typeof window === "undefined") return "auto";
     const injected = readInjectedTheme();
@@ -102,8 +104,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       // doc comment above for why silently swallowing this (as
       // SettingsDialog's onPickDefault/onPickTmuxSource do) isn't safe here.
       setPreferenceState(previous);
-      toast.error("Couldn't save theme preference", {
-        description: "Reverted to the previous setting — try again.",
+      toast.error(agtText("Couldn't save theme preference"), {
+        description: agtText("Reverted to the previous setting — try again."),
       });
     });
   }, []);

@@ -240,6 +240,7 @@ const DESKTOP_ONLY = [
   "POST /updates/apply",
   "POST /updates/check",
   "POST /window/focus",
+  "POST /window/ui-locale",
   "POST /window/toggle-zoom",
   "POST /window/minimize",
   "POST /window/close",
@@ -271,6 +272,7 @@ const HEADLESS_501 = [
   "POST /updates/apply",
   "POST /updates/check",
   "POST /window/focus",
+  "POST /window/ui-locale",
 ].sort();
 
 describe("repository removal route (issue #291)", () => {

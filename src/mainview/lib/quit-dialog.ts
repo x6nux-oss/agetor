@@ -14,6 +14,8 @@
  */
 import type { AppEvent } from "../../shared/types.ts";
 
+import { pluralText, translate, type Locale } from "./i18n/locale";
+
 export type QuitRequestEvent = Extract<AppEvent, { type: "quit_request" }>;
 
 export type QuitDialogAction = "quit" | "quit-completely" | "cancel";
@@ -35,33 +37,32 @@ export function quitTitlesPreview(titles: readonly string[]): string | null {
   return titles.slice(0, 3).join(", ") + (titles.length > 3 ? ", …" : "");
 }
 
-export function quitDialogModel(ev: QuitRequestEvent): QuitDialogModel {
+export function quitDialogModel(ev: QuitRequestEvent, locale: Locale = "en"): QuitDialogModel {
   const n = ev.runningRunCount;
-  const noun = n === 1 ? "task is" : "tasks are";
   const titlesPreview = quitTitlesPreview(ev.runningTaskTitles);
   if (ev.completely) {
     return {
-      title: "Quit Agetor completely?",
-      body: `${n} ${noun} still running. Quitting completely also stops the background core, so they will stop.`,
+      title: translate(locale, "Quit Agetor completely?"),
+      body: pluralText(locale, n, "{count} task is still running. Quitting completely also stops the background core, so they will stop.", "{count} tasks are still running. Quitting completely also stops the background core, so they will stop."),
       titlesPreview,
       actions: ["quit", "cancel"],
-      labels: { quit: "Quit completely", "quit-completely": "Quit completely", cancel: "Cancel" },
+      labels: { quit: translate(locale, "Quit completely"), "quit-completely": translate(locale, "Quit completely"), cancel: translate(locale, "Cancel") },
     };
   }
   if (ev.backgroundArmed) {
     return {
-      title: "Quit Agetor?",
-      body: `${n} ${noun} still running. They'll keep running in the background; you can reconnect to them next time you open Agetor.`,
+      title: translate(locale, "Quit Agetor?"),
+      body: pluralText(locale, n, "{count} task is still running. They'll keep running in the background; you can reconnect to them next time you open Agetor.", "{count} tasks are still running. They'll keep running in the background; you can reconnect to them next time you open Agetor."),
       titlesPreview,
       actions: ["quit", "quit-completely", "cancel"],
-      labels: { quit: "Quit", "quit-completely": "Quit completely", cancel: "Cancel" },
+      labels: { quit: translate(locale, "Quit"), "quit-completely": translate(locale, "Quit completely"), cancel: translate(locale, "Cancel") },
     };
   }
   return {
-    title: "Quit Agetor?",
-    body: `${n} ${noun} still running. They will keep running in the background; you can reconnect to them next time you open Agetor.`,
+    title: translate(locale, "Quit Agetor?"),
+    body: pluralText(locale, n, "{count} task is still running. They will keep running in the background; you can reconnect to them next time you open Agetor.", "{count} tasks are still running. They will keep running in the background; you can reconnect to them next time you open Agetor."),
     titlesPreview,
     actions: ["quit", "cancel"],
-    labels: { quit: "Quit anyway", "quit-completely": "Quit completely", cancel: "Stay open" },
+    labels: { quit: translate(locale, "Quit anyway"), "quit-completely": translate(locale, "Quit completely"), cancel: translate(locale, "Stay open") },
   };
 }

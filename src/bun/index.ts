@@ -106,6 +106,7 @@ import { fetchTaskRows } from "./headless-notifications.ts";
 import { installNotificationPolicy, registerDeviceNotificationHook } from "./notification-policy.ts";
 import { clearWebviewPresence, setAppAttached, setNativeWindowFocus } from "./presence.ts";
 import { setPendingMenuAction, setPendingOpenTask } from "./pending-open.ts";
+import { nativeUiText, type NativeUiLocale } from "./native-ui-locale.ts";
 import { buildAppMenu, deliverMenuAction, menuActionFromClick } from "./app-menu.ts";
 import pkg from "../../package.json" with { type: "json" };
 
@@ -153,12 +154,21 @@ try {
  * shortcuts to start working — items still surface in the menu bar so users
  * can discover them.
  */
+let nativeUiLocale: NativeUiLocale = new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale).language === "zh" ? "zh-CN" : "en";
+let refreshTrayLabels: (() => void) | undefined;
+function setNativeUiLocale(locale: NativeUiLocale) {
+  if (nativeUiLocale === locale) return;
+  nativeUiLocale = locale;
+  installNativeMenu();
+  refreshTrayLabels?.();
+}
+
 function installNativeMenu() {
   // The menu template uses macOS roles and Cmd accelerators; WebView2/GTK do
   // not route shortcuts through it. The app-bar buttons and webview keyboard
   // handlers are the cross-platform surface, so only macOS installs it.
   if (!IS_MAC) return;
-  ApplicationMenu.setApplicationMenu(buildAppMenu());
+  ApplicationMenu.setApplicationMenu(buildAppMenu({ locale: nativeUiLocale }));
 }
 
 const VITE_PORT = 5173;
@@ -367,6 +377,7 @@ try {
         notifications: { post: (n) => taskNotifier.post(n), remove: (r) => taskNotifier.remove(r) },
         // Requests wait for the boot restore below (markBootReady).
         ready: bootReady,
+        setNativeUiLocale,
       }),
     readCreds: () => readCoreCreds(dataDir),
     probe: probeLiveCore,
@@ -1181,11 +1192,12 @@ function installTray(): void {
       height: 16,
       template: false,
     });
-    tray.setMenu([
-      { label: "Open Agetor", action: "open", type: "normal" },
+    refreshTrayLabels = () => tray.setMenu([
+      { label: nativeUiText(nativeUiLocale, "Open Agetor"), action: "open", type: "normal" },
       { type: "separator" },
-      { label: "Quit Agetor", action: "quit", type: "normal" },
+      { label: nativeUiText(nativeUiLocale, "Quit Agetor"), action: "quit", type: "normal" },
     ]);
+    refreshTrayLabels();
     tray.on("tray-clicked", (raw: unknown) => {
       const action = (raw as { data?: { action?: string } } | null)?.data?.action;
       if (action === "quit") {

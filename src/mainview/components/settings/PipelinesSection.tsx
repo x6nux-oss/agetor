@@ -41,7 +41,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
   const remove = async (p: Pipeline) => {
     const n = p.taskCount ?? 0;
     const ok = await confirm({
-      title: `Delete "${p.name}"?`,
+      title: agtText("Delete \"{arg1}\"?", { arg1: String(p.name) }),
       description:
         n > 0
           ? `Used by ${n} task(s). Deleting it never affects tasks that already ran — they keep their frozen snapshot — but no new run can be started from it.`

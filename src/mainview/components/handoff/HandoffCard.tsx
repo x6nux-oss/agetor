@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 // The compact handoff card (`docs/plans/formatted-handoff.md` D3/D8/D13–D15,
 // D20/D21, K5/K9): a status chip, where `next` leads, an Open button, a
@@ -32,6 +33,7 @@ import { stepNameFor, useHandoffView } from "./handoff-context";
 const CARD_CLASS = "rounded-md border border-border/60 bg-card p-3 text-foreground";
 
 function StatusChip({ handoff }: { handoff: Handoff }) {
+  const agtText = useTranslations();
   const chip = handoffStatusChip(handoff);
   return (
     <span
@@ -41,7 +43,7 @@ function StatusChip({ handoff }: { handoff: Handoff }) {
         chip.tone === "success" ? "bg-success/15 text-success" : "bg-warning/15 text-warning",
       )}
     >
-      {chip.label}
+      {agtText(chip.label)}
     </span>
   );
 }
@@ -212,7 +214,7 @@ export const HandoffCard = memo(function HandoffCard({
           onClick={openModal}
           className="mt-2 block text-xs text-muted-foreground hover:text-foreground"
         >
-          {`? ${questions} open ${questions === 1 ? "question" : "questions"}`}
+          {uiPlural(questions, "? {count} open question", "? {count} open questions")}
         </button>
       )}
 

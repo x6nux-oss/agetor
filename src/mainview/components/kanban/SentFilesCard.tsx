@@ -338,21 +338,21 @@ export const SentFilesCard = memo(function SentFilesCard({ call, result, taskId 
     ? [
         {
           id: "open",
-          label: "Open",
+          label: agtText("Open"),
           onSelect: () => {
             void handleOpenOrReveal(menu.path, "open");
           },
         },
         {
           id: "reveal",
-          label: "Reveal in Finder",
+          label: agtText("Reveal in Finder"),
           onSelect: () => {
             void handleOpenOrReveal(menu.path, "reveal");
           },
         },
         {
           id: "copy",
-          label: "Copy path",
+          label: agtText("Copy path"),
           onSelect: () => {
             // `writeText` returns a promise that rejects on a denied
             // clipboard permission — a bare try/catch around the call

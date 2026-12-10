@@ -1,3 +1,4 @@
+import { uiText } from "./i18n/locale";
 /**
  * Pure harness-stack editor mechanics (Settings → Harnesses, stack cards and the editor subpage). Kept out of the
  * React component so add/remove/reorder, blocker/warning classification and
@@ -223,7 +224,7 @@ export function cooldownChips(
 export function restoreSummary(result: MirrorRestoreResult): { empty: boolean; title: string; description: string } {
   const empty = result.restored.length + result.removed.length + result.kept.length === 0;
   if (empty && result.warnings.length === 0) {
-    return { empty: true, title: "Nothing to restore", description: "" };
+    return { empty: true, title: uiText("Nothing to restore"), description: "" };
   }
   const parts = [
     `${result.restored.length} restored`,
@@ -235,7 +236,7 @@ export function restoreSummary(result: MirrorRestoreResult): { empty: boolean; t
   const warnings = [...shown, ...(more > 0 ? [`…and ${more} more`] : [])];
   return {
     empty,
-    title: empty ? "Nothing to restore" : "Pre-stack config restored",
+    title: empty ? uiText("Nothing to restore") : "Pre-stack config restored",
     description: [parts.join(", "), ...warnings].join("; "),
   };
 }

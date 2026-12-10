@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
@@ -26,27 +27,22 @@ import {
  *  created "with scopes" and have the Bitbucket scopes below selected. */
 const BITBUCKET_CREATE_STEPS: GuideStep[] = [
   {
-    title: "Open id.atlassian.com → Security",
-    detail: "Sign in at id.atlassian.com, then choose \"Security\" in the left sidebar.",
+    title: deferredUiText("Open id.atlassian.com → Security"),
+    detail: deferredUiText("Sign in at id.atlassian.com, then choose \"Security\" in the left sidebar."),
   },
   {
-    title: "Create an API token with scopes",
+    title: deferredUiText("Create an API token with scopes"),
     detail:
-      "Under \"API tokens\", click \"Create API token with scopes\" (NOT the plain, scopeless " +
-      "\"Create API token\" — a scopeless token works for Jira/Confluence but api.bitbucket.org " +
-      "rejects it). Give it a name, then select \"Bitbucket\" and tick the scopes listed below.",
+      deferredUiText("Under \"API tokens\", click \"Create API token with scopes\" (NOT the plain, scopeless \"Create API token\" — a scopeless token works for Jira/Confluence but api.bitbucket.org rejects it). Give it a name, then select \"Bitbucket\" and tick the scopes listed below."),
   },
   {
-    title: "Copy the token",
-    detail: "Click \"Create\" and copy the generated token — it's shown only once.",
+    title: deferredUiText("Copy the token"),
+    detail: deferredUiText("Click \"Create\" and copy the generated token — it's shown only once."),
   },
   {
-    title: "Save it as email:api_token",
+    title: deferredUiText("Save it as email:api_token"),
     detail:
-      "Back in the Git host tokens section, enter the host (bitbucket.org, or your ssh " +
-      "alias host) and put your Atlassian account email, a colon, then the API token in " +
-      "the token field — e.g. \"jane@example.com:ATATT3x…\". Bitbucket app passwords were " +
-      "retired on 2026-06-09; replace any saved app password with a token in this format.",
+      deferredUiText("Back in the Git host tokens section, enter the host (bitbucket.org, or your ssh alias host) and put your Atlassian account email, a colon, then the API token in the token field — e.g. \"jane@example.com:ATATT3x…\". Bitbucket app passwords were retired on 2026-06-09; replace any saved app password with a token in this format."),
   },
 ];
 
@@ -79,21 +75,18 @@ const BITBUCKET_SCOPES: GuideScopeRow[] = [
 /** Click-path to create a GitLab personal access token. */
 const GITLAB_CREATE_STEPS: GuideStep[] = [
   {
-    title: "Open GitLab → Edit profile → Access tokens",
+    title: deferredUiText("Open GitLab → Edit profile → Access tokens"),
     detail:
-      "From your GitLab avatar, go to \"Edit profile\", then \"Access tokens\" in the left " +
-      "sidebar.",
+      deferredUiText("From your GitLab avatar, go to \"Edit profile\", then \"Access tokens\" in the left sidebar."),
   },
   {
-    title: "Name, expiration, and scope",
-    detail: "Give the token a name and expiration, then select the \"api\" scope.",
+    title: deferredUiText("Name, expiration, and scope"),
+    detail: deferredUiText("Give the token a name and expiration, then select the \"api\" scope."),
   },
   {
-    title: "Create and save it in Agetor",
+    title: deferredUiText("Create and save it in Agetor"),
     detail:
-      "Click \"Create personal access token\" and copy it — it's shown only once. Back in " +
-      "the Git host tokens section, enter the host (gitlab.com, or your ssh alias host) and " +
-      "the token itself.",
+      deferredUiText("Click \"Create personal access token\" and copy it — it's shown only once. Back in the Git host tokens section, enter the host (gitlab.com, or your ssh alias host) and the token itself."),
   },
 ];
 
@@ -139,12 +132,7 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
         <GuideSection heading={agtText("GitHub: how Agetor finds a token")}>
           <StepList steps={AUTH_RESOLUTION_STEPS} />
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Bitbucket and GitLab resolve the same way minus the CLI-login step: Bitbucket tries a
-            stored host entry, then the bitbucket.org entry, then the{" "}
-            <code className="font-mono">BITBUCKET_TOKEN</code>/
-            <code className="font-mono">BITBUCKET_EMAIL</code> environment variables; GitLab tries a
-            stored entry, then <code className="font-mono">GITLAB_TOKEN</code>, then a stored{" "}
-            <code className="font-mono">glab</code> CLI login.
+            {agtText("Bitbucket and GitLab resolve the same way minus the CLI-login step: Bitbucket tries a stored host entry, then the bitbucket.org entry, then the BITBUCKET_TOKEN/BITBUCKET_EMAIL environment variables; GitLab tries a stored entry, then GITLAB_TOKEN, then a stored glab CLI login.")}
           </p>
         </GuideSection>
 
@@ -275,14 +263,15 @@ function GuideSection({ heading, children }: { heading: string; children: ReactN
 }
 
 function StepList({ steps }: { steps: GuideStep[] }) {
+  const agtText = useTranslations();
   return (
     <ol className="space-y-1.5">
       {steps.map((step, i) => (
         <li key={step.title} className="rounded-md border border-border/60 px-3 py-2">
           <div className="text-xs font-medium">
-            {i + 1}. {step.title}
+            {i + 1}. {agtText(step.title)}
           </div>
-          <div className="text-[11px] leading-snug text-muted-foreground">{step.detail}</div>
+          <div className="text-[11px] leading-snug text-muted-foreground">{agtText(step.detail)}</div>
         </li>
       ))}
     </ol>

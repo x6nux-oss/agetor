@@ -1,3 +1,5 @@
+import { deferredUiText } from "@/lib/i18n/locale";
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { createPortal } from "react-dom";
 import { Ban, Bot, Check, ExternalLink, Loader2, Settings2, X } from "lucide-react";
@@ -22,10 +24,10 @@ function VisualIcon({ visual }: { visual: SatelliteVisualState }) {
 }
 
 const HELPER_STATUS: Record<StepHelper["status"], { label: string; icon: typeof Check; className: string }> = {
-  running: { label: "Running", icon: Loader2, className: "animate-spin text-info" },
-  succeeded: { label: "Finished", icon: Check, className: "text-success" },
-  failed: { label: "Failed", icon: X, className: "text-danger" },
-  cancelled: { label: "Cancelled", icon: Ban, className: "text-muted-foreground" },
+  running: { label: deferredUiText("Running"), icon: Loader2, className: "animate-spin text-info" },
+  succeeded: { label: deferredUiText("Finished"), icon: Check, className: "text-success" },
+  failed: { label: deferredUiText("Failed"), icon: X, className: "text-danger" },
+  cancelled: { label: deferredUiText("Cancelled"), icon: Ban, className: "text-muted-foreground" },
 };
 
 /** The helpers behind one satellite, each openable as its own task. A
@@ -62,7 +64,7 @@ export function SubagentHelperList({
             <span className="min-w-0 flex-1">
               <span className="block truncate" title={helper.request}>{helper.request}</span>
               <span className="block text-3xs text-muted-foreground">
-                {label}
+                {agtText(label)}
                 {task && agtText(" · started {arg1}", { arg1: String(formatClock(task.createdAt)) })}
                 {helper.pendingCount > 0 && <span className="text-warning">{" " + agtText("· waiting for your answer")}</span>}
               </span>
@@ -167,7 +169,7 @@ export function SubagentDetailsDialog({
             <dt className="text-muted-foreground">{agtText("Delegated by")}</dt>
             <dd className="min-w-0">
               <span className="font-medium">{stepName}</span>
-              <span className="text-muted-foreground"> · {cap == null ? agtText("no total limit on subagents") : `at most ${cap} subagent${cap === 1 ? "" : "s"}`}</span>
+              <span className="text-muted-foreground"> · {cap == null ? agtText("no total limit on subagents") : uiPlural(cap, "at most {count} subagent", "at most {count} subagents")}</span>
             </dd>
             <dt className="text-muted-foreground">{agtText("Harness")}</dt>
             <dd className="min-w-0">{harnessLabel ?? "—"}</dd>

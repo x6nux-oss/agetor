@@ -1,3 +1,4 @@
+import { uiText } from "./i18n/locale";
 /**
  * How a failed RunPanel task PATCH reads. Pure so the "which failures toast"
  * rule is unit-testable without a DOM.
@@ -31,14 +32,14 @@ export function taskPatchFailureToast(
     // The PATCH is not retried after a transit failure, so it MAY have
     // landed; the next task poll shows which account the task is on.
     return {
-      title: "Couldn't confirm the account switch",
-      description: "The connection dropped before agetor answered — the switch may have gone through.",
+      title: uiText("Couldn't confirm the account switch"),
+      description: uiText("The connection dropped before agetor answered — the switch may have gone through."),
     };
   }
   const message = error instanceof Error ? error.message : String(error);
   return {
-    title: "Couldn't switch account",
-    description: message.trim() === "" ? "agetor refused the switch." : message,
+    title: uiText("Couldn't switch account"),
+    description: message.trim() === "" ? uiText("agetor refused the switch.") : message,
   };
 }
 
@@ -52,8 +53,8 @@ export function taskPatchFailureToast(
 export function switchAccountFailureToast(error: unknown): TaskPatchFailureToast {
   if (error instanceof ApiTransitError) {
     return {
-      title: "Couldn't confirm the account switch",
-      description: "The connection dropped before agetor answered — the switch may have gone through.",
+      title: uiText("Couldn't confirm the account switch"),
+      description: uiText("The connection dropped before agetor answered — the switch may have gone through."),
     };
   }
   const body = error instanceof ApiError ? (error.body as Partial<SwitchAccountRefusal> | null) : null;
@@ -63,15 +64,15 @@ export function switchAccountFailureToast(error: unknown): TaskPatchFailureToast
   const reasons = memberRefusal && Array.isArray(body?.reasons) ? body.reasons : [];
   if (reasons.length > 0) {
     return {
-      title: "Couldn't switch account",
-      description: `No other account can take this task: ${reasons.map(memberReasonText).join("; ")}`,
+      title: uiText("Couldn't switch account"),
+      description: uiText("No other account can take this task: {reasons}", { reasons: reasons.map(memberReasonText).join("; ") }),
     };
   }
   const message = typeof body?.error === "string" && body.error.trim() !== ""
     ? body.error
     : error instanceof Error ? error.message : String(error);
   return {
-    title: "Couldn't switch account",
-    description: message.trim() === "" ? "agetor refused the switch." : message,
+    title: uiText("Couldn't switch account"),
+    description: message.trim() === "" ? uiText("agetor refused the switch.") : message,
   };
 }

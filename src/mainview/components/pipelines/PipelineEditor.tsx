@@ -644,9 +644,9 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
   const handleBack = useCallback(async () => {
     if (isDirty) {
       const ok = await confirm({
-        title: "Discard unsaved changes?",
-        description: "You have unsaved changes to this pipeline — leaving now will discard them.",
-        confirmLabel: "Discard changes",
+        title: agtText("Discard unsaved changes?"),
+        description: agtText("You have unsaved changes to this pipeline — leaving now will discard them."),
+        confirmLabel: agtText("Discard changes"),
         variant: "destructive",
       });
       if (!ok) return;

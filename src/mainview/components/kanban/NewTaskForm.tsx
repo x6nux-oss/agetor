@@ -568,8 +568,8 @@ export function NewTaskForm({ onSubmit, agents, harnesses, stacks = [], onOpenSe
 
             <div className="shrink-0 border-t border-border/60 px-4 py-3">
               <LaunchFooter
-                primary={{ label: "Run task", onClick: () => submit({ start: true }), disabled: !gate.canRun, testId: "launch-run" }}
-                secondary={{ label: "Add to backlog", onClick: () => submit({ start: false }), disabled: !gate.canBacklog, testId: "launch-backlog" }}
+                primary={{ label: agtText("Run task"), onClick: () => submit({ start: true }), disabled: !gate.canRun, testId: "launch-run" }}
+                secondary={{ label: agtText("Add to backlog"), onClick: () => submit({ start: false }), disabled: !gate.canBacklog, testId: "launch-backlog" }}
                 reason={gate.runBlockedReason}
               />
             </div>

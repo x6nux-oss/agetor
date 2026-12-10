@@ -734,11 +734,11 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
 
   const handleStop = useCallback(async () => {
     const ok = await confirm({
-      title: "Stop this run?",
+      title: agtText("Stop this run?"),
       description: pendingGates.length > 0
-        ? "Live steps will be cancelled and the pending review dismissed. History is kept."
+        ? agtText("Live steps will be cancelled and the pending review dismissed. History is kept.")
         : "Live steps will be cancelled. History is kept.",
-      confirmLabel: "Stop",
+      confirmLabel: agtText("Stop"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -800,9 +800,9 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
 
   const handleRestart = useCallback(async () => {
     const ok = await confirm({
-      title: "Restart this pipeline?",
-      description: "This starts a fresh run from the start step. Previous run history will be cleared.",
-      confirmLabel: "Restart",
+      title: agtText("Restart this pipeline?"),
+      description: agtText("This starts a fresh run from the start step. Previous run history will be cleared."),
+      confirmLabel: agtText("Restart"),
       variant: "destructive",
     });
     if (!ok) return;

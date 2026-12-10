@@ -1,3 +1,5 @@
+import { translate } from "@/lib/i18n/locale";
+import { useLocale } from "@/lib/i18n/react";
 import { uiText } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 // Clickable handoff artifacts (`docs/plans/formatted-handoff.md` D6/D7/D20):
@@ -141,21 +143,22 @@ function useArtifactActions(
 
   const openMenu = useCallback((artifact: LinkArtifact, x: number, y: number) => setMenu({ artifact, x, y }), []);
 
+  const locale = useLocale();
   const menuItems: ContextMenuItem[] = useMemo(() => {
     if (menu === null) return [];
     const a = menu.artifact;
     if (a.kind === "url") {
       return [
-        { id: "open-link", label: "Open link", onSelect: () => void openUrl(a) },
-        { id: "copy-link", label: "Copy link", onSelect: () => void copyText(a.url) },
+        { id: "open-link", label: translate(locale, "Open link"), onSelect: () => void openUrl(a) },
+        { id: "copy-link", label: translate(locale, "Copy link"), onSelect: () => void copyText(a.url) },
       ];
     }
     return [
-      { id: "open", label: "Open", onSelect: () => activate(a) },
-      { id: "reveal", label: "Reveal in Finder", onSelect: () => void runPath(a, "reveal") },
-      { id: "copy", label: "Copy path", onSelect: () => void copyText(artifactPrimaryPath(a, stats)) },
+      { id: "open", label: translate(locale, "Open"), onSelect: () => activate(a) },
+      { id: "reveal", label: translate(locale, "Reveal in Finder"), onSelect: () => void runPath(a, "reveal") },
+      { id: "copy", label: translate(locale, "Copy path"), onSelect: () => void copyText(artifactPrimaryPath(a, stats)) },
     ];
-  }, [menu, activate, openUrl, runPath, stats]);
+  }, [menu, activate, openUrl, runPath, stats, locale]);
 
   const overlays = (
     <>
@@ -165,7 +168,7 @@ function useArtifactActions(
         y={menu?.y ?? 0}
         items={menuItems}
         onClose={() => setMenu(null)}
-        label="Artifact actions"
+        label={translate(locale, "Artifact actions")}
         testId="handoff-artifact-menu"
       />
       {(notFoundPath !== null || openError !== null) &&

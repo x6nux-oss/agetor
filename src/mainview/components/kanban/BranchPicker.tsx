@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowDownUp, GitBranch, RefreshCw } from "lucide-react";
@@ -200,7 +201,7 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
     items.push({
       value: HEAD_VALUE,
       label: "HEAD",
-      hint: "Use the workdir's current HEAD when the task starts.",
+      hint: agtText("Use the workdir's current HEAD when the task starts."),
       pinned: true,
     });
   }
@@ -220,7 +221,7 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
   if (!displayedItem && value) {
     // Custom value the user typed (e.g. a sha) — render an entry so the
     // trigger label matches what will actually be sent.
-    items.push({ value, label: value, hint: "custom ref", pinned: false });
+    items.push({ value, label: value, hint: agtText("custom ref"), pinned: false });
   }
 
   return (
@@ -241,7 +242,7 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
           ) : (
             <span
               className="ml-auto inline-flex items-center gap-0.5 text-xs font-medium text-warning"
-              title={`${behind} commit${behind === 1 ? "" : "s"} behind ${selected?.upstream ?? "the remote"} — pull to fast-forward`}
+              title={uiPlural(behind, "{count} commit behind {upstream} — pull to fast-forward", "{count} commits behind {upstream} — pull to fast-forward", { upstream: selected?.upstream ?? agtText("the remote") })}
             >
               <ArrowDownToLine className="size-3" aria-hidden />
               {behind}{" " + agtText("behind")}

@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -197,42 +198,42 @@ function resolveTemplate(t: HarnessTemplate, dataDir: string): HarnessTemplate {
  */
 const HARNESS_HOME_COPY: Record<AgentKind, { label: string; slug: string; help: string }> = {
   "claude-code": {
-    label: "CLAUDE_CONFIG_DIR override (absolute path; optional)",
+    label: deferredUiText("CLAUDE_CONFIG_DIR override (absolute path; optional)"),
     slug: "claude-2",
     help: "Sets CLAUDE_CONFIG_DIR on spawn — claude stores config, sessions, and login under this path, so a separate path gives this harness its own account. Authenticate by running: CLAUDE_CONFIG_DIR=<path> claude /login.",
   },
   codex: {
-    label: "HOME override (absolute path; optional)",
+    label: deferredUiText("HOME override (absolute path; optional)"),
     slug: "codex-2",
     help: "Sets HOME and CODEX_HOME on spawn — codex stores its login under $CODEX_HOME, so a separate path gives this harness its own account.",
   },
   cursor: {
-    label: "HOME override (absolute path; optional)",
+    label: deferredUiText("HOME override (absolute path; optional)"),
     slug: "cursor-2",
     help: "HOME override — Cursor has no config-dir env var; the harness home becomes $HOME for the spawned agent, so a separate path gives this harness its own account.",
   },
   gemini: {
-    label: "GEMINI_CLI_HOME override (absolute path; optional)",
+    label: deferredUiText("GEMINI_CLI_HOME override (absolute path; optional)"),
     slug: "gemini-2",
     help: "Sets GEMINI_CLI_HOME on spawn — gemini stores its login, sessions, and settings under this path (a dedicated override, not the real HOME), so a separate path gives this harness its own account.",
   },
   antigravity: {
-    label: "HOME override (absolute path; optional)",
+    label: deferredUiText("HOME override (absolute path; optional)"),
     slug: "antigravity-2",
     help: "HOME override — Antigravity (agy) stores its config, auth, and logs under $HOME/.gemini, so a separate path gives this harness its own account.",
   },
   fx: {
-    label: "HOME override (absolute path; optional)",
+    label: deferredUiText("HOME override (absolute path; optional)"),
     slug: "fx-2",
     help: "HOME override — fx has no dedicated config-dir env var; the harness home becomes $HOME for the spawned agent, so fx's state (~/.fx) lands under this path, giving this harness its own account.",
   },
   opencode: {
-    label: "HOME override (absolute path; optional)",
+    label: deferredUiText("HOME override (absolute path; optional)"),
     slug: "opencode-2",
     help: "HOME override — OpenCode has no dedicated config-dir env var; the harness home becomes $HOME for the spawned agent, with XDG_CONFIG_HOME, XDG_DATA_HOME, XDG_STATE_HOME and XDG_CACHE_HOME pointed at directories under it, so OpenCode's config, auth and sessions land under this path, giving this harness its own account.",
   },
   copilot: {
-    label: "COPILOT_HOME override (absolute path; optional)",
+    label: deferredUiText("COPILOT_HOME override (absolute path; optional)"),
     slug: "copilot-2",
     help: "Sets COPILOT_HOME on spawn — GitHub Copilot CLI stores its login, config, and session history under this path (a dedicated override, not the real HOME), so a separate path gives this harness its own account. Authenticate by running: COPILOT_HOME=<path> copilot login.",
   },
@@ -662,7 +663,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
     } catch (e) {
       clearPending(h.id);
       const message = e instanceof Error ? e.message : String(e);
-      toast.error(`Couldn't ${next ? "enable" : "disable"} "${h.label}"`, {
+      toast.error(next ? agtText("Couldn't enable \"{name}\"", { name: h.label }) : agtText("Couldn't disable \"{name}\"", { name: h.label }), {
         description: message,
         duration: Infinity,
       });
@@ -685,7 +686,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
     } catch (e) {
       clear();
       const message = e instanceof Error ? e.message : String(e);
-      toast.error(`Couldn't ${next ? "enable" : "disable"} profile MCP servers for "${h.label}"`, {
+      toast.error(next ? agtText("Couldn't enable profile MCP servers for \"{name}\"", { name: h.label }) : agtText("Couldn't disable profile MCP servers for \"{name}\"", { name: h.label }), {
         description: message,
         duration: Infinity,
       });
@@ -1729,7 +1730,7 @@ function Editor({
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             disabled={busy}
-            placeholder="Claude (work)"
+            placeholder={agtText("Claude (work)")}
           />
         </div>
       </div>
@@ -1751,7 +1752,7 @@ function Editor({
                 {k}
                 {experimental && (
                   <span className="ml-1.5 rounded bg-warning/15 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-warning">
-                    Exp
+                    {agtText("Exp")}
                   </span>
                 )}
               </Button>
@@ -1761,7 +1762,7 @@ function Editor({
       </div>
       <div className="space-y-1">
         <label className="text-xs text-muted-foreground">
-          {HARNESS_HOME_COPY[kind].label}
+          {agtText(HARNESS_HOME_COPY[kind].label)}
         </label>
         <Input
           {...IDENTIFIER_INPUT_PROPS}

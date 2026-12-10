@@ -35,11 +35,11 @@ interface Props {
   onClose: () => void;
 }
 
-const STATUS_META: Record<DiffFile["status"], { label: string; icon: typeof FilePlus; cls: string }> = {
-  added: { label: "added", icon: FilePlus, cls: "text-success" },
-  modified: { label: "modified", icon: FilePen, cls: "text-warning" },
-  deleted: { label: "deleted", icon: FileMinus, cls: "text-danger" },
-  renamed: { label: "renamed", icon: FileSymlink, cls: "text-info" },
+const STATUS_META: Record<DiffFile["status"], { icon: typeof FilePlus; cls: string }> = {
+  added: { icon: FilePlus, cls: "text-success" },
+  modified: { icon: FilePen, cls: "text-warning" },
+  deleted: { icon: FileMinus, cls: "text-danger" },
+  renamed: { icon: FileSymlink, cls: "text-info" },
 };
 
 /**
@@ -862,8 +862,7 @@ export function DiffDialog({ open, task, onClose }: Props) {
             <>
               <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
                 <span>
-                  {totalSelected} {totalSelected === 1 ? agtText("line") : agtText("lines")} in{" "}
-                  {selected.size} {selected.size === 1 ? agtText("file") : agtText("files")}
+                  {agtText("{lines} {lineLabel} in {files} {fileLabel}", { lines: totalSelected, lineLabel: agtText(totalSelected === 1 ? "line" : "lines"), files: selected.size, fileLabel: agtText(selected.size === 1 ? "file" : "files") })}
                 </span>
                 <Button size="sm" variant="ghost" onClick={clearSelection} disabled={busy}>
                   <X className="mr-1 size-3" />{" " + agtText("Clear")}

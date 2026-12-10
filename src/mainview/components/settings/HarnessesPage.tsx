@@ -119,8 +119,7 @@ export function HarnessesPage(props: Props) {
       <section className="space-y-2" data-testid="harness-stacks-section" aria-label={agtText("Account stacks")}>
         {stackGroups.length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            No stacks yet. Stack two or more accounts of the same harness: at its limit, a task continues on the
-            next account with the same conversation, tools and settings. Stacks are machine-local.
+            {agtText("No stacks yet. Stack two or more accounts of the same harness: at its limit, a task continues on the next account with the same conversation, tools and settings. Stacks are machine-local.")}
           </p>
         ) : (
           <ul className="space-y-2">

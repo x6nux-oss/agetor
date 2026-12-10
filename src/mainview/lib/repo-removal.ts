@@ -1,3 +1,4 @@
+import { uiText } from "./i18n/locale";
 // Pure helpers behind the run panel's per-repository details and its
 // "Remove from task" action for a multi-repository task (issue #291). Kept
 // free of React and `api` so each rule is unit-testable without a DOM
@@ -42,17 +43,17 @@ export function removeRepositoryConfirmCopy(
   const lines: string[] = [];
   lines.push(
     repo.worktreePath
-      ? `Its checkout at ${repo.worktreePath} is detached from the task.`
-      : "It has no checkout yet, so it is only dropped from the task.",
+      ? uiText("Its checkout at {path} is detached from the task.", { path: repo.worktreePath })
+      : uiText("It has no checkout yet, so it is only dropped from the task."),
   );
   lines.push(
     repo.branch
-      ? `The branch ${repo.branch} is kept in ${repo.path}, with any commits on it.`
-      : `No branch was created for it in ${repo.path}.`,
+      ? uiText("The branch {branch} is kept in {path}, with any commits on it.", { branch: repo.branch, path: repo.path })
+      : uiText("No branch was created for it in {path}.", { path: repo.path }),
   );
-  lines.push("Uncommitted changes in the checkout block the removal.");
-  lines.push("This can't be undone from here.");
-  return { title: `Remove ${repo.name} from this task?`, lines, confirmLabel: "Remove repository" };
+  lines.push(uiText("Uncommitted changes in the checkout block the removal."));
+  lines.push(uiText("This can't be undone from here."));
+  return { title: uiText("Remove {name} from this task?", { name: repo.name }), lines, confirmLabel: uiText("Remove repository") };
 }
 
 /**

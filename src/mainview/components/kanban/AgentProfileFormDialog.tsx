@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -316,7 +317,7 @@ function AgentProfileFormBody({
       if (copyErrors.length > 0) {
         const first = copyErrors[0]?.error ?? "";
         toast.error(
-          `${copyErrors.length} task${copyErrors.length === 1 ? "" : "s"} couldn't be copied${first ? `: ${first}` : ""}`,
+          uiPlural(copyErrors.length, "{count} task couldn't be copied{reason}", "{count} tasks couldn't be copied{reason}", { reason: first ? `: ${first}` : "" }),
         );
       }
       if (mountedRef.current) onSaved(saved);
@@ -458,9 +459,9 @@ export function AgentProfileFormDialog({ open, profileId, onClose, onSaved }: Ag
     confirmingRef.current = true;
     try {
       const ok = await confirm({
-        title: "Discard unsaved changes?",
-        description: "Your edits to this agent will be lost.",
-        confirmLabel: "Discard",
+        title: agtText("Discard unsaved changes?"),
+        description: agtText("Your edits to this agent will be lost."),
+        confirmLabel: agtText("Discard"),
         variant: "destructive",
       });
       if (ok) onClose();

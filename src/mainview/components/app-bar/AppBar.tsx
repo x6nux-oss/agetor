@@ -146,7 +146,7 @@ export const AppBar = memo(function AppBar(p: AppBarProps) {
   const actions: ActionSpec[] = [
     {
       key: "git",
-      label: "Git",
+      label: agtText("Git"),
       tooltip: agtText("Git pull requests and issues (GitHub, GitLab, Bitbucket)"),
       icon: GitPullRequest,
       onClick: p.onOpenGit,

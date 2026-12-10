@@ -129,21 +129,21 @@ export function StackHistory({ stackId, stackLabel }: Props) {
   return (
     <div className="space-y-3 pt-3 text-sm" data-testid="harness-stack-history">
       <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate font-medium">Account switches in {stackLabel}</p>
-        <Button size="sm" variant="outline" onClick={load} disabled={loading} aria-label="Refresh history">
+        <p className="min-w-0 truncate font-medium">{agtText("Account switches in") + " "}{stackLabel}</p>
+        <Button size="sm" variant="outline" onClick={load} disabled={loading} aria-label={agtText("Refresh history")}>
           <RefreshCw className="mr-1 size-3.5" />{" " + agtText("Refresh")}
         </Button>
       </div>
 
       {loading && events.length === 0 && !error && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="size-3.5 animate-spin" /> Loading history…
+          <Loader2 className="size-3.5 animate-spin" />{" " + agtText("Loading history…")}
         </p>
       )}
 
       {error && (
         <div role="alert" className="flex items-center gap-2 text-xs text-danger">
-          <span className="min-w-0 flex-1">Couldn't load the history: {error}</span>
+          <span className="min-w-0 flex-1">{agtText("Couldn't load the history:") + " "}{error}</span>
           <Button size="sm" variant="outline" onClick={failedAction === "more" && cursor ? loadMore : load}>
             {agtText("Retry")}
           </Button>
@@ -151,7 +151,7 @@ export function StackHistory({ stackId, stackLabel }: Props) {
       )}
 
       {!loading && !error && events.length === 0 && (
-        <p className="text-xs text-muted-foreground">No account switches yet.</p>
+        <p className="text-xs text-muted-foreground">{agtText("No account switches yet.")}</p>
       )}
 
       {events.length > 0 && (
@@ -169,7 +169,7 @@ export function StackHistory({ stackId, stackLabel }: Props) {
               </div>
               {e.taskTitle && (
                 <p className="truncate text-[11px] text-muted-foreground" title={e.taskTitle}>
-                  Task: {e.taskTitle}
+                  {agtText("Task:") + " "}{e.taskTitle}
                 </p>
               )}
             </li>

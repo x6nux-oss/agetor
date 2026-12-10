@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { Check, ChevronLeft, Copy, Download, Package, RefreshCw, Terminal, X } from "lucide-react";
@@ -25,7 +26,7 @@ const INSTALL_COMMANDS: InstallCommand[] = [
   {
     label: "Homebrew",
     cmd: "brew install tmux",
-    hint: "Recommended if you already have Homebrew.",
+    hint: deferredUiText("Recommended if you already have Homebrew."),
   },
   {
     label: "MacPorts",
@@ -158,11 +159,7 @@ function ChoiceView({
   return (
     <div className="space-y-4 pt-4 text-sm">
       <p id="tmux-install-desc" className="text-muted-foreground">
-        Agetor drives the Claude Code REPL through a per-task{" "}
-        <span className="font-mono text-foreground/80">tmux</span> session, but we
-        couldn't find <span className="font-mono text-foreground/80">tmux</span> on
-        your <span className="font-mono">PATH</span>. Pick how you'd like to
-        resolve this — Agetor will remember your choice.
+        {agtText("Agetor drives the Claude Code REPL through a per-task tmux session, but we couldn't find tmux on your PATH. Pick how you'd like to resolve this — Agetor will remember your choice.")}
       </p>
 
       <div className="space-y-2">
@@ -255,8 +252,7 @@ function InstructionsView({
   return (
     <div className="space-y-4 pt-4 text-sm">
       <p className="text-muted-foreground">
-        Run one of these in your terminal, then click <strong>{agtText("Re-check")}</strong>{" "}
-        below.
+        {agtText("Run one of these in your terminal, then click Re-check below.")}
       </p>
       <div className="space-y-2">
         {INSTALL_COMMANDS.map((c) => (
@@ -309,7 +305,7 @@ function CommandRow({ command }: { command: InstallCommand }) {
         {command.cmd}
       </pre>
       {command.hint && (
-        <p className="mt-1.5 text-[11px] text-muted-foreground">{command.hint}</p>
+        <p className="mt-1.5 text-[11px] text-muted-foreground">{agtText(command.hint)}</p>
       )}
     </div>
   );

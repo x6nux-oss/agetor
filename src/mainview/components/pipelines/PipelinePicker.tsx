@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useMemo } from "react";
 import { Workflow, X } from "lucide-react";
@@ -46,11 +47,11 @@ export function PipelinePicker({
   const selectedPipeline = value ? (pipelines.find((p) => p.id === value) ?? null) : null;
   const items = useMemo<PickerItem[]>(
     () => [
-      { value: NONE, label: "No pipeline", testId: "pipeline-picker-none", searchText: "none no pipeline" },
+      { value: NONE, label: agtText("No pipeline"), testId: "pipeline-picker-none", searchText: "none no pipeline" },
       ...pipelines.map((p) => ({
         value: p.id,
         label: p.name,
-        hint: `${p.graph.steps.length} step${p.graph.steps.length === 1 ? "" : "s"}`,
+        hint: uiPlural(p.graph.steps.length, "{count} step", "{count} steps"),
         testId: "pipeline-picker-row",
         dataAttrs: { "data-pipeline-id": p.id },
         searchText: p.description,

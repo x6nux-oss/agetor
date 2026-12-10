@@ -378,7 +378,7 @@ export function Picker({
             aria-expanded
             aria-controls={listboxId}
             aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-            aria-label={ariaLabel ? `Search ${ariaLabel}` : agtText("Search")}
+            aria-label={ariaLabel ? agtText("Search {arg1}", { arg1: String(ariaLabel) }) : agtText("Search")}
             data-testid={parts ? `${parts}-search` : undefined}
             value={query}
             onChange={(e) => setQuery(e.target.value)}

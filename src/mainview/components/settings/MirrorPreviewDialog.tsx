@@ -51,8 +51,7 @@ export function MirrorPreviewDialog({ preview, saving, onCancel, onConfirm }: Pr
         <div data-testid="mirror-preview-dialog">
           <h2 id={TITLE_ID} className="text-sm font-semibold">{agtText("Mirror will change backup accounts")}</h2>
           <p id={DESC_ID} className="mt-1 text-xs text-muted-foreground">
-            Saving copies the primary's config onto each backup. Originals are saved first, and Restore pre-stack
-            config on the account puts them back.
+            {agtText("Saving copies the primary's config onto each backup. Originals are saved first, and Restore pre-stack config on the account puts them back.")}
           </p>
           <div className="mt-3 space-y-3">
             {sections.map((s) => (
@@ -67,7 +66,7 @@ export function MirrorPreviewDialog({ preview, saving, onCancel, onConfirm }: Pr
           </div>
           <div className="mt-4 flex justify-end gap-2">
             <Button variant="outline" onClick={onCancel} disabled={saving}>{agtText("Cancel")}</Button>
-            <Button onClick={onConfirm} disabled={saving}>{saving ? agtText("Saving…") : "Save and mirror"}</Button>
+            <Button onClick={onConfirm} disabled={saving}>{saving ? agtText("Saving…") : agtText("Save and mirror")}</Button>
           </div>
         </div>
       )}

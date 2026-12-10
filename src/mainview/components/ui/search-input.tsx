@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import * as React from "react";
 import { Search, X } from "lucide-react";
 import { IDENTIFIER_INPUT_PROPS } from "@/lib/identifier-input";
@@ -81,6 +82,7 @@ interface SearchInputViewProps extends Omit<SearchInputProps, "dictate"> {
 
 const SearchInputView = React.forwardRef<HTMLInputElement, SearchInputViewProps>(
   ({ value, onValueChange, testId, wrapperClassName, className, trailing, "aria-label": ariaLabel, ...props }, ref) => {
+    const agtText = useTranslations();
     const innerRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => innerRef.current as HTMLInputElement);
     return (
@@ -109,8 +111,8 @@ const SearchInputView = React.forwardRef<HTMLInputElement, SearchInputViewProps>
           <button
             type="button"
             data-testid={testId ? `${testId}-clear` : undefined}
-            aria-label="Clear search"
-            title="Clear search"
+            aria-label={agtText("Clear search")}
+            title={agtText("Clear search")}
             onClick={() => {
               onValueChange("");
               innerRef.current?.focus();

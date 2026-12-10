@@ -101,7 +101,7 @@ export function HarnessesButton({ button, hide, open, panelId, onToggle, buttonR
       )}
       {showUntil && button.until !== null && (
         <span className="shrink-0 whitespace-nowrap text-warning" {...id("harnesses-button-until")} {...fit("until")}>
-          until {formatResetClock(button.until, clock)}
+          {agtText("until") + " "}{formatResetClock(button.until, clock)}
         </span>
       )}
     </>

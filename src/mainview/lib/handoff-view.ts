@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 /**
  * View-model helpers for the formatted handoff card and its modal
  * (`docs/plans/formatted-handoff.md` K4/K8/K9, D10/D13/D14/D21). Pure — no
@@ -28,8 +29,8 @@ export function handoffStatusChip(h: Handoff): {
   tone: "success" | "warning";
 } {
   return h.status === "blocked"
-    ? { status: "blocked", label: "Blocked", tone: "warning" }
-    : { status: "done", label: "Done", tone: "success" };
+    ? { status: "blocked", label: deferredUiText("Blocked"), tone: "warning" }
+    : { status: "done", label: deferredUiText("Done"), tone: "success" };
 }
 
 export interface HandoffNextLabel {

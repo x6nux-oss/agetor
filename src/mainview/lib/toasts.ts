@@ -155,7 +155,7 @@ export function toastPending(args: ToastArgs): void {
  *  only thing that pulls the owner back. The in-app toast stays suppressed for
  *  the open run view. */
 export function toastPipelineReview(args: ToastArgs): void {
-  showBlockingToast({ method: toast.warning, heading: "Pipeline needs your review", kind: "blocked" }, args);
+  showBlockingToast({ method: toast.warning, heading: uiText("Pipeline needs your review"), kind: "blocked" }, args);
 }
 
 /** Variant of `toastPending` for the `blocked → api-error` transition.
@@ -387,7 +387,7 @@ export function toastHarnessExhausted(args: ToastArgs): void {
  *  model) — needs a manual fix, not a wait. */
 export function toastHarnessUnusable(args: ToastArgs): void {
   showBlockingToast(
-    { method: toast.error, heading: "No usable backup account", kind: "blocked" },
+    { method: toast.error, heading: uiText("No usable backup account"), kind: "blocked" },
     args,
   );
 }

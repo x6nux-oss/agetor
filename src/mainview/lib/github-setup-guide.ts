@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 /**
  * Content for the "Connect Agetor to GitHub" setup guide (`GitHubSetupDialog.tsx`).
  *
@@ -56,23 +57,19 @@ export const GITHUB_URLS = {
  */
 export const AUTH_RESOLUTION_STEPS: GuideStep[] = [
   {
-    title: "A token saved in this Settings section",
+    title: deferredUiText("A token saved in this Settings section"),
     detail:
-      "Agetor looks up the token stored for the repo's remote host (the raw ssh host — " +
-      "e.g. github-work.com for an ssh alias remote). If none is stored for that exact " +
-      "host, it falls back to whatever token is stored under the github.com entry.",
+      deferredUiText("Agetor looks up the token stored for the repo's remote host (the raw ssh host — e.g. github-work.com for an ssh alias remote). If none is stored for that exact host, it falls back to whatever token is stored under the github.com entry."),
   },
   {
-    title: "Environment variables",
+    title: deferredUiText("Environment variables"),
     detail:
-      "If no token is stored for the host, Agetor reads the GITHUB_TOKEN or GH_TOKEN " +
-      "environment variable from the process it was launched with.",
+      deferredUiText("If no token is stored for the host, Agetor reads the GITHUB_TOKEN or GH_TOKEN environment variable from the process it was launched with."),
   },
   {
-    title: "GitHub CLI login",
+    title: deferredUiText("GitHub CLI login"),
     detail:
-      "If neither of the above resolves a token, Agetor shells out to `gh auth token` " +
-      "and uses whatever the GitHub CLI has you logged in as, if anything.",
+      deferredUiText("If neither of the above resolves a token, Agetor shells out to `gh auth token` and uses whatever the GitHub CLI has you logged in as, if anything."),
   },
 ];
 
@@ -177,53 +174,50 @@ export const MULTI_ACCOUNT_NOTE: string =
 /** Click-path to create a fine-grained personal access token. */
 export const FINE_GRAINED_CREATE_STEPS: GuideStep[] = [
   {
-    title: "Open GitHub → Settings → Developer settings",
-    detail: "From your GitHub profile picture, go to Settings, then Developer settings in the left sidebar.",
+    title: deferredUiText("Open GitHub → Settings → Developer settings"),
+    detail: deferredUiText("From your GitHub profile picture, go to Settings, then Developer settings in the left sidebar."),
   },
   {
-    title: "Personal access tokens → Fine-grained tokens",
-    detail: "Choose \"Fine-grained tokens\", then click \"Generate new token\".",
+    title: deferredUiText("Personal access tokens → Fine-grained tokens"),
+    detail: deferredUiText("Choose \"Fine-grained tokens\", then click \"Generate new token\"."),
   },
   {
-    title: "Name, expiration, and resource owner",
+    title: deferredUiText("Name, expiration, and resource owner"),
     detail:
-      "Pick a name and expiration. Set \"Resource owner\" to your personal account, or " +
-      "the organization that owns the repositories you want Agetor to work with.",
+      deferredUiText("Pick a name and expiration. Set \"Resource owner\" to your personal account, or the organization that owns the repositories you want Agetor to work with."),
   },
   {
-    title: "Repository access",
+    title: deferredUiText("Repository access"),
     detail:
-      "Choose \"Only select repositories\" and pick the repos Agetor should touch (or " +
-      "\"All repositories\" if you want it to cover everything under that owner).",
+      deferredUiText("Choose \"Only select repositories\" and pick the repos Agetor should touch (or \"All repositories\" if you want it to cover everything under that owner)."),
   },
   {
-    title: "Set permissions",
-    detail: "Grant the permissions listed below, then click \"Generate token\" and copy it — it's shown only once.",
+    title: deferredUiText("Set permissions"),
+    detail: deferredUiText("Grant the permissions listed below, then click \"Generate token\" and copy it — it's shown only once."),
   },
 ];
 
 /** Click-path to create a classic personal access token. */
 export const CLASSIC_CREATE_STEPS: GuideStep[] = [
   {
-    title: "Open GitHub → Settings → Developer settings",
-    detail: "From your GitHub profile picture, go to Settings, then Developer settings in the left sidebar.",
+    title: deferredUiText("Open GitHub → Settings → Developer settings"),
+    detail: deferredUiText("From your GitHub profile picture, go to Settings, then Developer settings in the left sidebar."),
   },
   {
-    title: "Personal access tokens → Tokens (classic)",
-    detail: "Choose \"Tokens (classic)\", then \"Generate new token\" → \"Generate new token (classic)\".",
+    title: deferredUiText("Personal access tokens → Tokens (classic)"),
+    detail: deferredUiText("Choose \"Tokens (classic)\", then \"Generate new token\" → \"Generate new token (classic)\"."),
   },
   {
-    title: "Note and expiration",
-    detail: "Give the token a note describing what it's for, and pick an expiration.",
+    title: deferredUiText("Note and expiration"),
+    detail: deferredUiText("Give the token a note describing what it's for, and pick an expiration."),
   },
   {
-    title: "Select scopes",
-    detail: "Tick the scopes listed below, then click \"Generate token\" and copy it — it's shown only once.",
+    title: deferredUiText("Select scopes"),
+    detail: deferredUiText("Tick the scopes listed below, then click \"Generate token\" and copy it — it's shown only once."),
   },
   {
-    title: "SAML SSO organizations",
+    title: deferredUiText("SAML SSO organizations"),
     detail:
-      "If the token needs to reach an org with SAML SSO enabled, open the token's " +
-      "\"Configure SSO\" menu afterward and authorize it for that organization.",
+      deferredUiText("If the token needs to reach an org with SAML SSO enabled, open the token's \"Configure SSO\" menu afterward and authorize it for that organization."),
   },
 ];

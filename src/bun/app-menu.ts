@@ -15,6 +15,7 @@
  *
  * Kept free of any `electrobun` import so a unit test can load it.
  */
+import { nativeUiText, type NativeUiLocale } from "./native-ui-locale.ts";
 import { COMPANION_ENABLED } from "../shared/build-flags.ts";
 import { APP_MENU_ACTIONS, type AppEvent, type AppMenuAction } from "../shared/types.ts";
 
@@ -30,19 +31,20 @@ function webviewItem(label: string, action: AppMenuAction, accelerator?: string)
 }
 
 /** `companion` is injected so a test runs both ways; the build flag decides in the app. */
-export function buildAppMenu(opts: { companion?: boolean } = {}): MenuItem[] {
+export function buildAppMenu(opts: { companion?: boolean; locale?: NativeUiLocale } = {}): MenuItem[] {
   const companion = opts.companion ?? COMPANION_ENABLED;
+  const t = (label: Parameters<typeof nativeUiText>[1]) => nativeUiText(opts.locale ?? "en", label);
   return [
     {
       label: "Agetor",
       submenu: [
         { role: "about" },
         { type: "separator" },
-        webviewItem("Settings…", "settings", "Cmd+,"),
+        webviewItem(t("Settings…"), "settings", "Cmd+,"),
         { type: "separator" },
-        { label: "Remote Access…", action: "remote-access" },
+        { label: t("Remote Access…"), action: "remote-access" },
         // Only in a build that ships the Companion; the action turns remote access on first (index.ts), then opens the key helper's window.
-        ...(companion ? [{ label: "Pair a Phone…", action: "pair-phone" } as MenuItem] : []),
+        ...(companion ? [{ label: t("Pair a Phone…"), action: "pair-phone" } as MenuItem] : []),
         { type: "separator" },
         { role: "hide", accelerator: "Cmd+H" },
         { role: "hideOthers", accelerator: "Cmd+Alt+H" },
@@ -51,11 +53,11 @@ export function buildAppMenu(opts: { companion?: boolean } = {}): MenuItem[] {
         { role: "quit", accelerator: "Cmd+Q" },
         // Stops the background host too (D6): a plain quit parks the core under
         // the login item when "run in the background" is on.
-        { label: "Quit Agetor Completely", action: "quit-completely", accelerator: "Cmd+Alt+Q" },
+        { label: t("Quit Agetor Completely"), action: "quit-completely", accelerator: "Cmd+Alt+Q" },
       ],
     },
     {
-      label: "Edit",
+      label: t("Edit"),
       submenu: [
         { role: "undo", accelerator: "Cmd+Z" },
         { role: "redo", accelerator: "Cmd+Shift+Z" },
@@ -72,16 +74,16 @@ export function buildAppMenu(opts: { companion?: boolean } = {}): MenuItem[] {
       // Every app bar action is reachable from the menu bar (HIG), including
       // the ones RunPanel covers. No accelerators: they would collide with
       // webview shortcuts.
-      label: "Go",
+      label: t("Go"),
       submenu: [
-        webviewItem("Pipelines", "pipelines"),
-        webviewItem("Worktrees…", "worktrees"),
-        webviewItem("Git Pull Requests and Issues…", "git"),
-        webviewItem("Import Sessions…", "import-sessions"),
+        webviewItem(t("Pipelines"), "pipelines"),
+        webviewItem(t("Worktrees…"), "worktrees"),
+        webviewItem(t("Git Pull Requests and Issues…"), "git"),
+        webviewItem(t("Import Sessions…"), "import-sessions"),
       ],
     },
     {
-      label: "Window",
+      label: t("Window"),
       submenu: [
         { role: "minimize", accelerator: "Cmd+M" },
         { role: "zoom" },

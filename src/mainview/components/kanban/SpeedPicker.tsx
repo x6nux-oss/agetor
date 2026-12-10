@@ -66,8 +66,8 @@ export function SpeedPicker({
   if (!offered) {
     items.push({
       value,
-      label: `${speedLabel(value)} (not offered)`,
-      title: `${speedLabel(value)} isn't offered for this model — pick another tier to change it.`,
+      label: agtText("{arg1} (not offered)", { arg1: String(speedLabel(value)) }),
+      title: agtText("{arg1} isn't offered for this model — pick another tier to change it.", { arg1: String(speedLabel(value)) }),
       testId: `${testId}-${value}`,
     });
   }

@@ -1,3 +1,4 @@
+import { uiText } from "@/lib/i18n/locale";
 import type { WorktreeGitStatus, WorktreeInfo, WorktreeTeardownResult } from "../../../shared/types.ts";
 
 /**
@@ -101,7 +102,7 @@ export function buildDeleteConfirmCopy(
   ];
   const alreadyArchived = w.archivedAt != null;
   return {
-    title: `Delete worktree "${w.branch ?? w.id}"?`,
+    title: uiText("Delete worktree \"{name}\"?", { name: w.branch ?? w.id }),
     showDirtyWarning: dirtyCheckouts.length > 0,
     unknown: unknownCheckouts.length > 0,
     dirtyCheckouts,

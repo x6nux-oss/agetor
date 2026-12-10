@@ -6114,7 +6114,7 @@ function ProjectsPanel({
                 disabled={addBusy || !authenticated}
               >
                 <option value="issue">{agtText("Issue")}</option>
-                <option value="pr">PR</option>
+                <option value="pr">{agtText("PR")}</option>
               </Select>
               <Input
                 {...IDENTIFIER_INPUT_PROPS}
@@ -7539,7 +7539,7 @@ function IssueActions({
           {transferConfirming ? (
             <>
               <span className="text-[11px] text-warning">
-                {agtText("Transfer #")}{item.number} to {transferDraft.trim() || "…"}{agtText("? This can't be undone.")}
+                {agtText("Transfer #{number} to {destination}? This can't be undone.", { number: item.number, destination: transferDraft.trim() || "…" })}
               </span>
               <Button size="sm" variant="destructive" disabled={pushDisabled || !transferDraft.trim()} title={pushTitle} onClick={onTransferIssue}>
                 {busy === "transfer" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <ArrowRightLeft className="mr-2 size-3.5" />}

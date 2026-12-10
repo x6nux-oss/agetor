@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -150,12 +151,12 @@ interface ImportFailure {
 }
 
 const DISCARD_IMPORT = {
-  title: "Discard this import?",
-  description: "Your changes to names and harnesses will be lost.",
+  title: deferredUiText("Discard this import?"),
+  description: deferredUiText("Your changes to names and harnesses will be lost."),
 } as const;
 const DISCARD_PASTE = {
-  title: "Discard the pasted JSON?",
-  description: "The text you pasted will be lost.",
+  title: deferredUiText("Discard the pasted JSON?"),
+  description: deferredUiText("The text you pasted will be lost."),
 } as const;
 
 /**
@@ -279,12 +280,13 @@ export function ImportBundleDialog({
   const showPreview = text !== null;
   // What closing would lose: edited options on the preview, an unpreviewed
   // paste on the source step.
+  const localizedDiscard = (copy: { title: string; description: string }) => ({ title: agtText(copy.title), description: agtText(copy.description) });
   const discardAsk = showPreview
     ? importOptionsEdited(options)
-      ? DISCARD_IMPORT
+      ? localizedDiscard(DISCARD_IMPORT)
       : null
     : pasteDraft.trim()
-      ? DISCARD_PASTE
+      ? localizedDiscard(DISCARD_PASTE)
       : null;
 
   const loadText = useCallback((next: string, label: string) => {
@@ -477,7 +479,7 @@ export function ImportBundleDialog({
         if (importOptionsEdited(optionsRef.current)) {
           const ok = await confirm({
             title: agtText("Replace this import?"),
-            description: DISCARD_IMPORT.description,
+            description: agtText(DISCARD_IMPORT.description),
             confirmLabel: agtText("Replace"),
             variant: "destructive",
           });
@@ -511,7 +513,7 @@ export function ImportBundleDialog({
   const backToSource = async () => {
     if (importing) return;
     if (importOptionsEdited(optionsRef.current)) {
-      const ok = await confirm({ ...DISCARD_IMPORT, confirmLabel: agtText("Discard"), variant: "destructive" });
+      const ok = await confirm({ ...localizedDiscard(DISCARD_IMPORT), confirmLabel: agtText("Discard"), variant: "destructive" });
       if (!ok) return;
     }
     noteLeavingPendingVerdict();
@@ -1297,7 +1299,7 @@ function PipelineRow({
         />
       </label>
       {pipeline.renamed && typed === undefined && (
-        <p className="mt-1 text-[11px] text-muted-foreground">was "{pipeline.sourceName}"</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">{agtText("was \"{name}\"", { name: pipeline.sourceName })}</p>
       )}
       <ol className="mt-2 space-y-1">
         {pipeline.steps.map((step) => (

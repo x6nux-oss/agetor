@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -43,10 +44,10 @@ interface Props {
 }
 
 const KINDS = [
-  { kind: "mcp", label: "MCP Servers", Icon: Plug },
-  { kind: "skill", label: "Skills", Icon: Sparkles },
-  { kind: "plugin", label: "Plugins", Icon: Puzzle },
-  { kind: "agent", label: "Agents", Icon: Bot },
+  { kind: "mcp", label: deferredUiText("MCP Servers"), Icon: Plug },
+  { kind: "skill", label: deferredUiText("Skills"), Icon: Sparkles },
+  { kind: "plugin", label: deferredUiText("Plugins"), Icon: Puzzle },
+  { kind: "agent", label: deferredUiText("Agents"), Icon: Bot },
 ] as const;
 
 /** The groups the `"launch"` variant shows: no Agents. */
@@ -139,7 +140,7 @@ export function ExtensionPicker({
     }));
     const promptRows = filterPromptsForPicker(savedPrompts ?? [], query).map((prompt): Row => ({ tag: "prompt", prompt }));
     // Saved Prompts always renders last, after mcp/skill/plugin/agent.
-    return [...extGroups, { key: "prompt", label: "Saved Prompts", Icon: BookText, rows: promptRows }]
+    return [...extGroups, { key: "prompt", label: agtText("Saved Prompts"), Icon: BookText, rows: promptRows }]
       .filter((g) => g.rows.length > 0);
   }, [extensions, savedPrompts, query, kinds]);
 
@@ -270,7 +271,7 @@ export function ExtensionPicker({
                 <div key={g.key}>
                   <div className="flex items-center gap-1.5 px-3 pb-0.5 pt-1.5 text-3xs font-medium uppercase tracking-wide text-muted-foreground">
                     <g.Icon className="size-3 opacity-70" />
-                    {g.label}
+                    {agtText(g.label)}
                   </div>
                   <ul>
                     {g.rows.map((row, i) => {

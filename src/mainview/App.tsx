@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useLocale, useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -1392,7 +1393,7 @@ function AppInner() {
       }
       if (ev.type === "claude_sessions_found") {
         const n = ev.count;
-        toast(`${n} Claude Code session${n === 1 ? "" : "s"} found outside Agetor — Review`, {
+        toast(uiPlural(n, "{count} Claude Code session found outside Agetor \u2014 Review", "{count} Claude Code sessions found outside Agetor \u2014 Review"), {
           action: { label: agtText("Review"), onClick: () => setImportSessionsOpen(true) },
         });
         return;

@@ -82,7 +82,7 @@ export function SavedPromptsSection() {
 
   const remove = async (p: SavedPrompt) => {
     const ok = await confirm({
-      title: `Delete "${p.name}"?`,
+      title: agtText("Delete \"{arg1}\"?", { arg1: String(p.name) }),
       description: agtText("The prompt will be removed permanently."),
       confirmLabel: agtText("Delete"),
       variant: "destructive",
@@ -203,11 +203,11 @@ function PromptForm({
         <Input
           value={form.name}
           onChange={(e) => onChange({ ...form, name: e.target.value })}
-          placeholder="Bug repro checklist"
+          placeholder={agtText("Bug repro checklist")}
         />
       </div>
       <div className="space-y-1">
-        <label className="text-xs text-muted-foreground">Content</label>
+        <label className="text-xs text-muted-foreground">{agtText("Content")}</label>
         <Textarea
           value={form.content}
           onChange={(e) => onChange({ ...form, content: e.target.value })}

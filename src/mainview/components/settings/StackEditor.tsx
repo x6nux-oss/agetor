@@ -294,9 +294,9 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
     if (kind === draft.kind) return;
     if (draft.members.length > 0) {
       const ok = await confirm({
-        title: "Switch harness kind?",
-        description: "Switching kind removes the selected accounts.",
-        confirmLabel: "Switch",
+        title: agtText("Switch harness kind?"),
+        description: agtText("Switching kind removes the selected accounts."),
+        confirmLabel: agtText("Switch"),
         variant: "destructive",
       });
       if (!ok) return;
@@ -314,7 +314,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
           id="stack-label"
           value={draft.label}
           maxLength={80}
-          placeholder="Claude train"
+          placeholder={agtText("Claude train")}
           onChange={(e) => markDirty({ ...draft, label: e.target.value })}
         />
       </div>

@@ -44,8 +44,8 @@ export function ModeControl({
           if (next !== null) onModeChange(next);
         }}
         items={[
-          { value: "code", label: "Code", title: CODE_MODE_TOOLTIP, testId: "launch-mode-code", icon: <Code2 className="size-3.5" /> },
-          { value: "plan", label: "Plan", title: planModeTooltip(kind), testId: "launch-mode-plan", icon: <ClipboardList className="size-3.5" /> },
+          { value: "code", label: agtText("Code"), title: CODE_MODE_TOOLTIP, testId: "launch-mode-code", icon: <Code2 className="size-3.5" /> },
+          { value: "plan", label: agtText("Plan"), title: planModeTooltip(kind), testId: "launch-mode-plan", icon: <ClipboardList className="size-3.5" /> },
         ]}
       />
     </div>

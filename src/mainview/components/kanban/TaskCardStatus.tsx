@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { Bot, ListTodo, Paperclip, PauseCircle, Terminal } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -76,12 +77,12 @@ export function TaskCardStatus({ task, stacks, limitStates }: { task: Task; stac
       className="flex flex-wrap items-center gap-x-2.5 gap-y-1 empty:hidden [[data-part=identity]+&]:-mt-1"
     >
       {subagents > 0 && (
-        <CardStat icon={Bot} title={`${subagents} background task${subagents > 1 ? "s" : ""} running`}>
+        <CardStat icon={Bot} title={uiPlural(subagents, "{count} background task running", "{count} background tasks running")}>
           {subagents}
         </CardStat>
       )}
       {task.openTerminalCount > 0 && (
-        <CardStat icon={Terminal} title={`${task.openTerminalCount} open terminal${task.openTerminalCount > 1 ? "s" : ""}`}>
+        <CardStat icon={Terminal} title={uiPlural(task.openTerminalCount, "{count} open terminal", "{count} open terminals")}>
           {task.openTerminalCount}
         </CardStat>
       )}
@@ -98,11 +99,11 @@ export function TaskCardStatus({ task, stacks, limitStates }: { task: Task; stac
         <CardStat
           icon={Paperclip}
           data-testid="sent-files-badge"
-          title={`${sent.length} file${sent.length === 1 ? "" : "s"} sent · ${[...sent]
+          title={uiPlural(sent.length, "{count} file sent \u00b7 {files}", "{count} files sent \u00b7 {files}", { files: [...sent]
             .sort((a, b) => b.sentAt - a.sentAt)
             .slice(0, 5)
             .map((f) => sentFileBasename(f.path))
-            .join(", ")}`}
+            .join(", ") })}
         >
           {sent.length}
         </CardStat>

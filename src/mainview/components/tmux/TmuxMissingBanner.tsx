@@ -41,9 +41,9 @@ export function TmuxMissingBanner({ show, onResolve }: Props) {
     >
       <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="font-medium text-foreground">tmux not installed.</span>{" "}
+        <span className="font-medium text-foreground">{agtText("tmux not installed.")}</span>{" "}
         <span className="text-muted-foreground">
-          Claude Code tasks need tmux to run.
+          {agtText("Claude Code tasks need tmux to run.")}
         </span>
       </span>
       <Button

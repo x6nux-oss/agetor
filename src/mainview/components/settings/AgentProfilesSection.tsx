@@ -75,7 +75,7 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
   const remove = async (p: AgentProfile) => {
     const n = p.taskCount ?? 0;
     const ok = await confirm({
-      title: `Delete agent "${p.name}"?`,
+      title: agtText("Delete agent \"{arg1}\"?", { arg1: String(p.name) }),
       description:
         n > 0
           ? `${n} task${n === 1 ? "" : "s"} are bound to it and keep their own frozen copy; they will show it as deleted.`

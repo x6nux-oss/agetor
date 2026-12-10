@@ -380,7 +380,7 @@ export function TaskLaunchPickers({
         data-testid="launch-max-mode-toggle"
         className="flex min-h-9 items-center justify-between gap-3 rounded-md border border-input bg-background px-3"
       >
-        <FieldLabel className="flex-1 cursor-pointer text-sm font-normal text-foreground">Max Mode</FieldLabel>
+        <FieldLabel className="flex-1 cursor-pointer text-sm font-normal text-foreground">{agtText("Max Mode")}</FieldLabel>
         <Switch
           id={id("max-mode")}
           checked={maxMode}

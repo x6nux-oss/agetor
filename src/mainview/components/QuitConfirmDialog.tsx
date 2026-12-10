@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/react";
 import { useRef } from "react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,8 @@ export function QuitConfirmDialog({
   onClose: () => void;
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const model = request ? quitDialogModel(request) : null;
+  const locale = useLocale();
+  const model = request ? quitDialogModel(request, locale) : null;
 
   const run = (action: QuitDialogAction) => {
     if (!request || action === "cancel") {

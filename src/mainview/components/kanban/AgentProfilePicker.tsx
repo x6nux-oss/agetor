@@ -54,7 +54,7 @@ export function AgentProfilePicker({
   const selectedProfile = value ? (profiles.find((p) => p.id === value) ?? null) : null;
   const items = useMemo<PickerItem[]>(
     () => [
-      { value: NONE, label: "No agent — pick harness manually", testId: "agent-profile-picker-none", searchText: "none no agent manual" },
+      { value: NONE, label: agtText("No agent — pick harness manually"), testId: "agent-profile-picker-none", searchText: "none no agent manual" },
       ...profiles.map((p) => ({
         value: p.id,
         label: p.name,

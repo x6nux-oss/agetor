@@ -362,7 +362,7 @@ export function DictationModelRow({ modelId }: { modelId: DictationModelId }): R
             <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
           </div>
           <p className="text-2xs tabular-nums text-muted-foreground" data-testid={`dictation-received-${modelId}`}>
-            {formatModelBytes(view.receivedBytes)} of {formatModelBytes(view.totalBytes)}
+            {agtText("{received} of {total}", { received: formatModelBytes(view.receivedBytes), total: formatModelBytes(view.totalBytes) })}
           </p>
         </div>
       ) : null}
@@ -374,7 +374,7 @@ export function DictationModelRow({ modelId }: { modelId: DictationModelId }): R
       ) : null}
       {view.state === "partial" ? (
         <p className="mt-2 text-2xs text-muted-foreground">
-          {agtText("Paused at") + " "}{formatModelBytes(view.receivedBytes)} of {formatModelBytes(model.bytes)}{agtText(". It continues where it stopped.")}
+          {agtText("Paused at {received} of {total}. It continues where it stopped.", { received: formatModelBytes(view.receivedBytes), total: formatModelBytes(model.bytes) })}
         </p>
       ) : null}
       {view.state === "ready" ? (

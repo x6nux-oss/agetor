@@ -128,7 +128,7 @@ export function FontSizeProvider({ children }: { children: React.ReactNode }) {
         if (percentRef.current !== pct) return;
         setPercentState(persistedRef.current);
         toast.error(agtText("Couldn't save font size preference"), {
-          description: "Reverted to the previous setting — try again.",
+          description: agtText("Reverted to the previous setting — try again."),
         });
       });
   }, []);

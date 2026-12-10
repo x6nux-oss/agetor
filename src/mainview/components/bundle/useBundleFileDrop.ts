@@ -83,7 +83,7 @@ export function useBundleFileDrop(
         // nothing happened rather than loading text into a locked preview.
         if (disabledRef.current) {
           toast.error(uiText("Can't import that file now"), {
-            description: "Wait for the import to finish, then drop the file again.",
+            description: uiText("Wait for the import to finish, then drop the file again."),
           });
           return;
         }

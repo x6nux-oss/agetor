@@ -350,6 +350,7 @@ export const ROUTE_POLICY: Record<string, PolicyEntry> = {
   "/info": { GET: CLI },
   "/window/toggle-zoom": { POST: APP },
   "/window/minimize": { POST: APP },
+  "/window/ui-locale": { POST: app({ headless501: true }) },
   "/window/close": { POST: APP },
   "/window/focus": { POST: app({ headless501: true }) },
   "/updates/status": { GET: app({ headless501: true }) },

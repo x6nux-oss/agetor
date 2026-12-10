@@ -117,8 +117,8 @@ export function HandoffFileChip({ path, taskId }: { path: string; taskId?: strin
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   const items: ContextMenuItem[] = [
-    { id: "open", label: "Open file", onSelect: () => openFile(path) },
-    { id: "reveal", label: "Reveal in Finder", onSelect: () => revealFile(path) },
+    { id: "open", label: agtText("Open file"), onSelect: () => openFile(path) },
+    { id: "reveal", label: agtText("Reveal in Finder"), onSelect: () => revealFile(path) },
   ];
 
   return (

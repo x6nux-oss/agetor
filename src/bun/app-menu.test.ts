@@ -14,6 +14,14 @@ const summary = (items: MenuItem[]) =>
   );
 
 describe("buildAppMenu", () => {
+  test("Chinese menu labels preserve existing actions and accelerators", () => {
+    const labels = buildAppMenu({ locale: "zh-CN", companion: true });
+    expect(labels.map((m) => ("label" in m ? m.label : null))).toEqual(["Agetor", "编辑", "前往", "窗口"]);
+    const top = labels[0] as Submenu;
+    expect(summary(top.submenu)).toContain("设置…[webview:settings] Cmd+,");
+    expect(summary(top.submenu)).toContain("配对手机…[pair-phone]");
+    expect(summary(top.submenu)).toContain("role:quit Cmd+Q");
+  });
   test("top-level order: Agetor, Edit, Go, Window", () => {
     expect(buildAppMenu().map((m) => ("label" in m ? m.label : null))).toEqual(["Agetor", "Edit", "Go", "Window"]);
   });

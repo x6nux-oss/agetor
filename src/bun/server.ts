@@ -11,6 +11,7 @@ import { openTaskEventStream, parseMaxBytesParam, type TaskEventStreamHandle } f
 import { buildPendingInbox, pendingCardsForTask } from "./pending-inbox.ts";
 import { setWebviewPresence } from "./presence.ts";
 import { applyRoutePolicy, callerOf, desktopOnlyResponse, isDbWorkerError, type ApiCaller } from "./route-policy.ts";
+import type { NativeUiLocale } from "./native-ui-locale.ts";
 import { runSshWorkspace } from "./ssh-workspace-transport.ts";
 import { readSshWorkspaceJson } from "../shared/ssh-workspace.ts";
 import {
@@ -1969,6 +1970,7 @@ function companionUnavailable(req: Request): Response {
 export function startApiServer(
   deps: {
     native?: ApiNative;
+    setNativeUiLocale?: (locale: NativeUiLocale) => void;
     hostname?: string;
     /** Headless OS notifications (docs/plans/always-on-host.md §3.7): the same
      *  post/remove pair `native` offers, for a core that has no Electrobun host.
@@ -4890,6 +4892,18 @@ export function startApiServer(
 
       // Windows/Linux draw their own window controls in the app bar because
       // `titleBarStyle: "hidden"` removes the native caption buttons.
+      "/window/ui-locale": {
+        POST: authed((req) => {
+          if (!deps.setNativeUiLocale) return notAvailableHeadless(req);
+          const locale = new URL(req.url).searchParams.get("locale");
+          if (locale !== "en" && locale !== "zh-CN") {
+            return json({ error: "Unsupported interface language" }, { status: 400, headers: corsHeaders(req) });
+          }
+          deps.setNativeUiLocale(locale);
+          return json({ ok: true }, { headers: corsHeaders(req) });
+        }),
+      },
+
       "/window/minimize": {
         POST: authed((req) => {
           const win = getMainWindow();

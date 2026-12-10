@@ -149,9 +149,9 @@ export function ResolveConflictsDialog({ open, onClose, context, onCreated, onMa
     if (submitting) return;
     if (draftDirty) {
       const ok = await confirm({
-        title: `Discard this task draft and open ${destination}?`,
-        description: "Your prompt edits, references and selections will be lost.",
-        confirmLabel: "Discard draft",
+        title: agtText("Discard this task draft and open {arg1}?", { arg1: String(destination) }),
+        description: agtText("Your prompt edits, references and selections will be lost."),
+        confirmLabel: agtText("Discard draft"),
         variant: "destructive",
       });
       if (!ok) return;
@@ -173,7 +173,7 @@ export function ResolveConflictsDialog({ open, onClose, context, onCreated, onMa
     setSubmitError(null);
     try {
       const created = await createAndStartTask({
-        title: `Resolve conflicts: PR #${context.number} — ${context.title}`,
+        title: agtText("Resolve conflicts: PR #{arg1} — {arg2}", { arg1: String(context.number), arg2: String(context.title) }),
         prompt: prompt.trim(),
         // Start-step profile's harness for a pipeline; the selected profile's
         // otherwise; else the manual pick (finding F2-3).
@@ -313,8 +313,8 @@ export function ResolveConflictsDialog({ open, onClose, context, onCreated, onMa
           <LaunchFooter
             reason={footerReason}
             error={submitError}
-            cancel={{ label: "Cancel", onClick: onClose, disabled: submitting, testId: "launch-cancel" }}
-            primary={{ label: "Run task", onClick: () => void submit(), disabled: !canSubmit, testId: "resolve-conflicts-submit", busy: submitting }}
+            cancel={{ label: agtText("Cancel"), onClick: onClose, disabled: submitting, testId: "launch-cancel" }}
+            primary={{ label: agtText("Run task"), onClick: () => void submit(), disabled: !canSubmit, testId: "resolve-conflicts-submit", busy: submitting }}
           />
         </DialogFooter>
       </div>

@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowDown, ArrowUp, FolderGit2, Loader2, RefreshCw, Search, Trash2, X } from "lucide-react";
@@ -350,16 +351,15 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
               <div className="mt-2 font-medium text-danger">
                 {copy.dirtyCheckouts.length === 1 && !copy.multiRepo
                   ? agtText("This worktree has uncommitted changes — they will be permanently discarded.")
-                  : `${fmtCheckouts(copy.dirtyCheckouts)} ${copy.dirtyCheckouts.length === 1 ? "has" : "have"} uncommitted changes — they will be permanently discarded.`}
+                  : copy.dirtyCheckouts.length === 1 ? agtText("{paths} has uncommitted changes — they will be permanently discarded.", { paths: fmtCheckouts(copy.dirtyCheckouts) }) : agtText("{paths} have uncommitted changes — they will be permanently discarded.", { paths: fmtCheckouts(copy.dirtyCheckouts) })}
               </div>
             )}
             {copy.unknown && (
               <div className="mt-2 font-medium text-danger">
-                {agtText("agetor couldn't check") + " "}{fmtCheckouts(copy.unknownCheckouts)}{" " + agtText("for uncommitted changes —")}
-                {copy.unknownCheckouts.length === 1 ? " its" : " their"}{" " + agtText("git registration may be broken. Anything uncommitted will be permanently discarded.")}
+                {agtText("Agetor couldn't check {paths} for uncommitted changes. Git registration may be broken. Anything uncommitted will be permanently discarded.", { paths: fmtCheckouts(copy.unknownCheckouts) })}
               </div>
             )}
-            {(w.runActive || w.heldByBackgroundAgents) && " An agent is still working on this task — archiving will stop it."}
+            {(w.runActive || w.heldByBackgroundAgents) && (" " + agtText("An agent is still working on this task — archiving will stop it."))}
           </>
         ),
         confirmLabel: copy.confirmLabel,
@@ -419,7 +419,7 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground">
             {worktrees.length === sorted.length
-              ? `${worktrees.length} worktree${worktrees.length === 1 ? "" : "s"}`
+              ? uiPlural(worktrees.length, "{count} worktree", "{count} worktrees")
               : agtText("{arg1} of {arg2} worktrees", { arg1: String(sorted.length), arg2: String(worktrees.length) })}
           </div>
         </div>
@@ -626,7 +626,7 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
                           {status.ahead > 0 && (
                             <span
                               className="inline-flex items-center gap-0.5"
-                              title={`${status.ahead} commit${status.ahead === 1 ? "" : "s"} ahead`}
+                              title={uiPlural(status.ahead, "{count} commit ahead", "{count} commits ahead")}
                             >
                               <ArrowUp className="size-3" />
                               {status.ahead}

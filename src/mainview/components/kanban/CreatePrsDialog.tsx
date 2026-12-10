@@ -1,3 +1,4 @@
+import { uiPlural } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -293,7 +294,7 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
                   <Loader2 className="mr-1 size-3 animate-spin" />{" " + agtText("Creating…")}
                 </>
               ) : (
-                `Create ${n} pull request${n === 1 ? "" : "s"}`
+                uiPlural(n, "Create {count} pull request", "Create {count} pull requests")
               )}
             </Button>
           )}

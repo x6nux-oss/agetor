@@ -1,3 +1,4 @@
+import { deferredUiText } from "@/lib/i18n/locale";
 import { useTranslations } from "@/lib/i18n/react";
 import { useId } from "react";
 import { Input } from "@/components/ui/input";
@@ -34,9 +35,9 @@ const SIGN_IN_DESCRIPTION: Record<AntigravitySignInClass, string> = {
 };
 
 export const SIGN_IN_ITEMS: Array<{ value: AntigravitySignInClass; label: string }> = [
-  { value: "google-account", label: "Google account" },
-  { value: "api-key", label: "Gemini API key" },
-  { value: "enterprise", label: "Gemini Enterprise" },
+  { value: "google-account", label: deferredUiText("Google account") },
+  { value: "api-key", label: deferredUiText("Gemini API key") },
+  { value: "enterprise", label: deferredUiText("Gemini Enterprise") },
 ];
 
 /** The choice the env currently selects, for an account that has its own home.
@@ -98,7 +99,7 @@ export function AntigravitySignInField({
           testId="antigravity-sign-in-choice"
           value={choice}
           disabled={disabled}
-          items={SIGN_IN_ITEMS.map((i) => ({ value: i.value, label: i.label, testId: `antigravity-sign-in-${i.value}` }))}
+          items={SIGN_IN_ITEMS.map((i) => ({ value: i.value, label: agtText(i.label), testId: `antigravity-sign-in-${i.value}` }))}
           onChange={(v) => onEnvChange(applySignIn(env, v as AntigravitySignInClass, v === "api-key" ? apiKey : ""))}
         />
         <FieldDescription>
