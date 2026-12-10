@@ -130,7 +130,7 @@ async function main(): Promise<void> {
   // SSH owns its arguments end-to-end so local flags never steal remote
   // flags or message text (e.g. a remote --data-dir or --version).
   if (argv[0] === "ssh") {
-    if (argv[1] === "--help" || argv[1] === "-h") return out(helpFor("ssh")!);
+    if (argv[1] === "--help" || argv[1] === "-h") return out(helpFor("ssh", undefined)!);
     return cmdSsh(argv.slice(1));
   }
 
