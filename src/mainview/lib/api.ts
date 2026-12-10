@@ -1,3 +1,4 @@
+import type { SshWorkspaceAction, SshWorkspaceTarget } from "../../shared/ssh-workspace.ts";
 import type {
   AgentKind,
   AgentProfile,
@@ -711,6 +712,8 @@ export interface ClaudeSessionList {
 }
 
 export const api = {
+  sshWorkspace: <T>(target: SshWorkspaceTarget, request: SshWorkspaceAction) =>
+    j<T>("/ssh-workspace", { method: "POST", body: JSON.stringify({ target, request }) }, { retry: false }),
   defaults: () => j<AppDefaults>("/defaults"),
   info: () => j<{ version: string }>("/info"),
   /** Toggle the window's macOS "zoom" state. Wired up to double-click on

@@ -11,6 +11,8 @@ import { openTaskEventStream, parseMaxBytesParam, type TaskEventStreamHandle } f
 import { buildPendingInbox, pendingCardsForTask } from "./pending-inbox.ts";
 import { setWebviewPresence } from "./presence.ts";
 import { applyRoutePolicy, callerOf, desktopOnlyResponse, isDbWorkerError, type ApiCaller } from "./route-policy.ts";
+import { runSshWorkspace } from "./ssh-workspace-transport.ts";
+import { readSshWorkspaceJson } from "../shared/ssh-workspace.ts";
 import {
   antigravityEnvHoldsKey,
   envHasRedactedValue,
@@ -10107,6 +10109,16 @@ export function startApiServer(
               { error: err instanceof Error ? err.message : String(err) },
               { status: 500, headers: corsHeaders(req) },
             );
+          }
+        }),
+      },
+      "/ssh-workspace": {
+        POST: authed(async (req) => {
+          try {
+            const body = await readSshWorkspaceJson(req.body, 256 * 1024);
+            return json(await runSshWorkspace(body, req.signal), { headers: corsHeaders(req) });
+          } catch (err) {
+            return json({ error: err instanceof Error ? err.message : "SSH workspace request failed" }, { status: 422, headers: corsHeaders(req) });
           }
         }),
       },

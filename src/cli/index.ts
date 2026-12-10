@@ -127,6 +127,11 @@ function parseArgs(argv: string[]): Parsed {
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
 
+  if (argv.length === 1 && argv[0] === "__ssh-workspace") {
+    const { serveSshWorkspace } = await import("./commands/ssh-workspace.ts");
+    return serveSshWorkspace();
+  }
+
   // SSH owns its arguments end-to-end so local flags never steal remote
   // flags or message text (e.g. a remote --data-dir or --version).
   if (argv[0] === "ssh") {

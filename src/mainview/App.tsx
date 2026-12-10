@@ -32,6 +32,7 @@ import { Column } from "@/components/kanban/Column";
 import { ContextMenu, type ContextMenuItem, type ContextMenuLeafItem } from "@/components/ui/context-menu";
 import { DiffDialog } from "@/components/kanban/DiffDialog";
 import { GitHubDialog, type GitHubItemDetailPrefill, type GitHubPullPrefill } from "@/components/kanban/GitHubDialog";
+import { SshWorkspace } from "@/components/ssh-remote/SshWorkspace";
 import { AppBar } from "@/components/app-bar/AppBar";
 import { isAppMenuAction, isSettingsShortcut, MENU_ACTION_BLOCKING_LAYERS } from "@/lib/app-menu";
 import { KanbanFilters } from "@/components/kanban/KanbanFilters";
@@ -3024,6 +3025,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
                     />
                   </div>
                 )}
+                <div className="flex justify-end px-4 pt-2"><SshWorkspace /></div>
                 <KanbanFilters
                   searchInputRef={boardSearchRef}
                   textQuery={textQuery}

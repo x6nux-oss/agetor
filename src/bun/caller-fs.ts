@@ -71,17 +71,21 @@ const TAR = "/usr/bin/tar";
  * answer is the one the gate needs: it is what the handler's own in-process
  * read would be allowed to do only because the core is Agetor.app.
  */
+// Remote CLI development also runs on Linux, where GNU stat's -f is
+// filesystem mode, not the BSD option for an output format. Keep the same
+// disclaimed process, readability check, and deny-by-default on both.
+const STAT_FORMAT = process.platform === "linux" ? "-L -c %F" : "-L -f %HT";
 const PROBE_SCRIPT = `
 for p in "$@"; do
-  out=$(${STAT} -L -f %HT -- "$p" 2>&1)
+  out=$(${STAT} ${STAT_FORMAT} -- "$p" 2>&1)
   rc=$?
   if [ "$rc" -eq 0 ]; then
     case "$out" in
-      "Directory") if [ -r "$p" ]; then echo dir; else echo denied; fi ;;
-      "Regular File") if [ -r "$p" ]; then echo file; else echo denied; fi ;;
+      "Directory"|"directory") if [ -r "$p" ]; then echo dir; else echo denied; fi ;;
+      "Regular File"|"regular file"|"regular empty file") if [ -r "$p" ]; then echo file; else echo denied; fi ;;
       # BSD stat -L falls back to lstat on a dangling link and reports the link
       # itself; statSync would say ENOENT, so a link that survives -L is missing.
-      "Symbolic Link") echo missing ;;
+      "Symbolic Link"|"symbolic link") echo missing ;;
       *) echo other ;;
     esac
   else

@@ -1,6 +1,24 @@
 # Develop on a remote machine over SSH
 
-`agetor ssh` opens the existing terminal dashboard or runs a single Agetor
+In the desktop board, select **SSH Remote Development**, enter an OpenSSH
+alias, and choose a registered project or enter an absolute path inside an
+existing remote Git repository. The workspace shows that project's ordinary
+tasks and the remote host's enabled, available agents. Create and start
+a task there, send follow-ups, answer supported option cards, inspect recent
+output and Git changes, or stop the task after confirmation. Use **Refresh**
+to load new output. This workspace does not mix local tasks with remote tasks;
+it does not show pipelines, multi-repository tasks or the complete native
+terminal interface. Some interactive forms (for example enter/code prompts
+or free-text answers with no choices) still require the remote terminal.
+
+Install matching SSH-workspace-capable Agetor builds locally and remotely.
+The desktop path uses key authentication without interactive SSH prompts;
+load the key in your local OpenSSH agent when required. It refuses unverified
+hosts, sends requests over SSH and creates no public HTTP listener, tunnel or
+Companion pairing. An interrupted request may have already been carried out;
+refresh the remote workspace before repeating a mutation.
+
+As a terminal alternative, `agetor ssh` opens the existing terminal dashboard or runs a single Agetor
 command on an SSH host. The remote machine runs the Agetor core and the
 selected CLI agent, and owns the Git checkouts, worktrees, sessions and
 credentials. It is not a checkout synchronizer or a desktop window. It does
