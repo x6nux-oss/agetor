@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useRef } from "react";
 import { Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export function BundleToolbar({
   onExportSelected: () => void;
   onExportAll: () => void;
 }) {
+  const agtText = useTranslations();
   const checkboxRef = useRef<HTMLInputElement>(null);
   const some = selectedCount > 0 && !allSelected;
   useEffect(() => {
@@ -45,13 +47,13 @@ export function BundleToolbar({
           onChange={onToggleAll}
           // The visible text leads the name (WCAG 2.5.3, label in name);
           // "select all" says what the box does once something is picked.
-          aria-label={selectedCount > 0 ? `${selectedCount} selected, select all` : "Select all"}
+          aria-label={selectedCount > 0 ? agtText("{arg1} selected, select all", { arg1: String(selectedCount) }) : agtText("Select all")}
         />
-        {selectedCount > 0 ? `${selectedCount} selected` : "Select"}
+        {selectedCount > 0 ? agtText("{arg1} selected", { arg1: String(selectedCount) }) : agtText("Select")}
       </label>
       <div className="ml-auto flex items-center gap-1">
         <Button variant="ghost" size="sm" data-testid="bundle-import-open" onClick={onImport} className="gap-1">
-          <Upload className="size-3.5" aria-hidden /> Import
+          <Upload className="size-3.5" aria-hidden />{" " + agtText("Import")}
         </Button>
         <Button
           variant="ghost"
@@ -62,7 +64,7 @@ export function BundleToolbar({
           className="gap-1"
         >
           <Download className="size-3.5" aria-hidden />
-          {selectedCount > 0 ? `Export selected (${selectedCount})` : "Export selected"}
+          {selectedCount > 0 ? agtText("Export selected ({arg1})", { arg1: String(selectedCount) }) : agtText("Export selected")}
         </Button>
         <Button
           variant="ghost"
@@ -70,9 +72,9 @@ export function BundleToolbar({
           data-testid="bundle-export-all"
           onClick={onExportAll}
           className="gap-1"
-          title="Export every Agent and every Pipeline"
+          title={agtText("Export every Agent and every Pipeline")}
         >
-          <Download className="size-3.5" aria-hidden /> Export all
+          <Download className="size-3.5" aria-hidden />{" " + agtText("Export all")}
         </Button>
       </div>
     </div>

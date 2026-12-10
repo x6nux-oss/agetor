@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useState } from "react";
 import type React from "react";
 import ReactMarkdown from "react-markdown";
@@ -101,6 +102,7 @@ export function CodeBlock({
   children: React.ReactNode;
   bgClassName: string;
 }) {
+  const agtText = useTranslations();
   const [copied, setCopied] = useState(false);
   const onCopy = async () => {
     const text = nodeToText(children).replace(/\n$/, "");
@@ -109,7 +111,7 @@ export function CodeBlock({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Couldn't copy to clipboard");
+      toast.error(agtText("Couldn't copy to clipboard"));
     }
   };
   return (
@@ -125,8 +127,8 @@ export function CodeBlock({
       <button
         type="button"
         onClick={onCopy}
-        aria-label={copied ? "Copied" : "Copy code"}
-        title={copied ? "Copied" : "Copy"}
+        aria-label={copied ? agtText("Copied") : agtText("Copy code")}
+        title={copied ? agtText("Copied") : agtText("Copy")}
         className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded border border-border/60 bg-background/80 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
       >
         {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import {
   useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent,
 } from "react";
@@ -140,6 +141,7 @@ function ImagePane({
   fileName?: string;
   localFiles?: boolean;
 }) {
+  const agtText = useTranslations();
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
   // The bytes are fetched with the auth header and shown as a `blob:` URL
   // (D13/P9), so the hook already knows the status that the old `<img
@@ -187,7 +189,7 @@ function ImagePane({
           <img
             src={blob.src}
             data-src-url={url}
-            alt={`${label} version of ${fileName ?? "file"}`}
+            alt={agtText("{arg1} version of {arg2}", { arg1: String(label), arg2: String(fileName ?? "file") })}
             decoding="async"
             className="max-h-full max-w-full object-contain"
             onLoad={(e) => setDims({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
@@ -196,7 +198,7 @@ function ImagePane({
         )}
       </div>
       <span className="text-center font-mono text-[11px] tabular-nums text-muted-foreground">
-        {dims ? `${dims.w} × ${dims.h} px` : " "}
+        {dims ? agtText("{arg1} × {arg2} px", { arg1: String(dims.w), arg2: String(dims.h) }) : " "}
       </span>
     </div>
   );
@@ -344,6 +346,7 @@ function PdfPane({
   containerRef: (el: HTMLDivElement | null) => void;
   localFiles?: boolean;
 }) {
+  const agtText = useTranslations();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Render failures distinct from a document-level load error (state.error)
   // — a corrupt page on an otherwise-valid doc, surfaced instead of the
@@ -396,7 +399,7 @@ function PdfPane({
   if (page > state.numPages) {
     return (
       <div ref={containerRef} className="flex h-40 items-center justify-center rounded-md border border-border/60 bg-muted/20 p-2 text-center text-[11px] italic text-muted-foreground">
-        No page {page}
+        {agtText("No page") + " "}{page}
       </div>
     );
   }
@@ -405,7 +408,7 @@ function PdfPane({
     return (
       <div ref={containerRef} className="flex h-40 flex-col items-center justify-center gap-1.5 rounded-md border border-border/60 bg-muted/20 p-2 text-center">
         <AlertTriangle className="size-4 shrink-0 text-muted-foreground" />
-        <span className="text-[11px] italic text-muted-foreground">Couldn't render page {page}</span>
+        <span className="text-[11px] italic text-muted-foreground">{agtText("Couldn't render page") + " "}{page}</span>
       </div>
     );
   }
@@ -420,6 +423,7 @@ function PdfPane({
 /* ------------------------------ Component -------------------------------- */
 
 export function BinaryFilePreview({ kind, status, oldUrl, newUrl, fetchBytes, fileName, localFiles }: BinaryFilePreviewProps) {
+  const agtText = useTranslations();
   const doFetch = fetchBytes ?? api.fetchBlobBytes;
   const [page, setPage] = useState(1);
 
@@ -486,12 +490,12 @@ export function BinaryFilePreview({ kind, status, oldUrl, newUrl, fetchBytes, fi
             disabled={page <= 1}
             onMouseDown={stopMouseDown}
             onClick={goPrev}
-            aria-label="Previous page"
+            aria-label={agtText("Previous page")}
           >
             <ChevronLeft className="size-3.5" />
           </Button>
           <span className="min-w-[5.5rem] text-center font-mono text-[11px] tabular-nums text-muted-foreground">
-            Page {page} / {totalPages}
+            {agtText("Page") + " "}{page} / {totalPages}
           </span>
           <Button
             type="button"
@@ -501,7 +505,7 @@ export function BinaryFilePreview({ kind, status, oldUrl, newUrl, fetchBytes, fi
             disabled={page >= totalPages}
             onMouseDown={stopMouseDown}
             onClick={goNext}
-            aria-label="Next page"
+            aria-label={agtText("Next page")}
           >
             <ChevronRight className="size-3.5" />
           </Button>

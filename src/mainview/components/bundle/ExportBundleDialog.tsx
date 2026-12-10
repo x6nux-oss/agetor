@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Clipboard, Download, FolderOpen, PackageOpen, RotateCw, X } from "lucide-react";
@@ -55,6 +56,7 @@ export function ExportBundleDialog({
   selection: BundleSelection | null;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const [summary, setSummary] = useState<BundleExportResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<Action | null>(null);
@@ -106,7 +108,7 @@ export function ExportBundleDialog({
       const res = await api.saveBundle(selection, target);
       if ("cancelled" in res) return;
       // The file is written either way, so the toast is still true.
-      toast.success(`Exported ${countsSummary(res.counts)}`, {
+      toast.success(agtText("Exported {arg1}", { arg1: String(countsSummary(res.counts)) }), {
         description: res.revealed ? `Saved ${res.filename} — revealed in Finder` : `Saved to ${res.path}`,
       });
       if (seq === requestRef.current) onClose();
@@ -127,7 +129,7 @@ export function ExportBundleDialog({
               : target === "folder"
                 ? `${requestFailureText(e)} — if the folder panel is still open, close it; the file may still have been saved to ${where}, so check there before saving again.`
                 : `${requestFailureText(e)} — the file may still have been saved to ${where}; check there before saving again.`;
-      toast.error("Couldn't export", { description, duration: Infinity });
+      toast.error(agtText("Couldn't export"), { description, duration: Infinity });
       if (seq === requestRef.current) setActionFailed(true);
     } finally {
       if (seq === requestRef.current) setBusy(null);
@@ -141,10 +143,10 @@ export function ExportBundleDialog({
     setActionFailed(false);
     try {
       await navigator.clipboard.writeText(summary.text);
-      toast.success(`Copied ${countsSummary(summary.counts)} as JSON`);
+      toast.success(agtText("Copied {arg1} as JSON", { arg1: String(countsSummary(summary.counts)) }));
       if (seq === requestRef.current) onClose();
     } catch (e) {
-      toast.error("Couldn't copy to the clipboard", { description: message(e), duration: Infinity });
+      toast.error(agtText("Couldn't copy to the clipboard"), { description: message(e), duration: Infinity });
       if (seq === requestRef.current) setActionFailed(true);
     } finally {
       if (seq === requestRef.current) setBusy(null);
@@ -176,11 +178,10 @@ export function ExportBundleDialog({
             <div className="min-w-0">
               <h2 id={TITLE_ID} className="flex items-center gap-2 text-sm font-semibold">
                 <PackageOpen className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                Export
+                {agtText("Export")}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                A portable JSON file. Each Agent keeps its harness and the built-in harness it wraps, so it
-                still imports on a machine without that account.
+                {agtText("A portable JSON file. Each Agent keeps its harness and the built-in harness it wraps, so it still imports on a machine without that account.")}
               </p>
             </div>
             <Button
@@ -189,7 +190,7 @@ export function ExportBundleDialog({
               data-testid="bundle-export-close"
               onClick={requestClose}
               disabled={busy !== null}
-              aria-label="Close"
+              aria-label={agtText("Close")}
             >
               <X className="size-4" />
             </Button>
@@ -200,7 +201,7 @@ export function ExportBundleDialog({
               ref={summaryRef}
               tabIndex={-1}
               role="region"
-              aria-label="Export summary"
+              aria-label={agtText("Export summary")}
               data-testid="bundle-export-summary"
               className="rounded-md border border-border/60 px-3 py-2 outline-none"
             >
@@ -221,7 +222,7 @@ export function ExportBundleDialog({
                       }}
                     >
                       <RotateCw className="mr-1 size-3.5" aria-hidden />
-                      Retry
+                      {agtText("Retry")}
                     </Button>
                   )}
                 </div>
@@ -233,7 +234,7 @@ export function ExportBundleDialog({
                   </div>
                 </>
               ) : (
-                <span className="text-muted-foreground">Preparing export…</span>
+                <span className="text-muted-foreground">{agtText("Preparing export…")}</span>
               )}
             </div>
             {summary?.warnings.map((w, i) => (
@@ -258,7 +259,7 @@ export function ExportBundleDialog({
               }}
             >
               <FolderOpen className="mr-1 size-3.5" aria-hidden />
-              {busy === "folder" ? "Choosing…" : "Choose folder…"}
+              {busy === "folder" ? agtText("Choosing…") : agtText("Choose folder…")}
             </Button>
             <Button
               size="sm"
@@ -270,7 +271,7 @@ export function ExportBundleDialog({
               }}
             >
               <Clipboard className="mr-1 size-3.5" aria-hidden />
-              Copy JSON
+              {agtText("Copy JSON")}
             </Button>
             <Button
               size="sm"
@@ -281,7 +282,7 @@ export function ExportBundleDialog({
               }}
             >
               <Download className="mr-1 size-3.5" aria-hidden />
-              {busy === "downloads" ? "Saving…" : "Save to Downloads"}
+              {busy === "downloads" ? agtText("Saving…") : agtText("Save to Downloads")}
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { AgentModelMap } from "@/lib/api";
@@ -133,6 +134,7 @@ const NEW_TASK_PROMPT_SINK = "new-task-prompt";
 const NEW_TASK_TITLE_SINK = "new-task-title";
 
 export function NewTaskForm({ onSubmit, agents, harnesses, stacks = [], onOpenSettingsAgents, onOpenPipelines, agentModels, harnessModels, onRefreshModels, focusNonce }: Props) {
+  const agtText = useTranslations();
   // Collapsed = thin icon rail; the board's `flex-1` <main> takes the freed
   // width on its own. Seeded synchronously from localStorage (lazy initial
   // state) so a restart repaints in the state the user left it in — an async
@@ -456,8 +458,8 @@ export function NewTaskForm({ onSubmit, agents, harnesses, stacks = [], onOpenSe
         type="button"
         onClick={() => setCollapsed((c) => !c)}
         aria-expanded={!collapsed}
-        aria-label={collapsed ? "Expand new task panel" : "Collapse new task panel"}
-        title={collapsed ? "Expand new task panel" : "Collapse new task panel"}
+        aria-label={collapsed ? agtText("Expand new task panel") : agtText("Collapse new task panel")}
+        title={collapsed ? agtText("Expand new task panel") : agtText("Collapse new task panel")}
         className="absolute -right-2.5 top-3 z-20 flex size-5 items-center justify-center rounded-full border border-border/60 bg-card text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground"
       >
         {collapsed
@@ -468,7 +470,7 @@ export function NewTaskForm({ onSubmit, agents, harnesses, stacks = [], onOpenSe
       {!collapsed && (
         <ResizeHandle
           testId="new-task-panel-resize"
-          label="Resize new task panel"
+          label={agtText("Resize new task panel")}
           value={width}
           min={NEW_TASK_PANEL_MIN_WIDTH}
           max={Math.max(NEW_TASK_PANEL_MIN_WIDTH, Math.min(NEW_TASK_PANEL_MAX_WIDTH, (typeof window === "undefined" ? 1440 : window.innerWidth) - NEW_TASK_PANEL_MIN_BOARD_WIDTH))}
@@ -493,19 +495,19 @@ export function NewTaskForm({ onSubmit, agents, harnesses, stacks = [], onOpenSe
             <button
               type="button"
               onClick={() => setCollapsed(false)}
-              title="Expand new task panel"
+              title={agtText("Expand new task panel")}
               className="rounded-md px-1 py-2 text-2xs font-semibold tracking-wide text-muted-foreground transition-colors [writing-mode:vertical-rl] hover:text-foreground"
             >
-              New task
+              {agtText("New task")}
             </button>
           </div>
         ) : (
           <div className="flex h-full flex-col" style={{ width }}>
             <div className="flex shrink-0 items-center border-b border-border/60 px-4 py-3">
               <div className="flex items-center gap-1.5">
-                <h2 className="text-sm font-semibold">New task</h2>
+                <h2 className="text-sm font-semibold">{agtText("New task")}</h2>
                 <InfoTip
-                  label="How these fields fit together"
+                  label={agtText("How these fields fit together")}
                   text="A task is a unit of agent work. Type, Title and Prompt say what to do. Project, Branch and Isolate say where — with Isolate on, work happens on a fresh branch in a separate worktree, so your checkout stays clean. Pipeline, Agent, Harness, Model and Effort pick which agent runs it; Mode (under More options) starts in Code. Defaults are sensible — a title, a prompt and a project are enough to start."
                 />
               </div>
@@ -515,11 +517,11 @@ export function NewTaskForm({ onSubmit, agents, harnesses, stacks = [], onOpenSe
               <TaskTypePicker value={taskType} onChange={setTaskType} />
 
               <Field controlId="launch-title">
-                <FieldLabel>Title</FieldLabel>
+                <FieldLabel>{agtText("Title")}</FieldLabel>
                 <Input
                   id="launch-title"
                   ref={titleRef}
-                  placeholder="Short description"
+                  placeholder={agtText("Short description")}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   dictate={titleDictate}
@@ -541,9 +543,7 @@ export function NewTaskForm({ onSubmit, agents, harnesses, stacks = [], onOpenSe
                 startingFolder={workdir || undefined}
                 footer={promptOverage && (
                   <Notice tone="warning">
-                    This prompt is {Math.ceil(promptOverage.bytes / 1024)} KB — {overageLabel}'s
-                    one-shot launch caps prompts at {Math.floor(promptOverage.limit / 1024)} KB. Pick
-                    another harness or trim the prompt.
+                    {agtText("This prompt is {size} KB \u2014 {harness}'s one-shot launch caps prompts at {limit} KB. Pick another harness or trim the prompt.", { size: Math.ceil(promptOverage.bytes / 1024), harness: overageLabel, limit: Math.floor(promptOverage.limit / 1024) })}
                   </Notice>
                 )}
               />

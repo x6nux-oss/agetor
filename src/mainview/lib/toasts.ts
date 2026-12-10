@@ -1,3 +1,4 @@
+import { uiText } from "./i18n/locale";
 import { toast } from "sonner";
 import type { NotificationKind } from "../../shared/os-notification.ts";
 import { filesSentCopy, shouldToastFilesSent } from "./files-sent-notify";
@@ -64,7 +65,7 @@ function showTaskToast(
   id = show({
     release,
     openAction: {
-      label: "Open",
+      label: uiText("Open"),
       onClick: (event) => {
         onOpen();
         if (!event.defaultPrevented) release();
@@ -83,7 +84,7 @@ export function toastSuccess(args: ToastArgs & { kind?: "succeeded" | "pipeline-
   const kind = args.kind ?? "succeeded";
   const detail = describe(args);
   showTaskToast(args.taskId, kind, args.onOpen, ({ release, openAction }) =>
-    toast.success("Task succeeded", {
+    toast.success(uiText("Task succeeded"), {
       description: detail,
       duration: 6000,
       action: openAction,
@@ -98,7 +99,7 @@ export function toastError(args: ToastArgs & { reason?: string }): void {
   const base = describe(args);
   const detail = args.reason ? `${base} — ${args.reason}` : base;
   showTaskToast(args.taskId, "failed", args.onOpen, ({ release, openAction }) =>
-    toast.error("Task failed", {
+    toast.error(uiText("Task failed"), {
       description: detail,
       duration: Infinity,
       action: openAction,
@@ -143,7 +144,7 @@ function showBlockingToast(
 }
 
 export function toastPending(args: ToastArgs): void {
-  showBlockingToast({ method: toast.warning, heading: "Waiting on you", kind: "blocked" }, args);
+  showBlockingToast({ method: toast.warning, heading: uiText("Waiting on you"), kind: "blocked" }, args);
 }
 
 /** The human-gate alert: a pipeline paused at a review gate. Blocking (stays
@@ -161,14 +162,14 @@ export function toastPipelineReview(args: ToastArgs): void {
  *  The heading/copy reads as a transient failure to retry rather than
  *  "the agent is waiting on your answer." */
 export function toastApiError(args: ToastArgs): void {
-  showBlockingToast({ method: toast.error, heading: "API error — retry", kind: "api-error" }, args);
+  showBlockingToast({ method: toast.error, heading: uiText("API error — retry"), kind: "api-error" }, args);
 }
 
 /** Variant of `toastPending` for the `blocked → session-died` transition —
  *  the task's tmux session ended unexpectedly mid-run. Reads as an unexpected
  *  interruption to re-run, not "the agent is waiting on you." */
 export function toastSessionEnded(args: ToastArgs): void {
-  showBlockingToast({ method: toast.error, heading: "Session ended", kind: "session-ended" }, args);
+  showBlockingToast({ method: toast.error, heading: uiText("Session ended"), kind: "session-ended" }, args);
 }
 
 /** Variant of `toastPending` for the `blocked → unknown-command` transition —
@@ -177,7 +178,7 @@ export function toastSessionEnded(args: ToastArgs): void {
  *  "the agent is waiting on you." */
 export function toastUnknownCommand(args: ToastArgs): void {
   showBlockingToast(
-    { method: toast.error, heading: "Message not delivered", kind: "unknown-command" },
+    { method: toast.error, heading: uiText("Message not delivered"), kind: "unknown-command" },
     args,
   );
 }
@@ -197,7 +198,7 @@ export function notifyWaitingInput(args: ToastArgs): void {
   if (args.isSelected) return;
   const detail = describe(args);
   showTaskToast(args.taskId, "waiting", args.onOpen, ({ release, openAction }) =>
-    toast.warning("Waiting on you", {
+    toast.warning(uiText("Waiting on you"), {
       description: detail,
       duration: Infinity,
       action: openAction,
@@ -262,7 +263,7 @@ export function toastSendFailed(
   const base = args.subtitle ? `${args.title} · ${args.subtitle}` : args.title;
   const tail = args.savedToBacklog ? " — saved to the task's backlog" : "";
   showTaskToast(args.taskId, "send-failed", args.onOpen, ({ release, openAction }) =>
-    toast.warning("Message not sent", {
+    toast.warning(uiText("Message not sent"), {
       description: `${base} — ${args.reason}${tail}`,
       duration: 10_000,
       action: openAction,
@@ -284,7 +285,7 @@ export function toastSendFailed(
 export function toastFxAutoResumeFired(args: ToastArgs & { attempt: number; max: number }): void {
   if (args.isSelected) return;
   showTaskToast(args.taskId, "fx-auto-resume-fired", args.onOpen, ({ release, openAction }) =>
-    toast.info(`Auto-resuming paused fx response (${args.attempt}/${args.max})…`, {
+    toast.info(uiText("Auto-resuming paused fx response ({attempt}/{max})…", { attempt: args.attempt, max: args.max }), {
       description: describe(args),
       duration: 6000,
       action: openAction,
@@ -304,7 +305,7 @@ export function toastFxAutoResumeFired(args: ToastArgs & { attempt: number; max:
 export function toastFxAutoResumeExhausted(args: ToastArgs & { max: number }): void {
   if (args.isSelected) return;
   showTaskToast(args.taskId, "fx-auto-resume-exhausted", args.onOpen, ({ release, openAction }) =>
-    toast.error(`Auto-resume gave up after ${args.max} attempts — resume manually once the limit clears`, {
+    toast.error(uiText("Auto-resume gave up after {max} attempts — resume manually once the limit clears", { max: args.max }), {
       description: describe(args),
       duration: Infinity,
       action: openAction,
@@ -363,7 +364,7 @@ export function toastHarnessSwap(args: ToastArgs & { fromLabel: string; toLabel:
   const detail = `${args.fromLabel} → ${args.toLabel}${place}`;
   if (args.isSelected) return;
   showTaskToast(args.taskId, "harness-swap", args.onOpen, ({ release, openAction }) =>
-    toast.info("Account switched", {
+    toast.info(uiText("Account switched"), {
       description: detail,
       duration: 6000,
       action: openAction,
@@ -377,7 +378,7 @@ export function toastHarnessSwap(args: ToastArgs & { fromLabel: string; toLabel:
  *  toast, same slot family as the other `blocked` reasons. */
 export function toastHarnessExhausted(args: ToastArgs): void {
   showBlockingToast(
-    { method: toast.error, heading: "Stack out of quota", kind: "blocked" },
+    { method: toast.error, heading: uiText("Stack out of quota"), kind: "blocked" },
     args,
   );
 }

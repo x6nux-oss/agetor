@@ -1,3 +1,5 @@
+import { uiPlural } from "@/lib/i18n/locale";
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { Fragment, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ComponentType } from "react";
 import ReactMarkdown from "react-markdown";
@@ -300,26 +302,27 @@ export function PipelineStripText({
   /** Whether the open task is a helper — what the unresolved wordings say. */
   helper: boolean;
 }) {
+  const agtText = useTranslations();
   if (state === "missing") {
-    return <>{helper ? "Helper for a pipeline whose task no longer exists" : "Part of a pipeline whose task no longer exists"}</>;
+    return <>{helper ? agtText("Helper for a pipeline whose task no longer exists") : agtText("Part of a pipeline whose task no longer exists")}</>;
   }
   // The second half: the panel is one instance and resets this state in an
   // effect, so the first render after a task switch still holds the previous
   // task's strip, which must not caption a helper as a step or the reverse.
   if (!state || state === "loading" || state === "error" || (state.kind === "helper") !== helper) {
-    return <>{helper ? "Helper for a pipeline step" : "Part of a pipeline"}</>;
+    return <>{helper ? agtText("Helper for a pipeline step") : agtText("Part of a pipeline")}</>;
   }
   if (state.kind === "helper") {
     return (
       <>
-        Helper for step <strong className="font-semibold">{state.stepName}</strong> · persona{" "}
+        {agtText("Helper for step") + " "}<strong className="font-semibold">{state.stepName}</strong>{" " + agtText("· persona")}{" "}
         <strong className="font-semibold">{state.personaName}</strong>
       </>
     );
   }
   return (
     <>
-      Part of pipeline <strong className="font-semibold">{state.pipelineName}</strong> · step{" "}
+      {agtText("Part of pipeline") + " "}<strong className="font-semibold">{state.pipelineName}</strong>{" " + agtText("· step")}{" "}
       <strong className="font-semibold">{state.stepName}</strong>
       {state.stepIndex !== null && state.stepTotal > 0 ? ` (${state.stepIndex}/${state.stepTotal})` : null}
     </>
@@ -506,6 +509,7 @@ export function runStatusSentinels(events: readonly RunEvent[], kind: AgentKind)
  * last task mounted during the exit animation so the slide-out doesn't snap.
  */
 export const RunPanel = memo(function RunPanel({ task, stickyUserMessages, agents, harnesses, stacks = [], limitStates = [], onOpenSettingsHarnesses, profiles, onOpenSettingsAgents, onRunTask, agentModels, harnessModels, onRefreshModels, homeDir, onTaskFieldsChanged, onClose, onShowDiff, onArchive, onUnarchive, onOpenPullRequest, onViewPullRequest, onViewIssue, onOpenPipeline = noOpOpenPipeline }: Props) {
+          const agtText = useTranslations();
   // `mountedTask` lags behind `task` so that when the parent sets task → null
   // we keep rendering the old contents while the exit animation plays.
   const [mountedTask, setMountedTask] = useState<Task | null>(task);
@@ -665,7 +669,7 @@ export const RunPanel = memo(function RunPanel({ task, stickyUserMessages, agent
     <>
       <button
         type="button"
-        aria-label="Close task panel"
+        aria-label={agtText("Close task panel")}
         onClick={onClose}
         className={cn(
           // Deliberately NO backdrop blur utility: a full-window backdrop filter makes
@@ -695,7 +699,7 @@ export const RunPanel = memo(function RunPanel({ task, stickyUserMessages, agent
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize task panel"
+          aria-label={agtText("Resize task panel")}
           aria-valuenow={width}
           aria-valuemin={RUN_PANEL_MIN_WIDTH}
           tabIndex={0}
@@ -706,7 +710,7 @@ export const RunPanel = memo(function RunPanel({ task, stickyUserMessages, agent
           onPointerCancel={onResizePointerEnd}
           onDoubleClick={() => commitWidth(clampPanelWidth(RUN_PANEL_DEFAULT_WIDTH, window.innerWidth))}
           onKeyDown={onResizeKeyDown}
-          title="Drag to resize · double-click to reset"
+          title={agtText("Drag to resize · double-click to reset")}
           className={cn(
             "absolute inset-y-0 left-0 z-10 w-1.5 cursor-col-resize touch-none select-none outline-none transition-colors",
             "hover:bg-primary/40 focus-visible:bg-primary/40",
@@ -1002,6 +1006,7 @@ function RunPanelBody({
    *  reaches here (defaulted at the `RunPanel` call site). */
   onOpenPipeline: (parentTaskId: string) => void;
 }) {
+  const agtText = useTranslations();
   const archived = task.archivedAt != null;
   const kind = harnessKindOf(task.agent, harnesses);
   /** The task id this render's async handlers should be writing state for.
@@ -4225,7 +4230,7 @@ function RunPanelBody({
     () =>
       scopePrs.map((p, n) => ({
         id: `pr-${n}`,
-        label: p.head ? `View PR: ${p.head}${p.base ? ` → ${p.base}` : ""}` : "View pull request",
+        label: p.head ? agtText("View PR: {arg1}{arg2}", { arg1: String(p.head), arg2: String(p.base ? ` → ${p.base}` : "") }) : agtText("View pull request"),
         icon: GitPullRequest,
         onSelect: () => viewPrRef.current(p.url),
       })),
@@ -4621,11 +4626,11 @@ function RunPanelBody({
               subpage directly; otherwise (an unrecognized provider URL
               shape) fall back to the plain external link, as before. */}
           {prUrl && scopePrs.length > 1 && (
-            <Tooltip align="end" label={`Open one of the ${scopePrs.length} pull requests created for this task`}>
+            <Tooltip align="end" label={agtText("Open one of the {arg1} pull requests created for this task", { arg1: String(scopePrs.length) })}>
               <Button
                 size="icon"
                 variant="outline"
-                aria-label="View PR"
+                aria-label={agtText("View PR")}
                 aria-haspopup="menu"
                 data-testid="view-pr-menu-button"
                 onClick={(e) => {
@@ -4638,7 +4643,7 @@ function RunPanelBody({
             </Tooltip>
           )}
           {prUrl && scopePrs.length <= 1 && (
-            <Tooltip align="end" label="Open the pull request created for this task">
+            <Tooltip align="end" label={agtText("Open the pull request created for this task")}>
               {parsePullNumber(prUrl) != null ? (
                 <Button
                   size="icon"
@@ -4649,7 +4654,7 @@ function RunPanelBody({
                       : task.workdir,
                     prUrl,
                   })}
-                  aria-label="View PR"
+                  aria-label={agtText("View PR")}
                 >
                   <GitPullRequest className="size-4" />
                 </Button>
@@ -4657,7 +4662,7 @@ function RunPanelBody({
                 <ExternalLink
                   href={prUrl}
                   className={cn(buttonVariants({ variant: "outline", size: "icon" }), "text-foreground no-underline hover:no-underline")}
-                  aria-label="View PR"
+                  aria-label={agtText("View PR")}
                 >
                   <GitPullRequest className="size-4" />
                 </ExternalLink>
@@ -4669,13 +4674,13 @@ function RunPanelBody({
               in-app-detail-vs-external-link branch, keyed on whether
               `issueUrl` parses to a recognized provider issue URL. */}
           {issueUrl && (
-            <Tooltip align="end" label="Open the issue this task was created from">
+            <Tooltip align="end" label={agtText("Open the issue this task was created from")}>
               {parseIssueUrl(issueUrl) != null ? (
                 <Button
                   size="icon"
                   variant="outline"
                   onClick={() => onViewIssue({ projectPath: issueProjectPath(task, activeRepo), issueUrl })}
-                  aria-label="View issue"
+                  aria-label={agtText("View issue")}
                   data-testid="view-issue"
                 >
                   <CircleDot className="size-4" />
@@ -4684,7 +4689,7 @@ function RunPanelBody({
                 <ExternalLink
                   href={issueUrl}
                   className={cn(buttonVariants({ variant: "outline", size: "icon" }), "text-foreground no-underline hover:no-underline")}
-                  aria-label="View issue"
+                  aria-label={agtText("View issue")}
                   data-testid="view-issue"
                 >
                   <CircleDot className="size-4" />
@@ -4695,24 +4700,24 @@ function RunPanelBody({
           {/* Manual re-check — only once a first fetch has settled, so it
               doesn't appear (and immediately duplicate) the initial load. */}
           {parsedPrUrl && (prStatus != null || prStatusError != null) && (
-            <Tooltip align="end" label={prStatusError ?? "Re-check PR mergeability"}>
+            <Tooltip align="end" label={prStatusError ?? agtText("Re-check PR mergeability")}>
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={refreshPrStatus}
                 disabled={prStatusLoading}
-                aria-label={prStatusError ? `Re-check PR status — ${prStatusError}` : "Re-check PR status"}
+                aria-label={prStatusError ? agtText("Re-check PR status — {arg1}", { arg1: String(prStatusError) }) : agtText("Re-check PR status")}
               >
                 <RefreshCw className="size-4" />
               </Button>
             </Tooltip>
           )}
-          <Tooltip align="end" label="View this task's changes (git diff)">
+          <Tooltip align="end" label={agtText("View this task's changes (git diff)")}>
             <Button
               size="icon"
               variant="outline"
               onClick={() => onShowDiff(task)}
-              aria-label="View diff"
+              aria-label={agtText("View diff")}
             >
               <GitCompare className="size-4" />
             </Button>
@@ -4722,8 +4727,8 @@ function RunPanelBody({
             label={
               openFolderUnavailable
                 ?? (task.worktreePath
-                  ? `Open the worktree in your file manager: ${task.worktreePath}`
-                  : `Open the project workdir in your file manager: ${task.workdir}`)
+                  ? agtText("Open the worktree in your file manager: {arg1}", { arg1: String(task.worktreePath) })
+                  : agtText("Open the project workdir in your file manager: {arg1}", { arg1: String(task.workdir) }))
             }
           >
             <Button
@@ -4748,7 +4753,7 @@ function RunPanelBody({
                   if (multiRepo) toast.error(err instanceof Error ? err.message : "Could not open the workspace folder");
                 });
               }}
-              aria-label="Open working folder"
+              aria-label={agtText("Open working folder")}
             >
               <FolderOpen className="size-4" />
             </Button>
@@ -4757,8 +4762,8 @@ function RunPanelBody({
               background-agent tab so the control doesn't read as "stop this
               agent" — switch back to Main to stop the task. */}
           {!archived && canControl && activeStream === "main" && (
-            <Tooltip align="end" label="Stop">
-              <Button size="icon" variant="destructive" onClick={stop} aria-label="Stop">
+            <Tooltip align="end" label={agtText("Stop")}>
+              <Button size="icon" variant="destructive" onClick={stop} aria-label={agtText("Stop")}>
                 <Square className="size-4" />
               </Button>
             </Tooltip>
@@ -4768,29 +4773,29 @@ function RunPanelBody({
               docs/plans/pipelines.md). Gated out here rather than left to
               fail on click. */}
           {!task.pipelineParentId && !archived && (task.column === "done" || active) && (
-            <Tooltip align="end" label={active ? "Stop the running agent and archive task" : "Archive task"}>
+            <Tooltip align="end" label={active ? agtText("Stop the running agent and archive task") : agtText("Archive task")}>
               <Button
                 size="icon"
                 variant="outline"
                 onClick={() => onArchive(task)}
-                aria-label={active ? "Stop the running agent and archive task" : "Archive task"}
+                aria-label={active ? agtText("Stop the running agent and archive task") : agtText("Archive task")}
               >
                 <Archive className="size-4" />
               </Button>
             </Tooltip>
           )}
           {!task.pipelineParentId && archived && (
-            <Tooltip align="end" label="Unarchive task">
-              <Button size="icon" variant="outline" onClick={() => onUnarchive(task)} aria-label="Unarchive">
+            <Tooltip align="end" label={agtText("Unarchive task")}>
+              <Button size="icon" variant="outline" onClick={() => onUnarchive(task)} aria-label={agtText("Unarchive")}>
                 <ArchiveRestore className="size-4" />
               </Button>
             </Tooltip>
           )}
-          <Tooltip align="end" label="Search messages">
+          <Tooltip align="end" label={agtText("Search messages")}>
             <Button
               size="icon"
               variant="ghost"
-              aria-label="Search messages"
+              aria-label={agtText("Search messages")}
               aria-expanded={searchOpen}
               onClick={() => {
                 if (searchOpen) {
@@ -4807,8 +4812,8 @@ function RunPanelBody({
               <Search className="size-4" />
             </Button>
           </Tooltip>
-          <Tooltip align="end" label="Close task details">
-            <Button size="icon" variant="ghost" onClick={onClose} aria-label="Close task details">
+          <Tooltip align="end" label={agtText("Close task details")}>
+            <Button size="icon" variant="ghost" onClick={onClose} aria-label={agtText("Close task details")}>
               <X className="size-4" />
             </Button>
           </Tooltip>
@@ -4817,7 +4822,7 @@ function RunPanelBody({
         {multiRepo && (
           // Per-repository selector (issue #291): the diff tabs' sibling for
           // status, PR head/path and new terminal cwd.
-          <div className="mt-1 flex flex-wrap gap-1" role="tablist" aria-label="Repositories">
+          <div className="mt-1 flex flex-wrap gap-1" role="tablist" aria-label={agtText("Repositories")}>
             {(task.repositories ?? []).map((r) => {
               // A repository whose checkout or source can't be read (deleted,
               // no longer a git repository) is marked so the user can find
@@ -4863,7 +4868,7 @@ function RunPanelBody({
           >
             {importedSession.kind === "claude-code" && importedBranchMismatch && (
               <p className="text-warning" data-testid="imported-claude-branch">
-                This session was on <span className="font-mono">{importedGitBranch}</span>, folder is on{" "}
+                {agtText("This session was on") + " "}<span className="font-mono">{importedGitBranch}</span>{agtText(", folder is on")}{" "}
                 <span className="font-mono">{folderBranch}</span>.
                 <button
                   type="button"
@@ -4872,7 +4877,7 @@ function RunPanelBody({
                   disabled={importedBranchBusy}
                   onClick={() => { void switchImportedBranch(); }}
                 >
-                  Switch to {importedGitBranch}
+                  {agtText("Switch to") + " "}{importedGitBranch}
                 </button>
               </p>
             )}
@@ -4881,14 +4886,14 @@ function RunPanelBody({
             )}
             {importedSession.status === "importing" && (
               <p className="text-muted-foreground">
-                {importedSession.kind === "opencode" ? "OpenCode history is still importing…" : "Importing history…"}
+                {importedSession.kind === "opencode" ? agtText("OpenCode history is still importing…") : agtText("Importing history…")}
               </p>
             )}
             {importedSession.status === "failed" && !importRetryOk && (
               <p className="text-destructive">
                 {importRetryBusy
-                  ? "Retrying…"
-                  : (importRetryError ?? importedSession.error ?? "Import failed")}
+                  ? agtText("Retrying…")
+                  : (importRetryError ?? importedSession.error ?? agtText("Import failed"))}
                 <button
                   type="button"
                   className="ml-2 underline disabled:opacity-50"
@@ -4896,7 +4901,7 @@ function RunPanelBody({
                   disabled={importRetryBusy}
                   onClick={() => { void retryImportedHistory(); }}
                 >
-                  Retry
+                  {agtText("Retry")}
                 </button>
               </p>
             )}
@@ -4933,12 +4938,12 @@ function RunPanelBody({
                     activeBranchSource === "existing" ? "bg-warning/15 text-warning" : "bg-info/15 text-info",
                   )}
                 >
-                  {activeBranchSource === "existing" ? "not on PR head" : "drifted"}
+                  {activeBranchSource === "existing" ? agtText("not on PR head") : agtText("drifted")}
                 </span>
               </>
             )}
             {(multiRepo ? activeRepo?.baseRef : task.baseRef) && (
-              <> · <span className="font-mono opacity-70">base {(multiRepo ? activeRepo?.baseRef : task.baseRef)!.slice(0, 7)}</span></>
+              <> · <span className="font-mono opacity-70">{agtText("base") + " "}{(multiRepo ? activeRepo?.baseRef : task.baseRef)!.slice(0, 7)}</span></>
             )}
           </span>
           <SwitchAccountControl
@@ -4988,7 +4993,7 @@ function RunPanelBody({
             // The parent 404'd (L-A10) — there's no run view to open, and
             // App's own vanished-row sync would bounce it straight back.
             disabled={pipelineStrip === "missing"}
-            title={pipelineStrip === "missing" ? "The pipeline task was deleted" : undefined}
+            title={pipelineStrip === "missing" ? agtText("The pipeline task was deleted") : undefined}
             onClick={() => {
               // Close first — otherwise the run view opens behind this
               // non-portaled `fixed` <aside> (z-40 > the page views' < 30)
@@ -4997,7 +5002,7 @@ function RunPanelBody({
               onOpenPipeline(task.pipelineParentId!);
             }}
           >
-            Open pipeline
+            {agtText("Open pipeline")}
           </Button>
         </div>
       ) : task.pipelineId ? (
@@ -5007,7 +5012,7 @@ function RunPanelBody({
         >
           <span className="flex min-w-0 items-center gap-1.5">
             <Workflow className="size-3.5 shrink-0" aria-hidden />
-            <span className="truncate">Pipeline task — open the pipeline view</span>
+            <span className="truncate">{agtText("Pipeline task — open the pipeline view")}</span>
           </span>
           <Button
             size="sm"
@@ -5020,7 +5025,7 @@ function RunPanelBody({
               onOpenPipeline(task.id);
             }}
           >
-            Open pipeline
+            {agtText("Open pipeline")}
           </Button>
         </div>
       ) : null}
@@ -5032,7 +5037,7 @@ function RunPanelBody({
             <Input
               ref={searchInputRef}
               {...IDENTIFIER_INPUT_PROPS}
-              aria-label="Search messages"
+              aria-label={agtText("Search messages")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -5046,7 +5051,7 @@ function RunPanelBody({
                   closeSearch();
                 }
               }}
-              placeholder="Search messages…"
+              placeholder={agtText("Search messages…")}
               className="h-8 pl-8 text-xs"
               dictate="search"
             />
@@ -5054,32 +5059,32 @@ function RunPanelBody({
           <span aria-live="polite" className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
             {matches.length === 0 ? "0/0" : `${activeMatchPosition + 1}/${matches.length}`}
           </span>
-          <Tooltip align="end" label="Previous match">
+          <Tooltip align="end" label={agtText("Previous match")}>
             <Button
               size="icon"
               variant="ghost"
               className="size-7"
               disabled={matches.length === 0}
               onClick={() => stepSearch(-1)}
-              aria-label="Previous match"
+              aria-label={agtText("Previous match")}
             >
               <ChevronUp className="size-3.5" />
             </Button>
           </Tooltip>
-          <Tooltip align="end" label="Next match">
+          <Tooltip align="end" label={agtText("Next match")}>
             <Button
               size="icon"
               variant="ghost"
               className="size-7"
               disabled={matches.length === 0}
               onClick={() => stepSearch(1)}
-              aria-label="Next match"
+              aria-label={agtText("Next match")}
             >
               <ChevronDown className="size-3.5" />
             </Button>
           </Tooltip>
-          <Tooltip align="end" label="Close search">
-            <Button size="icon" variant="ghost" className="size-7" onClick={closeSearch} aria-label="Close search">
+          <Tooltip align="end" label={agtText("Close search")}>
+            <Button size="icon" variant="ghost" className="size-7" onClick={closeSearch} aria-label={agtText("Close search")}>
               <X className="size-3.5" />
             </Button>
           </Tooltip>
@@ -5227,7 +5232,7 @@ function RunPanelBody({
                 disabled={loadingEarlier}
                 className="h-6 px-2 text-[10px] uppercase tracking-wide text-muted-foreground"
               >
-                {loadingEarlier ? "Loading…" : "Load earlier messages"}
+                {loadingEarlier ? agtText("Loading…") : agtText("Load earlier messages")}
               </Button>
             </div>
           )}
@@ -5249,9 +5254,9 @@ function RunPanelBody({
             // slower `listRuns` response arrives. Showing the skeleton on
             // `!runsLoaded` alone would hide those already-rendered events
             // behind "Loading messages…" until `listRuns` finally resolves.
-            <div className="text-muted-foreground" data-testid="transcript-loading">Loading messages…</div>
+            <div className="text-muted-foreground" data-testid="transcript-loading">{agtText("Loading messages…")}</div>
           ) : runsLoaded && runs.length === 0 ? (
-            <div className="text-muted-foreground">(no runs yet — press Run to start the agent)</div>
+            <div className="text-muted-foreground">{agtText("(no runs yet — press Run to start the agent)")}</div>
           ) : (
             <TranscriptContent
               subagent={activeStream === "main" ? undefined : subagentList.find((x) => x.id === activeStream)}
@@ -5264,13 +5269,13 @@ function RunPanelBody({
                     onClick={() => void rebuildFromJsonl()}
                     disabled={rebuildBusy}
                     className="rounded-md border border-border/60 bg-card px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground hover:bg-accent/40 disabled:opacity-50"
-                    title="Re-parse the latest run's events from claude's on-disk session JSONL. Useful when the stored events were truncated by an older agetor version."
+                    title={agtText("Re-parse the latest run's events from claude's on-disk session JSONL. Useful when the stored events were truncated by an older agetor version.")}
                   >
                     {rebuildBusy
-                      ? "Reloading…"
+                      ? agtText("Reloading…")
                       : rebuilt
-                        ? `Reload from JSONL (${rebuilt.events.length} events)`
-                        : "Load from session JSONL"}
+                        ? agtText("Reload from JSONL ({arg1} events)", { arg1: String(rebuilt.events.length) })
+                        : agtText("Load from session JSONL")}
                   </button>
                 ) : <span />}
                 {rebuildNote && (
@@ -5317,7 +5322,7 @@ function RunPanelBody({
                     // closed, or a send or Save for later about to clear the composer,
                     // they stay in a toast that waits to be dismissed.
                     if (bodyMountedRef.current && currentTaskIdRef.current === task.id && !composerBusyRef.current) {
-                      toast.error(`${reason}. It is in the message box.`);
+                      toast.error(agtText("{arg1}. It is in the message box.", { arg1: String(reason) }));
                       setInput((cur) => (cur.trim() ? `${cur.trimEnd()}\n\n${text}` : text));
                     } else {
                       toast.error(reason, { description: text, duration: Infinity, closeButton: true });
@@ -5381,13 +5386,13 @@ function RunPanelBody({
       {task.pipelineId ? (
         <div className="shrink-0 border-t border-border/60 p-2">
           <Notice tone="muted" icon={<Info className="size-3.5" />}>
-            This is a pipeline task — open the pipeline view to talk to its steps.
+            {agtText("This is a pipeline task — open the pipeline view to talk to its steps.")}
           </Notice>
         </div>
       ) : archived && !canSend ? (
         <div className="shrink-0 border-t border-border/60 p-2">
           <Notice tone="muted" icon={<Info className="size-3.5" />}>
-            This task is archived. Unarchive it to interact.
+            {agtText("This task is archived. Unarchive it to interact.")}
           </Notice>
         </div>
       ) : activeStream !== "main" ? (
@@ -5399,11 +5404,11 @@ function RunPanelBody({
             icon={<Eye className="size-3.5" />}
             action={
               <Button type="button" variant="secondary" size="sm" onClick={() => setActiveStream("main")}>
-                Back to Main
+                {agtText("Back to Main")}
               </Button>
             }
           >
-            Viewing a background agent — read-only. Switch back to Main to send a message.
+            {agtText("Viewing a background agent — read-only. Switch back to Main to send a message.")}
           </Notice>
         </div>
       ) : (
@@ -5469,9 +5474,9 @@ function RunPanelBody({
                     variant="ghost"
                     onClick={() => void saveForLater()}
                     disabled={sending || backlogBusy}
-                    title="Save this message to the backlog to send later — without sending it now."
+                    title={agtText("Save this message to the backlog to send later — without sending it now.")}
                   >
-                    <BookmarkPlus className="mr-1 size-3.5" aria-hidden /> Save for later
+                    <BookmarkPlus className="mr-1 size-3.5" aria-hidden />{" " + agtText("Save for later")}
                   </Button>
                 )}
                 {/* Commit & push keys on live git state (uncommitted changes or
@@ -5487,9 +5492,9 @@ function RunPanelBody({
                     size="sm"
                     variant="secondary"
                     onClick={() => void sendCommitPush()}
-                    title="Ask the agent to commit the working-tree changes, push the current branch to origin, and reply with the base branch, a link that opens the PR against it, and a PR title and description in copyable code blocks."
+                    title={agtText("Ask the agent to commit the working-tree changes, push the current branch to origin, and reply with the base branch, a link that opens the PR against it, and a PR title and description in copyable code blocks.")}
                   >
-                    <GitCommit className="mr-1 size-3.5" aria-hidden /> Commit &amp; push
+                    <GitCommit className="mr-1 size-3.5" aria-hidden />{" " + agtText("Commit & push")}
                   </Button>
                 )}
                 {/* Offered once the branch is pushed and synced with its
@@ -5509,10 +5514,10 @@ function RunPanelBody({
                     variant="secondary"
                     onClick={() => setCreatePrsOpen(true)}
                     disabled={allPrsBusy}
-                    title="Open one pull request per branch that doesn't have one yet. You review each title, description and base branch before anything is created."
+                    title={agtText("Open one pull request per branch that doesn't have one yet. You review each title, description and base branch before anything is created.")}
                     data-testid="create-all-prs"
                   >
-                    <GitPullRequest className="mr-1 size-3.5" aria-hidden /> {allPrsBusy ? "Creating PRs…" : "Create all PRs"}
+                    <GitPullRequest className="mr-1 size-3.5" aria-hidden /> {allPrsBusy ? agtText("Creating PRs…") : agtText("Create all PRs")}
                   </Button>
                 )}
                 {prHead != null && !livePr(scopePrs, [prHead]) && shouldOfferOpenPr(activeGitStatus) && !sending && (
@@ -5521,9 +5526,9 @@ function RunPanelBody({
                     variant="secondary"
                     disabled={chipBusy}
                     onClick={() => void openCreatePrChip()}
-                    title="Create a pull request for this task's branch — prefilled from the agent's proposal and targeting the branch the task started from"
+                    title={agtText("Create a pull request for this task's branch — prefilled from the agent's proposal and targeting the branch the task started from")}
                   >
-                    {chipBusy ? <Loader2 className="mr-1 size-3.5 animate-spin" aria-hidden /> : <GitPullRequest className="mr-1 size-3.5" aria-hidden />} Create PR
+                    {chipBusy ? <Loader2 className="mr-1 size-3.5 animate-spin" aria-hidden /> : <GitPullRequest className="mr-1 size-3.5" aria-hidden />}{" " + agtText("Create PR")}
                   </Button>
                 )}
                 {/* Post-PR counterpart to "Open PR" above: offered once the
@@ -5545,17 +5550,17 @@ function RunPanelBody({
                     disabled={!canSend || modalPending || sending || backlogBusy || resolvingConflicts || resolveConflictsSent}
                     title={
                       !canSend
-                        ? "Start the task before asking the agent to resolve conflicts"
+                        ? agtText("Start the task before asking the agent to resolve conflicts")
                         : modalPending
-                          ? "Answer the pending prompt before sending another message"
+                          ? agtText("Answer the pending prompt before sending another message")
                           : resolveConflictsSent
-                            ? "Already sent — waiting for the agent to pick it up"
+                            ? agtText("Already sent — waiting for the agent to pick it up")
                             : sending || backlogBusy || resolvingConflicts
-                              ? "A message is already being sent"
-                              : "Ask the agent to merge the base branch and resolve the reported conflicts"
+                              ? agtText("A message is already being sent")
+                              : agtText("Ask the agent to merge the base branch and resolve the reported conflicts")
                     }
                   >
-                    <GitMerge className="mr-1 size-3.5" aria-hidden /> {resolveConflictsSent ? "Sent to agent" : "Resolve Conflicts"}
+                    <GitMerge className="mr-1 size-3.5" aria-hidden /> {resolveConflictsSent ? agtText("Sent to agent") : agtText("Resolve Conflicts")}
                   </Button>
                 )}
               </>
@@ -5567,7 +5572,7 @@ function RunPanelBody({
             notice={
               archived && (
                 <p className="text-3xs text-muted-foreground">
-                  Sending will unarchive this task and restore its worktree.
+                  {agtText("Sending will unarchive this task and restore its worktree.")}
                 </p>
               )
             }
@@ -5618,16 +5623,16 @@ function RunPanelBody({
                 align="end"
                 side="top"
                 className="shrink-0"
-                label={`${liveRunId ? "Send to the live agent" : "Resume the conversation with this message"} — Enter · Shift+Enter for a new line`}
+                label={agtText("{arg1} — Enter · Shift+Enter for a new line", { arg1: liveRunId ? agtText("Send to the live agent") : agtText("Resume the conversation with this message") })}
               >
                 <Button
                   onClick={() => void send()}
                   disabled={!canSend || sending || backlogBusy || modalPending || (!input.trim() && sendRefs.length === 0)}
-                  aria-label="Send"
+                  aria-label={agtText("Send")}
                   className="shrink-0 gap-1.5 px-3"
                 >
                   <Send className="size-4" aria-hidden />
-                  <span>Send</span>
+                  <span>{agtText("Send")}</span>
                 </Button>
               </Tooltip>
             }
@@ -5641,24 +5646,24 @@ function RunPanelBody({
             textareaTestId="send-textarea"
             placeholder={
               modalPending
-                ? "Answer the prompt above — or type a message and Save it for later."
+                ? agtText("Answer the prompt above — or type a message and Save it for later.")
                 : importedSession?.kind === "opencode" && importedSession.status === "importing"
-                ? "OpenCode history is still importing — type a message and Save it for later."
+                ? agtText("OpenCode history is still importing — type a message and Save it for later.")
                 : importedSession?.kind === "opencode" && importedSession.status === "failed"
-                ? "OpenCode history didn't import — retry it above, or type a message and Save it for later."
+                ? agtText("OpenCode history didn't import — retry it above, or type a message and Save it for later.")
                 : canSend
                 ? task.column === "running"
-                  ? "Agent is working — your message will be added to the current turn. Type / for commands, @ for files."
+                  ? agtText("Agent is working — your message will be added to the current turn. Type / for commands, @ for files.")
                   : task.column === "blocked"
-                    ? "Answer the question, or send any follow-up. Type / for commands, @ for files."
-                    : "Send a message — resumes the conversation in a fresh session. Type / for commands, @ for files."
+                    ? agtText("Answer the question, or send any follow-up. Type / for commands, @ for files.")
+                    : agtText("Send a message — resumes the conversation in a fresh session. Type / for commands, @ for files.")
                 // `!canSend` covers two states: never run, and "ran but has
                 // no resumable session" (a codex task whose run_id was
                 // cleared — claude falls back to its newest run). Don't
                 // claim "not running yet" in the latter.
                 : runs.length > 0
-                  ? "No live session to send to — save this message for later, or re-run the task."
-                  : "Not running yet — type a message and Save it for later, ready to send once the task runs."
+                  ? agtText("No live session to send to — save this message for later, or re-run the task.")
+                  : agtText("Not running yet — type a message and Save it for later, ready to send once the task runs.")
             }
             // Typing is allowed in every state the composer renders, even
             // when we can't send: that's the point of "Save for later".
@@ -5753,7 +5758,7 @@ function RunPanelBody({
         open={prMenu !== null}
         x={prMenu?.x ?? 0}
         y={prMenu?.y ?? 0}
-        label="Pull requests"
+        label={agtText("Pull requests")}
         testId="run-panel-pr-menu"
         onClose={() => setPrMenu(null)}
         items={prMenuItems}
@@ -5820,6 +5825,7 @@ function BacklogTray({
   onDelete: (itemId: string) => void;
   onMove: (itemId: string, dir: -1 | 1) => void;
 }) {
+  const agtText = useTranslations();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const listId = useId();
@@ -5873,7 +5879,7 @@ function BacklogTray({
         // collapsed anyway — the list is unmounted, not hidden.
         aria-controls={collapsed ? undefined : listId}
         aria-disabled={collapseBlocked || undefined}
-        title={collapseBlocked ? "Save or cancel your edit first" : collapsed ? "Expand backlog" : "Collapse backlog"}
+        title={collapseBlocked ? agtText("Save or cancel your edit first") : collapsed ? agtText("Expand backlog") : agtText("Collapse backlog")}
         className={cn(
           "flex w-full items-center gap-1.5 px-3 pb-1 pt-2 text-left text-[11px] font-medium text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
           // No hover affordance while blocked: the header is intentionally
@@ -5888,16 +5894,16 @@ function BacklogTray({
           aria-hidden
         />
         <ClipboardList className="size-3.5 shrink-0" />
-        <span className="shrink-0">Backlog</span>
+        <span className="shrink-0">{agtText("Backlog")}</span>
         <span className="shrink-0 rounded bg-muted px-1 text-[10px]">{items.length}</span>
         <span id={hintId} className="ml-1 min-w-0 truncate font-normal text-muted-foreground/70">
           {collapseBlocked
-            ? "save or cancel your edit first"
+            ? agtText("save or cancel your edit first")
             : collapsed
-              ? "saved messages — expand to review"
+              ? agtText("saved messages — expand to review")
               : readOnly
-                ? "saved messages — unarchive the task to edit or send"
-                : "saved messages — send when you're ready"}
+                ? agtText("saved messages — unarchive the task to edit or send")
+                : agtText("saved messages — send when you're ready")}
         </span>
       </button>
       {!collapsed && (
@@ -5980,6 +5986,7 @@ function BacklogItemRow({
   onDelete: () => void;
   onMove: (dir: -1 | 1) => void;
 }) {
+  const agtText = useTranslations();
   const [draft, setDraft] = useState(item.text);
   const [draftRefs, setDraftRefs] = useState<TaskReference[]>(item.references);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -6085,14 +6092,14 @@ function BacklogItemRow({
         />
         <div ref={actionsRef} className="flex items-center justify-end gap-1.5">
           <Button size="sm" variant="ghost" onClick={onCancelEdit}>
-            Cancel
+            {agtText("Cancel")}
           </Button>
           <Button
             size="sm"
             disabled={!canSave || busy}
             onClick={() => void saveEdit()}
           >
-            <Check className="mr-1 size-3" /> Save
+            <Check className="mr-1 size-3" />{" " + agtText("Save")}
           </Button>
         </div>
       </div>
@@ -6104,7 +6111,7 @@ function BacklogItemRow({
       <div className="min-w-0 flex-1">
         <p className="line-clamp-3 whitespace-pre-wrap break-words text-xs text-foreground/90">
           {item.text || (
-            <span className="italic text-muted-foreground">(references only)</span>
+            <span className="italic text-muted-foreground">{agtText("(references only)")}</span>
           )}
         </p>
         {item.references.length > 0 && (
@@ -6127,34 +6134,34 @@ function BacklogItemRow({
       </div>
       {!readOnly && (
         <div className="flex shrink-0 items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100">
-          <Tooltip align="end" side="top" label="Move up">
+          <Tooltip align="end" side="top" label={agtText("Move up")}>
             <button
               type="button"
               className={BACKLOG_ICON_BTN}
               disabled={index === 0 || busy}
               onClick={() => onMove(-1)}
-              aria-label="Move up"
+              aria-label={agtText("Move up")}
             >
               <ArrowUp className="size-3.5" />
             </button>
           </Tooltip>
-          <Tooltip align="end" side="top" label="Move down">
+          <Tooltip align="end" side="top" label={agtText("Move down")}>
             <button
               type="button"
               className={BACKLOG_ICON_BTN}
               disabled={index === total - 1 || busy}
               onClick={() => onMove(1)}
-              aria-label="Move down"
+              aria-label={agtText("Move down")}
             >
               <ArrowDown className="size-3.5" />
             </button>
           </Tooltip>
-          <Tooltip align="end" side="top" label="Edit">
+          <Tooltip align="end" side="top" label={agtText("Edit")}>
             <button
               type="button"
               className={BACKLOG_ICON_BTN}
               onClick={onStartEdit}
-              aria-label="Edit"
+              aria-label={agtText("Edit")}
             >
               <FilePenLine className="size-3.5" />
             </button>
@@ -6167,8 +6174,8 @@ function BacklogItemRow({
             side="top"
             label={
               canSend
-                ? "Send now"
-                : "Can't send right now — run the task, or answer the pending prompt first"
+                ? agtText("Send now")
+                : agtText("Can't send right now — run the task, or answer the pending prompt first")
             }
           >
             <button
@@ -6176,18 +6183,18 @@ function BacklogItemRow({
               className={BACKLOG_ICON_BTN}
               disabled={!canSend || busy}
               onClick={onSend}
-              aria-label="Send now"
+              aria-label={agtText("Send now")}
             >
               <Send className="size-3.5" />
             </button>
           </Tooltip>
-          <Tooltip align="end" side="top" label="Delete">
+          <Tooltip align="end" side="top" label={agtText("Delete")}>
             <button
               type="button"
               className={cn(BACKLOG_ICON_BTN, "hover:bg-destructive/10 hover:text-destructive")}
               disabled={busy}
               onClick={onDelete}
-              aria-label="Delete"
+              aria-label={agtText("Delete")}
             >
               <Trash2 className="size-3.5" />
             </button>
@@ -6274,16 +6281,17 @@ export function TranscriptContent({ subagent, empty, children }: {
   empty: boolean;
   children: React.ReactNode;
 }) {
+  const agtText = useTranslations();
   const silent = subagent?.parentKind === "antigravity_subagent";
   return (
     <>
       {!empty && children}
       {silent ? (
         <div className={cn("text-muted-foreground", !empty && "mt-3")} data-testid="subagent-no-output">
-          Antigravity reports no output for a subagent. Its result appears in the Main stream.
+          {agtText("Antigravity reports no output for a subagent. Its result appears in the Main stream.")}
         </div>
       ) : (
-        empty && <div className="text-muted-foreground">Waiting for the first event…</div>
+        empty && <div className="text-muted-foreground">{agtText("Waiting for the first event…")}</div>
       )}
     </>
   );
@@ -6298,6 +6306,7 @@ function SubagentTabs({
   active: string;
   onSelect: (id: string) => void;
 }) {
+  const agtText = useTranslations();
   // Running agents sort first, right after Main, so what's live is always the
   // closest thing to hand (see `sortSubagentTabs`). Then collapse a large
   // fan-out behind a "+N" pill; expanding wraps the strip onto multiple rows
@@ -6313,7 +6322,7 @@ function SubagentTabs({
   return (
     <div
       role="tablist"
-      aria-label="Agent streams"
+      aria-label={agtText("Agent streams")}
       className={cn(
         "flex shrink-0 items-center gap-1 border-b border-border/60 bg-card/40 px-2 py-1.5",
         expanded ? "flex-wrap" : "overflow-x-auto",
@@ -6334,7 +6343,7 @@ function SubagentTabs({
         )}
       >
         <Bot className="size-3" />
-        Main
+        {agtText("Main")}
       </button>
       {shown.map((s) => (
         <SubagentTab key={s.id} s={s} selected={active === s.id} onSelect={onSelect} />
@@ -6344,9 +6353,9 @@ function SubagentTabs({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           className="shrink-0 rounded-md px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted/40"
-          title={expanded ? "Collapse background-agent tabs" : `Show ${overflow.length} more background agent${overflow.length === 1 ? "" : "s"}`}
+          title={expanded ? agtText("Collapse background-agent tabs") : uiPlural(overflow.length, "Show {count} more background agent", "Show {count} more background agents")}
         >
-          {expanded ? "Show less" : `+${overflow.length}`}
+          {expanded ? agtText("Show less") : `+${overflow.length}`}
         </button>
       )}
     </div>
@@ -6382,10 +6391,11 @@ function UsageChip({ usage }: { usage: FxUsagePayload }) {
  *  summary row. Text is the bare value fx reported — no relabeling, so an
  *  unreleased provider id still renders sensibly. */
 function ProviderChip({ provider }: { provider: string }) {
+  const agtText = useTranslations();
   return (
     <span
       className="inline-block max-w-[10rem] truncate align-bottom text-muted-foreground"
-      title="fx provider"
+      title={agtText("fx provider")}
       data-testid="fx-provider-chip"
     >
       {provider}
@@ -6398,10 +6408,11 @@ function ProviderChip({ provider }: { provider: string }) {
  *  bare title fx reported — the driver already filters out fx's own
  *  "Untitled session" placeholder before emitting the sentinel. */
 function SessionTitleChip({ title }: { title: string }) {
+  const agtText = useTranslations();
   return (
     <span
       className="inline-block max-w-[14rem] truncate align-bottom text-muted-foreground"
-      title="fx session title"
+      title={agtText("fx session title")}
       data-testid="fx-session-title-chip"
     >
       {title}
@@ -6426,13 +6437,14 @@ function RunsList({
   providerByRun?: Map<string, string>;
   titleByRun?: Map<string, string>;
 }) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
 
   if (runs.length === 0) {
     if (!runsLoaded) return null;
     return (
       <div className="border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">
-        No runs yet for this task.
+        {agtText("No runs yet for this task.")}
       </div>
     );
   }
@@ -6465,7 +6477,7 @@ function RunsList({
               className="shrink-0 px-1.5 py-0 text-[9px] uppercase text-muted-foreground"
               title={CONTINUATION_BADGE_TITLE}
             >
-              auto
+              {agtText("auto")}
             </Badge>
           )}
           {latest.origin === "imported" && (
@@ -6474,7 +6486,7 @@ function RunsList({
               data-testid="run-origin-imported"
               className="shrink-0 px-1.5 py-0 text-[9px] uppercase text-muted-foreground"
             >
-              Imported
+              {agtText("Imported")}
             </Badge>
           )}
           {latest.origin === "agent" && (
@@ -6484,22 +6496,22 @@ function RunsList({
               className="shrink-0 px-1.5 py-0 text-[9px] uppercase text-muted-foreground"
               title={AGENT_ORIGIN_BADGE_TITLE}
             >
-              Started by OpenCode
+              {agtText("Started by OpenCode")}
             </Badge>
           )}
           <span className="truncate">
-            Run #{ordinalFor(latest.id)} · {formatTime(latest.startedAt)}
+            {agtText("Run #")}{ordinalFor(latest.id)} · {formatTime(latest.startedAt)}
           </span>
           {canExpand && (
             <span className="shrink-0 text-[10px] text-muted-foreground">
-              {open ? `${runs.length} runs` : `+${runs.length - 1} earlier`}
+              {open ? agtText("{arg1} runs", { arg1: String(runs.length) }) : agtText("+{arg1} earlier", { arg1: String(runs.length - 1) })}
             </span>
           )}
         </span>
         <span className="flex shrink-0 items-center gap-2 font-mono text-[10px] text-muted-foreground">
           <span>{formatDuration(latest)}</span>
           {latest.exitCode !== null && latest.exitCode !== 0 && (
-            <span className="text-destructive">exit {latest.exitCode}</span>
+            <span className="text-destructive">{agtText("exit") + " "}{latest.exitCode}</span>
           )}
           {usageByRun?.get(latest.id) && <UsageChip usage={usageByRun.get(latest.id)!} />}
           {providerByRun?.get(latest.id) && <ProviderChip provider={providerByRun.get(latest.id)!} />}
@@ -6510,7 +6522,7 @@ function RunsList({
         </span>
       </button>
       {open && canExpand && (
-        <ul className="border-t border-border/40 bg-card/50" aria-label="Run history">
+        <ul className="border-t border-border/40 bg-card/50" aria-label={agtText("Run history")}>
           {runs.slice(1).map((r) => (
             <li
               key={r.id}
@@ -6526,7 +6538,7 @@ function RunsList({
                     className="shrink-0 px-1.5 py-0 text-[9px] uppercase text-muted-foreground"
                     title={CONTINUATION_BADGE_TITLE}
                   >
-                    auto
+                    {agtText("auto")}
                   </Badge>
                 )}
                 {r.origin === "imported" && (
@@ -6534,7 +6546,7 @@ function RunsList({
                     variant="secondary"
                     className="shrink-0 px-1.5 py-0 text-[9px] uppercase text-muted-foreground"
                   >
-                    Imported
+                    {agtText("Imported")}
                   </Badge>
                 )}
                 {r.origin === "agent" && (
@@ -6543,7 +6555,7 @@ function RunsList({
                     className="shrink-0 px-1.5 py-0 text-[9px] uppercase text-muted-foreground"
                     title={AGENT_ORIGIN_BADGE_TITLE}
                   >
-                    Started by OpenCode
+                    {agtText("Started by OpenCode")}
                   </Badge>
                 )}
                 <span className="truncate text-muted-foreground">
@@ -6554,7 +6566,7 @@ function RunsList({
                 <span>
                   {formatDuration(r)}
                   {r.exitCode !== null && r.exitCode !== 0 && (
-                    <span className="ml-1 text-destructive">exit {r.exitCode}</span>
+                    <span className="ml-1 text-destructive">{agtText("exit") + " "}{r.exitCode}</span>
                   )}
                 </span>
                 {usageByRun?.get(r.id) && <UsageChip usage={usageByRun.get(r.id)!} />}
@@ -6576,6 +6588,7 @@ function RunsList({
  * Defaults open when the task already has terminals (`openTerminalCount`).
  */
 function TerminalsSection({ task, awaitReady, activeRepo }: { task: Task; awaitReady: (forTaskId: string) => Promise<void>; activeRepo?: string | null }) {
+  const agtText = useTranslations();
   const count = task.openTerminalCount;
   // Seed open from the count at mount, then let the user own the toggle —
   // binding `open` to the polled count would re-expand the section whenever
@@ -6624,7 +6637,7 @@ function TerminalsSection({ task, awaitReady, activeRepo }: { task: Task; awaitR
     >
       <summary className="cursor-pointer px-3 py-2 text-muted-foreground">
         <span className="text-[10px] uppercase tracking-wide">
-          Terminal{count > 0 && <span className="font-mono normal-case"> ({count})</span>}
+          {agtText("Terminal")}{count > 0 && <span className="font-mono normal-case"> ({count})</span>}
         </span>
       </summary>
       <div className="h-80 border-t border-border/60">
@@ -7193,13 +7206,14 @@ const RunEventList = memo(function RunEventList({
  * "queued" state to surface — it's simply working or not.
  */
 function RunningIndicator() {
+  const agtText = useTranslations();
   return (
     <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
       <span className="relative inline-flex size-2">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success/60 opacity-75" />
         <span className="relative inline-flex size-2 rounded-full bg-success" />
       </span>
-      <span>Agent is working…</span>
+      <span>{agtText("Agent is working…")}</span>
     </div>
   );
 }
@@ -7307,6 +7321,7 @@ function PausedRecoveryNotice({
   onCancelAuto?: () => void;
   cancelBusy?: boolean;
 }) {
+  const agtText = useTranslations();
   const countdown = useCountdown(autoResume?.at ?? null);
   return (
     <div
@@ -7325,7 +7340,7 @@ function PausedRecoveryNotice({
             onClick={onResume}
             className="h-6 shrink-0 px-2 text-[11px]"
           >
-            Resume
+            {agtText("Resume")}
           </Button>
         )}
       </div>
@@ -7337,7 +7352,7 @@ function PausedRecoveryNotice({
       {autoResume && (
         <div className="flex items-center gap-2">
           <span data-testid="fx-recovery-countdown" className="min-w-0 flex-1">
-            {`Auto-resume in ${countdown} (${autoResume.attempt}/${autoResume.max})`}
+            {agtText("Auto-resume in {arg1} ({arg2}/{arg3})", { arg1: String(countdown), arg2: String(autoResume.attempt), arg3: String(autoResume.max) })}
           </span>
           <Button
             type="button"
@@ -7348,19 +7363,19 @@ function PausedRecoveryNotice({
             onClick={onCancelAuto}
             className="h-6 shrink-0 px-2 text-[11px] text-danger hover:text-danger"
           >
-            Cancel
+            {agtText("Cancel")}
           </Button>
         </div>
       )}
       {stopped && (
         <span className="text-danger/80">
           {stopped === "exhausted"
-            ? `Auto-resume gave up after ${FX_AUTO_RESUME_MAX} attempts.`
+            ? agtText("Auto-resume gave up after {arg1} attempts.", { arg1: String(FX_AUTO_RESUME_MAX) })
             : stopped === "cancelled"
-              ? "Auto-resume cancelled."
+              ? agtText("Auto-resume cancelled.")
               : stopped === "failed"
-                ? "Auto-resume could not start — resume manually."
-                : "Auto-resume disabled in Settings."}
+                ? agtText("Auto-resume could not start — resume manually.")
+                : agtText("Auto-resume disabled in Settings.")}
         </span>
       )}
     </div>
@@ -7582,6 +7597,7 @@ function findScrollParent(el: HTMLElement | null): HTMLElement | null {
 // -> RunPanel -> PlanDialog). See md-components.tsx's doc comment.
 
 const UserMessageBlock = memo(function UserMessageBlock({ text, taskId, pathRoots }: { text: string; taskId?: string; pathRoots?: readonly (string | null | undefined)[] }) {
+          const agtText = useTranslations();
   const [expanded, setExpanded] = useState(false);
   const [needsToggle, setNeedsToggle] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -7776,7 +7792,7 @@ const UserMessageBlock = memo(function UserMessageBlock({ text, taskId, pathRoot
         {isHandoffReminder && <HandoffReminderBadge />}
         {parsed?.kind === "command-output" ? (
           <>
-            <MachineLabel>command output</MachineLabel>
+            <MachineLabel>{agtText("command output")}</MachineLabel>
             <div ref={contentRef} className={collapseClassName}>
               <CommandOutputBody output={parsed.output} />
             </div>
@@ -7784,7 +7800,7 @@ const UserMessageBlock = memo(function UserMessageBlock({ text, taskId, pathRoot
         ) : parsed?.kind === "command" ? (
           <>
             <div className="mb-0.5 text-[9px] font-semibold uppercase tracking-wide text-primary/80">
-              you
+              {agtText("you")}
             </div>
             <div className="mb-1">
               <span className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-primary">
@@ -7801,7 +7817,7 @@ const UserMessageBlock = memo(function UserMessageBlock({ text, taskId, pathRoot
           </>
         ) : parsed?.kind === "tagged" ? (
           <>
-            {hasAuthoredContent(taggedSegments) && <MachineLabel>you</MachineLabel>}
+            {hasAuthoredContent(taggedSegments) && <MachineLabel>{agtText("you")}</MachineLabel>}
             <div ref={contentRef} className={collapseClassName}>
               <MessageSegments segments={taggedSegments} />
             </div>
@@ -7810,7 +7826,7 @@ const UserMessageBlock = memo(function UserMessageBlock({ text, taskId, pathRoot
         ) : (
           <>
             <div className="mb-0.5 text-[9px] font-semibold uppercase tracking-wide text-primary/80">
-              you
+              {agtText("you")}
             </div>
             <div ref={contentRef} className={collapseClassName}>
               {/* The UN-shortened text plus `pathRoots`: on a step's prompt
@@ -7830,7 +7846,7 @@ const UserMessageBlock = memo(function UserMessageBlock({ text, taskId, pathRoot
             onClick={onToggle}
             className="mt-1 text-[10px] font-medium uppercase tracking-wide text-primary/70 hover:text-primary"
           >
-            {expanded ? "Show less" : "Show more"}
+            {expanded ? agtText("Show less") : agtText("Show more")}
           </button>
         )}
       </div>
@@ -7898,6 +7914,7 @@ function HarnessStackBanner({
   onRunTask?: (task: Task) => void | Promise<void>;
   onOpenSettingsHarnesses?: () => void;
 }) {
+  const agtText = useTranslations();
   const target = task.harnessState?.allExhausted?.nextAttemptAt ?? null;
   // One shared ticking clock (also used by the fx countdown); reset per task
   // and per target so a previous task's time never paints on the next one.
@@ -7955,11 +7972,11 @@ function HarnessStackBanner({
             variant="outline"
             className="h-6 border-warning/40 px-2 text-[11px] text-warning hover:bg-warning/10"
             data-testid="harness-stack-run-now"
-            title="Run now on a cooling account and reset the retry cap"
+            title={agtText("Run now on a cooling account and reset the retry cap")}
             disabled={runBusy}
             onClick={runNow}
           >
-            <Play className="mr-1 size-3" /> {runBusy ? "Starting…" : "Run now"}
+            <Play className="mr-1 size-3" /> {runBusy ? agtText("Starting…") : agtText("Run now")}
           </Button>
         )}
         {onOpenSettingsHarnesses && view.openHarnesses && (
@@ -7970,7 +7987,7 @@ function HarnessStackBanner({
             data-testid="harness-stack-open-harnesses"
             onClick={onOpenSettingsHarnesses}
           >
-            Open Harnesses
+            {agtText("Open Harnesses")}
           </Button>
         )}
       </div>
@@ -8007,6 +8024,7 @@ export function SwitchAccountControl({
   harnesses: Harness[];
   onTaskFieldsChanged?: (taskId: string, partial: Partial<Task>) => void;
 }) {
+  const agtText = useTranslations();
   const [busy, setBusy] = useState<{ taskId: string; op: "switch" | "cancel" } | null>(null);
   const scheduled = task.harnessState?.scheduledSwitch != null;
   const offerSwitch = task.archivedAt == null && stackPositionFor(stacks, task.agent) !== null;
@@ -8028,7 +8046,7 @@ export function SwitchAccountControl({
         mergeResult(res.task);
         if (res.status === "switched") {
           const label = harnesses.find((h) => h.id === res.task.agent)?.label ?? res.task.agent;
-          toast.success(`Switched to ${label}`);
+          toast.success(agtText("Switched to {arg1}", { arg1: String(label) }));
         }
       }
     } catch (e) {
@@ -8043,7 +8061,7 @@ export function SwitchAccountControl({
       {scheduled ? (
         <>
           <span className="text-info" data-testid="switch-account-scheduled">
-            Switch scheduled for the end of this turn
+            {agtText("Switch scheduled for the end of this turn")}
           </span>
           <Button
             size="sm"
@@ -8053,7 +8071,7 @@ export function SwitchAccountControl({
             disabled={taskBusy !== null}
             onClick={() => void run("cancel")}
           >
-            {taskBusy === "cancel" ? "Cancelling…" : "Cancel"}
+            {taskBusy === "cancel" ? agtText("Cancelling…") : agtText("Cancel")}
           </Button>
         </>
       ) : (
@@ -8062,11 +8080,11 @@ export function SwitchAccountControl({
           variant="outline"
           className="h-5 px-1.5 text-[10px]"
           data-testid="switch-account-button"
-          title="Move this task to the next account in its stack, keeping the conversation"
+          title={agtText("Move this task to the next account in its stack, keeping the conversation")}
           disabled={taskBusy !== null}
           onClick={() => void run("switch")}
         >
-          {taskBusy === "switch" ? "Switching…" : "Switch to next account"}
+          {taskBusy === "switch" ? agtText("Switching…") : agtText("Switch to next account")}
         </Button>
       )}
     </span>
@@ -8105,6 +8123,7 @@ const CONTINUATION_BADGE_TITLE = "a turn Agetor didn't send — its first status
 const AGENT_ORIGIN_BADGE_TITLE = "OpenCode started this turn itself — you didn't send a message";
 
 const ThinkingBlock = memo(function ThinkingBlock({ text }: { text: string }) {
+          const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const expand = useCallback(() => setOpen(true), []);
@@ -8118,7 +8137,7 @@ const ThinkingBlock = memo(function ThinkingBlock({ text }: { text: string }) {
         className="flex w-full items-center gap-1 text-left text-[10px] uppercase tracking-wide text-muted-foreground hover:text-foreground"
       >
         <span>{open ? "▼" : "▶"}</span>
-        <span>thinking</span>
+        <span>{agtText("thinking")}</span>
       </button>
       <div className="mt-1 whitespace-pre-wrap text-[11px] italic text-muted-foreground">
         {open ? text : preview}
@@ -8147,6 +8166,7 @@ const ToolUseBlock = memo(function ToolUseBlock({
   /** Pending Cursor ask for this tool id, when the card is still open. */
   cursorWait?: { delivery?: "live" | "restart-followup"; followupCause?: "restart" | "child-exit" };
 }) {
+          const agtText = useTranslations();
   const summary = formatToolInputSummary(call.name, call.input);
   const isInteractive = call.name === "AskUserQuestion" || call.name === "askQuestionToolCall" || call.name === "ExitPlanMode";
   const cursorAsk = call.name === "askQuestionToolCall";
@@ -8205,7 +8225,7 @@ const ToolUseBlock = memo(function ToolUseBlock({
         <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         {mcpParts && mcpParts.length >= 2 ? (
           <span className="flex items-center gap-1 font-mono">
-            <span className={cn(SECONDARY_BADGE_CLASS, "px-1.5 py-0 text-[10px]")}>mcp · {mcpParts[0]}</span>
+            <span className={cn(SECONDARY_BADGE_CLASS, "px-1.5 py-0 text-[10px]")}>{agtText("mcp ·") + " "}{mcpParts[0]}</span>
             <span className="font-medium">{mcpParts.slice(1).join("__")}</span>
           </span>
         ) : (
@@ -8215,10 +8235,10 @@ const ToolUseBlock = memo(function ToolUseBlock({
           <span className="ml-2 min-w-0 truncate text-muted-foreground" data-testid="tool-use-title">{call.title}</span>
         )}
         {call.serverSide && (
-          <span className={cn(SECONDARY_BADGE_CLASS, "px-1 py-0 text-[9px] uppercase")}>server</span>
+          <span className={cn(SECONDARY_BADGE_CLASS, "px-1 py-0 text-[9px] uppercase")}>{agtText("server")}</span>
         )}
         {summary && <span className="truncate text-muted-foreground">· {summary}</span>}
-        {!expanded && result?.isError && <span className="shrink-0 text-destructive">· error</span>}
+        {!expanded && result?.isError && <span className="shrink-0 text-destructive">{agtText("· error")}</span>}
       </button>
       {expanded && (
         <>
@@ -8232,10 +8252,10 @@ const ToolUseBlock = memo(function ToolUseBlock({
           data-testid={cursorAsk ? "cursor-ask-waiting" : undefined}
         >
           {call.name === "AskUserQuestion"
-            ? "Claude is asking — answer it in the card above (its text box takes a note with an option, or your own answer)."
+            ? agtText("Claude is asking — answer it in the card above (its text box takes a note with an option, or your own answer).")
             : cursorAsk
               ? cursorFooter
-              : "Claude is waiting for plan approval — use the card above. To reject or request changes, press Stop, then send a message."}
+              : agtText("Claude is waiting for plan approval — use the card above. To reject or request changes, press Stop, then send a message.")}
         </div>
       )}
     </div>
@@ -8262,6 +8282,7 @@ const PlanCard = memo(function PlanCard({
   plan: TaskPlan;
   onOpenPlan?: (planId: string) => void;
 }) {
+          const agtText = useTranslations();
   return (
     <button
       type="button"
@@ -8272,19 +8293,20 @@ const PlanCard = memo(function PlanCard({
       )}
     >
       <ClipboardList className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0 flex-1 truncate font-medium">{plan.name ?? "Implementation plan"}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{plan.name ?? agtText("Implementation plan")}</span>
       <PlanStatusBadge status={plan.status} />
-      <span className="shrink-0 text-muted-foreground">View plan →</span>
+      <span className="shrink-0 text-muted-foreground">{agtText("View plan →")}</span>
     </button>
   );
 });
 
 const ToolResultBlock = memo(function ToolResultBlock({ result }: { result: ParsedToolResult | null }) {
+          const agtText = useTranslations();
   if (!result) return null;
   return (
     <div className="rounded-md border border-border/40 bg-muted/20">
       <div className="border-b border-border/30 px-2 py-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-        tool result (orphan)
+        {agtText("tool result (orphan)")}
       </div>
       <ToolResultBody result={result} />
     </div>
@@ -8322,6 +8344,7 @@ function ExpandableBlock({
   className?: string;
   previewLimit?: number;
 }) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   const full = (prefix ?? "") + text;
   const isLong = full.length > previewLimit;
@@ -8344,7 +8367,7 @@ function ExpandableBlock({
           onClick={() => setOpen((o) => !o)}
           className="mt-0.5 text-[10px] uppercase tracking-wide text-muted-foreground hover:text-foreground"
         >
-          {open ? "Show less" : `Show more (${full.length.toLocaleString()} chars)`}
+          {open ? agtText("Show less") : agtText("Show more ({arg1} chars)", { arg1: String(full.length.toLocaleString()) })}
         </button>
       )}
     </div>
@@ -8352,6 +8375,7 @@ function ExpandableBlock({
 }
 
 function ToolInputBody({ name, input }: { name: string; input: unknown }) {
+  const agtText = useTranslations();
   // Per-tool pretty rendering. Anything not specifically handled falls
   // through to a collapsed JSON block at the bottom.
   if (name === "Bash" && isRecord(input) && typeof input.command === "string") {
@@ -8364,7 +8388,7 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
           <div className="pt-1 text-[10px] text-muted-foreground">{input.description}</div>
         )}
         {input.run_in_background === true && (
-          <Badge variant="secondary" className="mt-1 px-1.5 py-0 text-[9px] uppercase">background</Badge>
+          <Badge variant="secondary" className="mt-1 px-1.5 py-0 text-[9px] uppercase">{agtText("background")}</Badge>
         )}
       </div>
     );
@@ -8377,8 +8401,8 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
         <span className="break-all">{target}</span>
         {(typeof offset === "number" || typeof limit === "number") && (
           <span className="ml-2 text-[10px] text-muted-foreground">
-            {typeof offset === "number" ? `from line ${offset}` : ""}
-            {typeof limit === "number" ? ` · ${limit} lines` : ""}
+            {typeof offset === "number" ? agtText("from line {arg1}", { arg1: String(offset) }) : ""}
+            {typeof limit === "number" ? agtText(" · {arg1} lines", { arg1: String(limit) }) : ""}
           </span>
         )}
       </div>
@@ -8406,7 +8430,7 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
           <ExpandableBlock text={input.content} />
         )}
         {input.replace_all === true && (
-          <Badge variant="secondary" className="mt-1 px-1.5 py-0 text-[9px] uppercase">replace all</Badge>
+          <Badge variant="secondary" className="mt-1 px-1.5 py-0 text-[9px] uppercase">{agtText("replace all")}</Badge>
         )}
       </div>
     );
@@ -8414,13 +8438,13 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
   if (name === "Grep" && isRecord(input)) {
     return (
       <div className="space-y-1 px-2 py-1.5">
-        <Field label="pattern">
+        <Field label={agtText("pattern")}>
           <code className="rounded bg-muted/40 px-1 font-mono">{String(input.pattern ?? "")}</code>
         </Field>
         {typeof input.path === "string" && <Field label="in"><span className="font-mono">{input.path}</span></Field>}
-        {typeof input.glob === "string" && <Field label="glob"><span className="font-mono">{input.glob}</span></Field>}
-        {typeof input.type === "string" && <Field label="type"><span className="font-mono">{input.type}</span></Field>}
-        {typeof input.output_mode === "string" && <Field label="mode"><span className="font-mono">{input.output_mode}</span></Field>}
+        {typeof input.glob === "string" && <Field label={agtText("glob")}><span className="font-mono">{input.glob}</span></Field>}
+        {typeof input.type === "string" && <Field label={agtText("type")}><span className="font-mono">{input.type}</span></Field>}
+        {typeof input.output_mode === "string" && <Field label={agtText("mode")}><span className="font-mono">{input.output_mode}</span></Field>}
       </div>
     );
   }
@@ -8428,12 +8452,12 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
     return (
       <div className="space-y-1 px-2 py-1.5">
         {typeof input.subagent_type === "string" && (
-          <Field label="subagent">
+          <Field label={agtText("subagent")}>
             <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">{input.subagent_type}</Badge>
           </Field>
         )}
         {typeof input.description === "string" && (
-          <Field label="task"><span className="text-foreground">{input.description}</span></Field>
+          <Field label={agtText("task")}><span className="text-foreground">{input.description}</span></Field>
         )}
         {typeof input.prompt === "string" && (
           <ExpandableBlock text={input.prompt} previewLimit={400} />
@@ -8513,11 +8537,11 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
   if (name === "ToolSearch" && isRecord(input)) {
     return (
       <div className="space-y-1 px-2 py-1.5">
-        <Field label="query">
+        <Field label={agtText("query")}>
           <code className="rounded bg-muted/40 px-1 font-mono">{String(input.query ?? "")}</code>
         </Field>
         {typeof input.max_results === "number" && (
-          <Field label="max"><span className="font-mono">{input.max_results}</span></Field>
+          <Field label={agtText("max")}><span className="font-mono">{input.max_results}</span></Field>
         )}
       </div>
     );
@@ -8532,16 +8556,16 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
     return (
       <div className="space-y-1 px-2 py-1.5">
         {rawUrl && (
-          <Field label="url">
+          <Field label={agtText("url")}>
             {safeUrl ? (
               <ExternalLink className="font-mono" href={safeUrl}>{safeUrl}</ExternalLink>
             ) : (
-              <span className="font-mono text-muted-foreground" title="non-http(s) URL — rendered as plain text for safety">{rawUrl}</span>
+              <span className="font-mono text-muted-foreground" title={agtText("non-http(s) URL — rendered as plain text for safety")}>{rawUrl}</span>
             )}
           </Field>
         )}
         {typeof input.prompt === "string" && (
-          <Field label="prompt"><ExpandableBlock text={input.prompt} previewLimit={240} /></Field>
+          <Field label={agtText("prompt")}><ExpandableBlock text={input.prompt} previewLimit={240} /></Field>
         )}
       </div>
     );
@@ -8549,11 +8573,11 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
   if (name === "WebSearch" && isRecord(input)) {
     return (
       <div className="space-y-1 px-2 py-1.5">
-        <Field label="query">
+        <Field label={agtText("query")}>
           <code className="rounded bg-muted/40 px-1 font-mono">{String(input.query ?? "")}</code>
         </Field>
         {Array.isArray(input.allowed_domains) && input.allowed_domains.length > 0 && (
-          <Field label="allow">
+          <Field label={agtText("allow")}>
             <span className="flex flex-wrap gap-1">
               {(input.allowed_domains as unknown[]).map((d, i) => (
                 <Badge key={i} variant="outline" className="px-1.5 py-0 font-mono text-[10px]">{String(d)}</Badge>
@@ -8562,7 +8586,7 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
           </Field>
         )}
         {Array.isArray(input.blocked_domains) && input.blocked_domains.length > 0 && (
-          <Field label="block">
+          <Field label={agtText("block")}>
             <span className="flex flex-wrap gap-1">
               {(input.blocked_domains as unknown[]).map((d, i) => (
                 <Badge key={i} variant="destructive" className="px-1.5 py-0 font-mono text-[10px]">{String(d)}</Badge>
@@ -8584,19 +8608,19 @@ function ToolInputBody({ name, input }: { name: string; input: unknown }) {
     return (
       <div className="space-y-1 px-2 py-1.5">
         {typeof input.skill === "string" && (
-          <Field label="skill">
+          <Field label={agtText("skill")}>
             <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">{input.skill}</Badge>
           </Field>
         )}
         {typeof input.args === "string" && input.args && (
-          <Field label="args"><span className="whitespace-pre-wrap">{truncateString(input.args, 240)}</span></Field>
+          <Field label={agtText("args")}><span className="whitespace-pre-wrap">{truncateString(input.args, 240)}</span></Field>
         )}
       </div>
     );
   }
   if ((name === "BashOutput" || name === "KillShell") && isRecord(input) && typeof input.shell_id === "string") {
     return (
-      <div className="px-2 py-1.5 font-mono text-[11px]">shell {input.shell_id}</div>
+      <div className="px-2 py-1.5 font-mono text-[11px]">{agtText("shell") + " "}{input.shell_id}</div>
     );
   }
   return <RawJsonBody input={input} />;
@@ -8618,6 +8642,7 @@ function RawJsonBody({ input }: { input: unknown }) {
 }
 
 function ToolResultBody({ result, openSignal = 0 }: { result: ParsedToolResult; openSignal?: number }) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const expand = useCallback(() => setOpen(true), []);
@@ -8645,7 +8670,7 @@ function ToolResultBody({ result, openSignal = 0 }: { result: ParsedToolResult; 
         className="flex w-full items-center gap-1 px-2 py-1 text-left text-[10px] uppercase tracking-wide text-muted-foreground hover:text-foreground"
       >
         <span>{open ? "▼" : "▶"}</span>
-        <span>{result.isError ? "error result" : "result"}</span>
+        <span>{result.isError ? agtText("error result") : agtText("result")}</span>
       </button>
       {result.retention?.trimmed === true && (
         <div className="px-2 pb-1 text-[10px] text-muted-foreground" data-testid="tool-result-trimmed">
@@ -8844,6 +8869,7 @@ function TaskDetails({
    *  `AgentProfileDetailsDialog`'s status line only. */
   hasRun: boolean;
 }) {
+  const agtText = useTranslations();
   // Spins the Model row's ↻ button while a manual `onRefreshModels` probe is
   // in flight for this task's harness — mirrors NewTaskForm's affordance.
   const [refreshingModels, setRefreshingModels] = useState(false);
@@ -8885,11 +8911,11 @@ function TaskDetails({
       // for (`onTaskFieldsChanged` merges by id, so a task switch mid-request
       // is safe); the panel drops a tab that pointed at the removed repository.
       onTaskFieldsChanged?.(taskId, removalMergeFields(updated));
-      toast.success(`Removed ${repo.name} from this task`, {
-        description: repo.branch ? `Branch ${repo.branch} was kept.` : undefined,
+      toast.success(agtText("Removed {arg1} from this task", { arg1: String(repo.name) }), {
+        description: repo.branch ? agtText("Branch {arg1} was kept.", { arg1: String(repo.branch) }) : undefined,
       });
     } catch (e) {
-      toast.error(`Couldn't remove ${repo.name}`, { description: e instanceof Error ? e.message : String(e) });
+      toast.error(agtText("Couldn't remove {arg1}", { arg1: String(repo.name) }), { description: e instanceof Error ? e.message : String(e) });
     } finally {
       setRemovingRepo((cur) => (cur?.taskId === taskId && cur.name === repo.name ? null : cur));
     }
@@ -8915,7 +8941,7 @@ function TaskDetails({
         agentProfile: updated.agentProfile,
       });
     } catch (e) {
-      toast.error("Couldn't detach agent", { description: e instanceof Error ? e.message : String(e) });
+      toast.error(agtText("Couldn't detach agent"), { description: e instanceof Error ? e.message : String(e) });
     } finally {
       setDetaching(false);
     }
@@ -9030,7 +9056,7 @@ function TaskDetails({
     const retainedRow = {
       id: retained,
       label: effortLabelFor(retained),
-      hint: `Not in ${harnessLabel}'s discovered effort menu — kept as you chose it.`,
+      hint: agtText("Not in {arg1}'s discovered effort menu — kept as you chose it.", { arg1: String(harnessLabel) }),
       unlisted: true,
     };
     const byId = new Map<string, { id: string; label: string; hint?: string; unlisted?: boolean }>(
@@ -9217,11 +9243,11 @@ function TaskDetails({
       <div data-testid="task-details-scroll" className="max-h-[45vh] min-h-0 shrink overflow-y-auto border-b border-border/60">
       <details key={task.id} className="px-3 py-2 text-xs">
         <summary className="cursor-pointer text-muted-foreground">
-          <span className="text-[10px] uppercase tracking-wide">Task details</span>
+          <span className="text-[10px] uppercase tracking-wide">{agtText("Task details")}</span>
         </summary>
         <div data-testid="task-details-body" className="mt-2 space-y-2">
           <div>
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Prompt</div>
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{agtText("Prompt")}</div>
             <p className="max-h-48 overflow-y-auto whitespace-pre-wrap text-[11px] leading-snug">{task.prompt}</p>
           </div>
 
@@ -9232,14 +9258,14 @@ function TaskDetails({
             >
               {profileLock
                 ? (agentProfileHintName
-                  ? `Bound to agent "${agentProfileHintName}" — detach to edit.`
-                  : "Bound to an unknown agent — detach to edit.")
-                : "Stop the run to change agent / mode / model / effort."}
+                  ? agtText("Bound to agent \"{arg1}\" — detach to edit.", { arg1: String(agentProfileHintName) })
+                  : agtText("Bound to an unknown agent — detach to edit."))
+                : agtText("Stop the run to change agent / mode / model / effort.")}
             </p>
           )}
 
           <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-[11px]">
-            <dt className="text-muted-foreground">Agent</dt>
+            <dt className="text-muted-foreground">{agtText("Agent")}</dt>
             <dd className="min-w-0">
               {showAgentProfileActions ? (
                 <div className="flex flex-wrap items-center gap-2">
@@ -9249,7 +9275,7 @@ function TaskDetails({
                       data-testid="task-agent-profile-open"
                       aria-haspopup="dialog"
                       aria-expanded={profileDialogOpen}
-                      aria-label="View agent details"
+                      aria-label={agtText("View agent details")}
                       onClick={() => setProfileDialogOpen(true)}
                       className="min-w-0 max-w-full rounded-full transition-opacity hover:opacity-80"
                     >
@@ -9262,7 +9288,7 @@ function TaskDetails({
                     </button>
                   ) : (
                     <span data-testid="task-agent-profile-unknown" className="text-warning">
-                      Unknown agent
+                      {agtText("Unknown agent")}
                     </span>
                   )}
                   {/* A step or helper task's profile is frozen — the parent
@@ -9279,7 +9305,7 @@ function TaskDetails({
                       disabled={runningLock || detaching}
                       onClick={() => void detachProfile()}
                     >
-                      Detach
+                      {agtText("Detach")}
                     </Button>
                   )}
                   <button
@@ -9288,17 +9314,17 @@ function TaskDetails({
                     onClick={() => onOpenSettingsAgents()}
                     className="text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                   >
-                    Manage agents…
+                    {agtText("Manage agents…")}
                   </button>
                 </div>
               ) : (
                 <span data-testid="task-agent-profile-none" className="text-muted-foreground">
-                  None
+                  {agtText("None")}
                 </span>
               )}
             </dd>
 
-            <dt className="text-muted-foreground">Harness</dt>
+            <dt className="text-muted-foreground">{agtText("Harness")}</dt>
             <dd className="min-w-0">
               {editable ? (
                 <div className="flex items-center gap-2">
@@ -9314,7 +9340,7 @@ function TaskDetails({
                   </div>
                   {switchingAgent && (
                     <span className="shrink-0 text-[10px] text-muted-foreground" data-testid="task-agent-switching">
-                      Switching…
+                      {agtText("Switching…")}
                     </span>
                   )}
                 </div>
@@ -9326,7 +9352,7 @@ function TaskDetails({
               )}
             </dd>
 
-            <dt className="text-muted-foreground">Mode</dt>
+            <dt className="text-muted-foreground">{agtText("Mode")}</dt>
             <dd className="min-w-0">
               {editable ? (
                 <CompactSelect
@@ -9340,12 +9366,12 @@ function TaskDetails({
             </dd>
 
             <dt className="flex items-center gap-1 text-muted-foreground">
-              Model
+              {agtText("Model")}
               {editable && (
-                <Tooltip label="Refresh model list">
+                <Tooltip label={agtText("Refresh model list")}>
                   <button
                     type="button"
-                    aria-label="Refresh model list"
+                    aria-label={agtText("Refresh model list")}
                     data-testid="refresh-models-details"
                     disabled={refreshingModels}
                     className={cn(
@@ -9380,7 +9406,7 @@ function TaskDetails({
               )}
             </dd>
 
-            <dt className="text-muted-foreground">Effort</dt>
+            <dt className="text-muted-foreground">{agtText("Effort")}</dt>
             <dd className="min-w-0">
               {editable ? (
                 <CompactSelect
@@ -9404,10 +9430,10 @@ function TaskDetails({
                       checked={task.maxMode}
                       onCheckedChange={(maxMode) => void save({ maxMode })}
                       disabled={!maxModeAvailable}
-                      aria-label="Use Cursor Max Mode context"
+                      aria-label={agtText("Use Cursor Max Mode context")}
                     />
                   ) : (
-                    <span>{task.maxMode ? "on" : "off"}</span>
+                    <span>{task.maxMode ? agtText("on") : agtText("off")}</span>
                   )}
                 </dd>
               </>
@@ -9415,7 +9441,7 @@ function TaskDetails({
 
             {(speedOptions.length > 1 || task.speed !== "off") && (
               <>
-                <dt className="text-muted-foreground">Speed</dt>
+                <dt className="text-muted-foreground">{agtText("Speed")}</dt>
                 <dd className="min-w-0">
                   <SpeedPicker
                     testId="task-speed"
@@ -9431,14 +9457,14 @@ function TaskDetails({
               </>
             )}
 
-            <dt className="text-muted-foreground">Project</dt>
+            <dt className="text-muted-foreground">{agtText("Project")}</dt>
             <dd className="min-w-0 truncate font-mono" title={task.workdir}>
               {abbreviateHome(task.workdir, homeDir)}
             </dd>
 
             {multiRepo && (
               <>
-                <dt className="text-muted-foreground">Repositories</dt>
+                <dt className="text-muted-foreground">{agtText("Repositories")}</dt>
                 <dd className="min-w-0 space-y-1" data-testid="task-details-repositories">
                   {repositoryDetails(task.repositories ?? [], repoStatusFor).map((d) => {
                     const repo = (task.repositories ?? []).find((r) => r.name === d.name)!;
@@ -9455,7 +9481,7 @@ function TaskDetails({
                       >
                         <div className="flex min-w-0 items-center justify-between gap-2">
                           <span className="min-w-0 truncate font-mono font-medium">{d.name}</span>
-                          <Tooltip align="end" label={removeBlockReason ?? "Detach this repository's checkout and drop it from the task"}>
+                          <Tooltip align="end" label={removeBlockReason ?? agtText("Detach this repository's checkout and drop it from the task")}>
                             <Button
                               size="sm"
                               variant="ghost"
@@ -9464,7 +9490,7 @@ function TaskDetails({
                               disabled={removeBlockReason !== null || removingHere}
                               onClick={() => { void removeRepository(repo); }}
                             >
-                              {busy ? "Removing…" : "Remove from task"}
+                              {busy ? agtText("Removing…") : agtText("Remove from task")}
                             </Button>
                           </Tooltip>
                         </div>
@@ -9477,12 +9503,12 @@ function TaskDetails({
                           {abbreviateHome(d.path, homeDir)}
                         </div>
                         <div className="truncate font-mono">
-                          <span className="text-muted-foreground">branch </span>
+                          <span className="text-muted-foreground">{agtText("branch") + " "}</span>
                           <span className={d.drifted ? "text-warning" : undefined}>{d.branchText ?? "—"}</span>
-                          {d.baseText && <span className="text-muted-foreground"> · base {d.baseText}</span>}
+                          {d.baseText && <span className="text-muted-foreground">{" " + agtText("· base") + " "}{d.baseText}</span>}
                         </div>
                         <div className="truncate font-mono" title={d.checkoutCreated ? d.checkoutText : undefined}>
-                          <span className="text-muted-foreground">checkout </span>
+                          <span className="text-muted-foreground">{agtText("checkout") + " "}</span>
                           {d.checkoutCreated
                             ? abbreviateHome(d.checkoutText, homeDir)
                             : <span className="italic text-muted-foreground">{d.checkoutText}</span>}
@@ -9512,7 +9538,7 @@ function TaskDetails({
               </>
             )}
 
-            <dt className="text-muted-foreground">Isolation</dt>
+            <dt className="text-muted-foreground">{agtText("Isolation")}</dt>
             <dd className="min-w-0">{task.isolation}</dd>
 
             {task.branch && (() => {
@@ -9520,32 +9546,32 @@ function TaskDetails({
               if (!drift.drifted) {
                 return (
                   <>
-                    <dt className="text-muted-foreground">Branch</dt>
+                    <dt className="text-muted-foreground">{agtText("Branch")}</dt>
                     <dd className="min-w-0 truncate font-mono">{task.branch}</dd>
                   </>
                 );
               }
               return (
                 <>
-                  <dt className="text-muted-foreground">Checked out</dt>
+                  <dt className="text-muted-foreground">{agtText("Checked out")}</dt>
                   <dd
                     data-testid="task-details-checkout-branch"
                     className={cn(
                       "min-w-0 truncate font-mono",
                       task.branchSource === "existing" ? "text-warning" : undefined,
                     )}
-                    title={task.branchSource === "existing" ? "Commits here won't land on the pull request" : undefined}
+                    title={task.branchSource === "existing" ? agtText("Commits here won't land on the pull request") : undefined}
                   >
                     {drift.live}
                   </dd>
-                  <dt className="text-muted-foreground">Task branch</dt>
+                  <dt className="text-muted-foreground">{agtText("Task branch")}</dt>
                   <dd data-testid="task-details-task-branch" className="min-w-0 truncate font-mono">{task.branch}</dd>
                 </>
               );
             })()}
             {task.baseRef && (
               <>
-                <dt className="text-muted-foreground">Base</dt>
+                <dt className="text-muted-foreground">{agtText("Base")}</dt>
                 <dd className="min-w-0 truncate font-mono">{task.baseRef.slice(0, 12)}</dd>
               </>
             )}
@@ -9566,21 +9592,21 @@ function TaskDetails({
                         toast.error(msg);
                       });
                     }}
-                    title={`Attach to the tmux session in a new Terminal window (tmux attach -t ${tmuxSession})`}
+                    title={agtText("Attach to the tmux session in a new Terminal window (tmux attach -t {arg1})", { arg1: String(tmuxSession) })}
                   >
-                    <Terminal className="mr-1 size-3" /> Attach
+                    <Terminal className="mr-1 size-3" />{" " + agtText("Attach")}
                   </Button>
                 </dd>
               </>
             )}
             {task.references.length > 0 && (
               <>
-                <dt className="text-muted-foreground self-start">Files</dt>
+                <dt className="text-muted-foreground self-start">{agtText("Files")}</dt>
                 <dd className="min-w-0">
                   <details open>
                     <summary className="cursor-pointer text-muted-foreground">
                       <span className="font-mono">({task.references.length})</span>{" "}
-                      files / folders
+                      {agtText("files / folders")}
                     </summary>
                     <ul className="mt-1 space-y-0.5">
                       {task.references.map((r) => {
@@ -9716,12 +9742,13 @@ function AgentSelect({
   disabled?: boolean;
   onChange: (next: string) => void;
 }) {
+  const agtText = useTranslations();
   return (
     <Select
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
-      aria-label="Harness account"
+      aria-label={agtText("Harness account")}
       className="h-6 text-[11px]"
     >
       {stackOptions
@@ -9807,6 +9834,7 @@ export function askCardAnswerBody(
 /** The answer lines of one question on the review step: `→ Red`, then a `Note:`
  *  line below it when there is a note. Line breaks in either are kept. */
 export function AskReviewAnswer({ review, qi }: { review: AskAnswerReview; qi: number }) {
+  const agtText = useTranslations();
   return (
     <>
       <div className="mt-0.5 whitespace-pre-wrap text-[12px] text-primary" data-testid={`ask-questions-review-answer-${qi}`}>
@@ -9814,7 +9842,7 @@ export function AskReviewAnswer({ review, qi }: { review: AskAnswerReview; qi: n
       </div>
       {review.note !== undefined && (
         <div className="mt-0.5 whitespace-pre-wrap text-[12px] text-muted-foreground" data-testid={`ask-questions-review-note-${qi}`}>
-          Note: {review.note}
+          {agtText("Note:") + " "}{review.note}
         </div>
       )}
     </>
@@ -9924,6 +9952,7 @@ export function AskQuestionsCard({
   /** See `RunEventList`'s `onAskAnswerUnsaved` doc. */
   onUnsaved?: (reason: string, text: string) => void;
 }) {
+  const agtText = useTranslations();
   // One entry per question. selected = picked option values; custom = the text
   // box (a note beside a pick, or a custom answer when nothing is picked).
   const [answers, setAnswers] = useState<AskDraft[]>(() => emptyOpencodeDrafts(req.questions));
@@ -10060,7 +10089,7 @@ export function AskQuestionsCard({
       // The card was settled meanwhile (the turn ended), so there is nothing
       // left to answer.
       if (e instanceof ApiError && e.status === 404 && form) {
-        toast("This question was already resolved");
+        toast(agtText("This question was already resolved"));
         onResolved(req.id);
         return;
       }
@@ -10077,7 +10106,7 @@ export function AskQuestionsCard({
       // Only an OpenCode card carries a reason; empty sends no text at all (the
       // route refuses one on an Antigravity card).
       const res = await api.skipAskQuestions(req.id, opencode ? skipReason : undefined);
-      if (!res.ok) toast.error(`Skip didn't reach ${form ? formAgent : "Cursor"}`);
+      if (!res.ok) toast.error(agtText("Skip didn't reach {arg1}", { arg1: String(form ? formAgent : "Cursor") }));
       onResolved(req.id);
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
@@ -10090,7 +10119,7 @@ export function AskQuestionsCard({
         return;
       }
       if (e instanceof ApiError && e.status === 404 && form) {
-        toast("This question was already resolved");
+        toast(agtText("This question was already resolved"));
         onResolved(req.id);
         return;
       }
@@ -10131,8 +10160,8 @@ export function AskQuestionsCard({
         </span>
         <span className="font-mono text-[10px] text-muted-foreground">
           {phase === "review"
-            ? "before submitting"
-            : req.questions.length === 1 ? "1 question" : `${req.questions.length} questions`}
+            ? agtText("before submitting")
+            : req.questions.length === 1 ? agtText("1 question") : agtText("{arg1} questions", { arg1: String(req.questions.length) })}
         </span>
       </div>
       {req.title ? (
@@ -10154,16 +10183,16 @@ export function AskQuestionsCard({
           <div className="mt-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={() => setPhase("answer")} disabled={submitting}>
-                ← Back
+                {agtText("← Back")}
               </Button>
               {cursor && (
                 <Button variant="ghost" size="sm" data-testid="ask-questions-skip" onClick={() => void skip()} disabled={submitting}>
-                  Skip
+                  {agtText("Skip")}
                 </Button>
               )}
             </div>
             <Button onClick={() => void submit()} disabled={!canSubmit || submitting} size="sm">
-              {submitting ? "Submitting…" : "Submit answers"}
+              {submitting ? agtText("Submitting…") : agtText("Submit answers")}
             </Button>
           </div>
         </>
@@ -10229,32 +10258,32 @@ export function AskQuestionsCard({
           {opencode && req.allowReason === true && (
             <div className="mt-3 rounded-md border border-border/40 bg-muted/20 p-2">
               <label className="text-[11px] text-muted-foreground" htmlFor={`ask-skip-reason-${req.id}`}>
-                Reason (optional)
+                {agtText("Reason (optional)")}
               </label>
               <Textarea
                 id={`ask-skip-reason-${req.id}`}
                 value={skipReason}
                 onChange={(e) => setSkipReason(e.target.value)}
                 data-testid="ask-questions-skip-reason"
-                placeholder="Why you are skipping"
+                placeholder={agtText("Why you are skipping")}
                 rows={2}
                 className="text-[12px]"
                 wrapperClassName="mt-1"
                 dictate={{ kind: "prose", sinkId: askSkipReasonSinkId }}
               />
               <p className="mt-1 text-[11px] text-muted-foreground">
-                Skip — the agent continues without an answer. A reason you type is sent along with it.
+                {agtText("Skip — the agent continues without an answer. A reason you type is sent along with it.")}
               </p>
             </div>
           )}
           <div className="mt-3 flex items-center justify-between">
             {cursor || form ? (
               <Button variant="ghost" size="sm" data-testid="ask-questions-skip" onClick={() => void skip()} disabled={submitting}>
-                Skip
+                {agtText("Skip")}
               </Button>
             ) : <span />}
             <Button onClick={() => setPhase("review")} disabled={!canSubmit || submitting} size="sm">
-              Review answers →
+              {agtText("Review answers →")}
             </Button>
           </div>
         </>
@@ -10297,6 +10326,7 @@ function TmuxPromptCard({
    *  than rendering an empty block). */
   planMarkdown?: string | null;
 }) {
+  const agtText = useTranslations();
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Only used by the unparsable-fallback branch below, but declared here
@@ -10363,10 +10393,10 @@ function TmuxPromptCard({
     return (
       <div className="rounded-md border border-primary/60 bg-card p-3 ring-1 ring-primary/40">
         <div className="mb-2 flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-primary">
-          <ClipboardList className="size-3.5" aria-hidden /> Claude’s plan is ready
+          <ClipboardList className="size-3.5" aria-hidden />{" " + agtText("Claude’s plan is ready")}
         </div>
         <p className="mb-3 text-[12px] text-muted-foreground">
-          Claude finished a plan{planMarkdown ? "" : " (shown above)"} and is ready to execute. How should it proceed?
+          {agtText("Claude finished a plan")}{planMarkdown ? "" : agtText(" (shown above)")}{" " + agtText("and is ready to execute. How should it proceed?")}
         </p>
         {planMarkdown && (
           <div className="agetor-md mb-3 max-h-64 overflow-y-auto rounded-md border border-border/40 bg-muted/20 p-2 text-foreground">
@@ -10396,7 +10426,7 @@ function TmuxPromptCard({
                 disabled={submitting !== null}
                 className="justify-start"
               >
-                {submitting === c.key ? "Sending…" : planLabel(c.label)}
+                {submitting === c.key ? agtText("Sending…") : planLabel(c.label)}
               </Button>
             ))}
           <Button
@@ -10406,11 +10436,11 @@ function TmuxPromptCard({
             disabled={submitting !== null}
             className="justify-start"
           >
-            {submitting === "__reject__" ? "Dismissing…" : "Reject — don’t approve"}
+            {submitting === "__reject__" ? agtText("Dismissing…") : agtText("Reject — don’t approve")}
           </Button>
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground">
-          Rejecting dismisses the plan; then describe your changes in the message box below.
+          {agtText("Rejecting dismisses the plan; then describe your changes in the message box below.")}
         </p>
         {error && <p className="mt-2 text-[11px] text-destructive">{error}</p>}
       </div>
@@ -10440,7 +10470,7 @@ function TmuxPromptCard({
       <div className="rounded-md border border-warning/60 bg-card p-3 ring-1 ring-warning/40">
         <div className="mb-2 flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-warning">
-            <Terminal className="size-3.5" aria-hidden /> Claude is asking something Agetor can’t read
+            <Terminal className="size-3.5" aria-hidden />{" " + agtText("Claude is asking something Agetor can’t read")}
           </span>
         </div>
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border/40 bg-muted/40 p-2 font-mono text-[11px] leading-snug">
@@ -10454,11 +10484,11 @@ function TmuxPromptCard({
             disabled={opening}
           >
             <Terminal className="mr-1 size-3.5" aria-hidden />
-            {opening ? "Opening…" : "Open in Terminal"}
+            {opening ? agtText("Opening…") : agtText("Open in Terminal")}
           </Button>
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground">
-          Answering the prompt in the terminal resolves this card automatically.
+          {agtText("Answering the prompt in the terminal resolves this card automatically.")}
         </p>
         {openError && (
           <p className="mt-2 text-right text-[11px] text-destructive">{openError}</p>
@@ -10471,7 +10501,7 @@ function TmuxPromptCard({
     <div className="rounded-md border border-warning/60 bg-card p-3 ring-1 ring-warning/40">
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-warning">
-          <Terminal className="size-3.5" aria-hidden /> Claude is paused on a prompt
+          <Terminal className="size-3.5" aria-hidden />{" " + agtText("Claude is paused on a prompt")}
         </span>
       </div>
       <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border/40 bg-muted/40 p-2 font-mono text-[11px] leading-snug">
@@ -10479,7 +10509,7 @@ function TmuxPromptCard({
       </pre>
       {req.held === true && (
         <p className="mt-2 text-[11px] text-warning" data-testid="tmux-prompt-held-hint">
-          Claude didn’t take the first keypress — choose again.
+          {agtText("Claude didn’t take the first keypress — choose again.")}
         </p>
       )}
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
@@ -10498,7 +10528,7 @@ function TmuxPromptCard({
               variant={isNegative ? "outline" : "secondary"}
               disabled={submitting !== null}
             >
-              {submitting === c.key ? "Sending…" : tmuxChoiceLabel(c, req.hideKeys)}
+              {submitting === c.key ? agtText("Sending…") : tmuxChoiceLabel(c, req.hideKeys)}
             </Button>
           );
         })}
@@ -10537,6 +10567,7 @@ function FxPermissionCard({
   req: Extract<PendingInteraction, { kind: "fx_permission" }>;
   onResolved: (id: string) => void;
 }) {
+  const agtText = useTranslations();
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // OpenCode only: the optional reason sent with Reject. The card is keyed by
@@ -10613,11 +10644,11 @@ function FxPermissionCard({
           <ShieldAlert className="size-3.5" aria-hidden />{" "}
           {opencode
             ? req.mode === "plan"
-              ? "OpenCode’s Plan agent is requesting permission"
-              : "OpenCode is requesting permission"
+              ? agtText("OpenCode’s Plan agent is requesting permission")
+              : agtText("OpenCode is requesting permission")
             : antigravity
-              ? "Antigravity asks to do this"
-              : "Fx is requesting permission"}
+              ? agtText("Antigravity asks to do this")
+              : agtText("Fx is requesting permission")}
         </span>
         {/* The agetor mode (`auto`/`ask`) that caused this to surface as a
          *  card — `yolo` auto-allows and never reaches here, so an auto-mode
@@ -10647,14 +10678,14 @@ function FxPermissionCard({
       {opencode && req.allowReason === true && (
         <div className="mt-3">
           <label className="text-[11px] text-muted-foreground" htmlFor={`perm-reason-${req.id}`}>
-            Reason (optional)
+            {agtText("Reason (optional)")}
           </label>
           <Textarea
             id={`perm-reason-${req.id}`}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             data-testid="permission-reason"
-            placeholder="Why you are rejecting this"
+            placeholder={agtText("Why you are rejecting this")}
             rows={2}
             className="text-[12px]"
             wrapperClassName="mt-1"
@@ -10675,7 +10706,7 @@ function FxPermissionCard({
          *  with zero options — but if it ever happens, Dismiss is the only
          *  affordance the card offers. */}
         {req.options.length === 0 && (
-          <p className="mr-auto text-[11px] text-muted-foreground">fx offered no options</p>
+          <p className="mr-auto text-[11px] text-muted-foreground">{agtText("fx offered no options")}</p>
         )}
         {req.options.map((opt) => {
           const isReject = opt.kind?.startsWith("reject") ?? false;
@@ -10689,7 +10720,7 @@ function FxPermissionCard({
               disabled={submitting !== null || (opencode && opencodePermissionOptionBlocked(opt.optionId, reason))}
               title={opencode && opencodePermissionOptionBlocked(opt.optionId, reason) ? OPENCODE_REASON_ALLOW_HINT : undefined}
             >
-              {submitting === opt.optionId ? "Sending…" : opt.name}
+              {submitting === opt.optionId ? agtText("Sending…") : opt.name}
             </Button>
           );
         })}
@@ -10702,7 +10733,7 @@ function FxPermissionCard({
             variant="outline"
             disabled={submitting !== null}
           >
-            {submitting === FX_DISMISS_SUBMIT_KEY ? "Dismissing…" : "Dismiss (reject)"}
+            {submitting === FX_DISMISS_SUBMIT_KEY ? agtText("Dismissing…") : agtText("Dismiss (reject)")}
           </Button>
         )}
       </div>

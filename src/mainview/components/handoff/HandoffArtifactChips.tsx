@@ -1,3 +1,5 @@
+import { uiText } from "@/lib/i18n/locale";
+import { useTranslations } from "@/lib/i18n/react";
 // Clickable handoff artifacts (`docs/plans/formatted-handoff.md` D6/D7/D20):
 // chips on the transcript card, a full list in the modal. A path opens in the
 // OS default app (Reveal in Finder / Copy path on right-click), a URL in the
@@ -48,7 +50,7 @@ export async function copyText(text: string): Promise<boolean> {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    toast.error("Couldn't copy to clipboard");
+    toast.error(uiText("Couldn't copy to clipboard"));
     return false;
   }
 }
@@ -205,6 +207,7 @@ export interface HandoffArtifactChipsProps {
 }
 
 export function HandoffArtifactChips({ variant, artifacts, hiddenCount = 0, onMore }: HandoffArtifactChipsProps) {
+  const agtText = useTranslations();
   const { taskId } = useHandoffView();
   const candidatePaths = useMemo(() => artifactCandidatePaths(artifacts), [artifacts]);
   const { known, stats, recheck } = useArtifactStats(candidatePaths);
@@ -259,8 +262,8 @@ export function HandoffArtifactChips({ variant, artifacts, hiddenCount = 0, onMo
             <button
               type="button"
               data-testid="handoff-card-more"
-              aria-label={`Show ${hiddenCount} more ${hiddenCount === 1 ? "artifact" : "artifacts"}`}
-              title="Open the handoff to see every artifact"
+              aria-label={agtText("Show {arg1} more {arg2}", { arg1: String(hiddenCount), arg2: String(hiddenCount === 1 ? "artifact" : "artifacts") })}
+              title={agtText("Open the handoff to see every artifact")}
               onClick={onMore}
               className="inline-flex items-center rounded border border-border/60 bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground hover:bg-muted/60"
             >
@@ -304,12 +307,12 @@ export function HandoffArtifactChips({ variant, artifacts, hiddenCount = 0, onMo
               >
                 <Icon className={cn("size-3.5 shrink-0", !missing && "text-muted-foreground")} aria-hidden />
                 <span className="min-w-0 truncate font-mono">{label}</span>
-                {missing && <span className="shrink-0 text-[10px] uppercase tracking-wide">missing</span>}
+                {missing && <span className="shrink-0 text-[10px] uppercase tracking-wide">{agtText("missing")}</span>}
                 {a.note && <span className="min-w-0 truncate text-muted-foreground">{a.note}</span>}
               </button>
               <button
                 type="button"
-                aria-label="Artifact actions"
+                aria-label={agtText("Artifact actions")}
                 onClick={(e) => {
                   e.stopPropagation();
                   const rect = e.currentTarget.getBoundingClientRect();
@@ -331,6 +334,7 @@ export function HandoffArtifactChips({ variant, artifacts, hiddenCount = 0, onMo
 /** A free-text artifact (a commit sentence, a knowledge id…): plain text
  *  with a Copy button — there is nothing to open (D20). */
 function TextArtifactRow({ text }: { text: string }) {
+  const agtText = useTranslations();
   const [copied, setCopied] = useState(false);
   return (
     <li
@@ -341,8 +345,8 @@ function TextArtifactRow({ text }: { text: string }) {
       <button
         type="button"
         data-testid="handoff-dialog-artifact-copy"
-        aria-label={copied ? "Copied" : "Copy"}
-        title={copied ? "Copied" : "Copy"}
+        aria-label={copied ? agtText("Copied") : agtText("Copy")}
+        title={copied ? agtText("Copied") : agtText("Copy")}
         onClick={async () => {
           if (await copyText(text)) {
             setCopied(true);

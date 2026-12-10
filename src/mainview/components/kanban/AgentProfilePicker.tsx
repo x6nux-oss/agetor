@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useMemo } from "react";
 import { Bot, X } from "lucide-react";
 import { Picker, type PickerItem } from "@/components/ui/picker";
@@ -49,6 +50,7 @@ export function AgentProfilePicker({
   labelId,
   "aria-describedby": describedBy,
 }: AgentProfilePickerProps) {
+  const agtText = useTranslations();
   const selectedProfile = value ? (profiles.find((p) => p.id === value) ?? null) : null;
   const items = useMemo<PickerItem[]>(
     () => [
@@ -72,13 +74,13 @@ export function AgentProfilePicker({
         partsTestId="agent-profile-picker"
         id={id}
         aria-describedby={describedBy}
-        aria-label="Agent"
+        aria-label={agtText("Agent")}
         labelId={labelId}
         value={value ?? NONE}
         onChange={(v) => onChange(v === NONE ? null : v)}
         items={items}
         searchable
-        emptyLabel="No matches."
+        emptyLabel={agtText("No matches.")}
         trailing={profiles.length === 0 ? "No agents yet." : undefined}
         disabled={disabled}
         triggerClassName="h-auto min-h-9 py-1.5"
@@ -93,12 +95,12 @@ export function AgentProfilePicker({
           ) : value ? (
             <span className="flex min-w-0 items-center gap-1.5 text-warning">
               <Bot className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">Selected agent is no longer available</span>
+              <span className="truncate">{agtText("Selected agent is no longer available")}</span>
             </span>
           ) : (
             <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
               <Bot className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">No agent — pick harness manually</span>
+              <span className="truncate">{agtText("No agent — pick harness manually")}</span>
             </span>
           )
         }
@@ -109,7 +111,7 @@ export function AgentProfilePicker({
           ) : (
             <span className="flex items-center gap-1.5 text-muted-foreground">
               <Bot className="size-4 shrink-0" aria-hidden />
-              No agent — pick harness manually
+              {agtText("No agent — pick harness manually")}
             </span>
           );
         }}
@@ -125,7 +127,7 @@ export function AgentProfilePicker({
                   }}
                   className="h-8 w-full rounded-sm px-2.5 text-left text-xs text-muted-foreground hover:bg-accent/40 hover:text-foreground"
                 >
-                  Manage agents…
+                  {agtText("Manage agents…")}
                 </button>
               )
             : undefined
@@ -137,8 +139,8 @@ export function AgentProfilePicker({
           data-testid="agent-profile-picker-clear"
           onClick={() => onChange(null)}
           disabled={disabled}
-          title="Clear agent"
-          aria-label="Clear agent"
+          title={agtText("Clear agent")}
+          aria-label={agtText("Clear agent")}
           className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-accent/40 hover:text-foreground disabled:opacity-50"
         >
           <X className="size-4" aria-hidden />

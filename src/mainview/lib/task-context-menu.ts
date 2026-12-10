@@ -1,3 +1,4 @@
+import { translate, type Locale, type MessageValues } from "./i18n/locale";
 import type { Task } from "../../shared/types.ts";
 import { isTaskFxPaused } from "../../shared/fx-recovery.ts";
 import { isMultiRepoTask } from "../../shared/multi-repo.ts";
@@ -85,7 +86,8 @@ export const MAX_FLAT_PR_ENTRIES = 3;
  * suppression (messages streamed while open are marked seen on close, not
  * mid-session).
  */
-export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): TaskMenuEntry[] {
+export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean; locale?: Locale }): TaskMenuEntry[] {
+  const uiText = (key: string, values?: MessageValues) => translate(ctx.locale ?? "en", key, values);
   // The same flags `TaskCardActions` reads (`taskActionFlags`), so the menu
   // and the card's buttons cannot disagree about what a task can do.
   //
@@ -105,18 +107,18 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
 
   // primary
   if (isPipelineParent) {
-    entries.push({ action: "open-pipeline", label: "Open pipeline", group: "primary" });
+    entries.push({ action: "open-pipeline", label: uiText("Open pipeline"), group: "primary" });
     if (gatePending && !archived) {
-      entries.push({ action: "review-pipeline", label: "Review pipeline", group: "primary" });
+      entries.push({ action: "review-pipeline", label: uiText("Review pipeline"), group: "primary" });
     }
   } else {
-    entries.push({ action: "open", label: "Open details", group: "primary" });
+    entries.push({ action: "open", label: uiText("Open details"), group: "primary" });
   }
   if (!archived && !awaiting && !active && !openable && !imported) {
-    entries.push({ action: "start", label: "Run", group: "primary" });
+    entries.push({ action: "start", label: uiText("Run"), group: "primary" });
   }
   if (stoppable && !archived) {
-    entries.push({ action: "stop", label: "Stop", group: "primary" });
+    entries.push({ action: "stop", label: uiText("Stop"), group: "primary" });
   }
   // A resumable fx pause (see TaskFxRecovery) offers its own quick actions
   // right after Stop — "Resume paused response" whenever the task is
@@ -124,24 +126,24 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
   // orchestrator has a pending timer armed for it (`fxRecovery.autoResume`
   // non-null). Both are hidden once archived — archiving clears the row.
   if (isTaskFxPaused(task) && !archived) {
-    entries.push({ action: "resume-recovery", label: "Resume paused response", group: "primary" });
+    entries.push({ action: "resume-recovery", label: uiText("Resume paused response"), group: "primary" });
     if (task.fxRecovery?.autoResume) {
-      entries.push({ action: "cancel-auto-resume", label: "Cancel auto-resume", group: "primary" });
+      entries.push({ action: "cancel-auto-resume", label: uiText("Cancel auto-resume"), group: "primary" });
     }
   }
   if (canMarkDone) {
-    entries.push({ action: "mark-done", label: "Mark done", group: "primary" });
+    entries.push({ action: "mark-done", label: uiText("Mark done"), group: "primary" });
   }
   if (!archived && !isStepTask && (task.column === "done" || active)) {
-    entries.push({ action: "archive", label: active ? "Stop & archive…" : "Archive", group: "primary" });
+    entries.push({ action: "archive", label: active ? uiText("Stop & archive…") : uiText("Archive"), group: "primary" });
   }
   if (archived && !isStepTask) {
-    entries.push({ action: "unarchive", label: "Unarchive", group: "primary" });
+    entries.push({ action: "unarchive", label: uiText("Unarchive"), group: "primary" });
   }
 
   // inspect
-  entries.push({ action: "diff", label: "View changes", group: "inspect" });
-  entries.push({ action: "open-in-finder", label: "Open in Finder", group: "inspect" });
+  entries.push({ action: "diff", label: uiText("View changes"), group: "inspect" });
+  entries.push({ action: "open-in-finder", label: uiText("Open in Finder"), group: "inspect" });
   // One entry per pull request the task opened (a task can open several, one
   // per branch and per repository). A legacy PR converted from the old single
   // `prUrl` has no head and keeps the plain label. Past MAX_FLAT_PR_ENTRIES the
@@ -155,7 +157,7 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
       for (const pr of taskPrsOf(repo)) {
         prEntries.push({
           action: "view-repo-pr",
-          label: pr.head ? `View ${repo.name} PR: ${pr.head}` : `View ${repo.name} pull request`,
+          label: pr.head ? uiText("View {arg1} PR: {arg2}", { arg1: String(repo.name), arg2: String(pr.head) }) : uiText("View {arg1} pull request", { arg1: String(repo.name) }),
           group: "inspect",
           repoName: repo.name,
           prUrl: pr.url,
@@ -166,7 +168,7 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
     for (const pr of taskPrsOf(task)) {
       prEntries.push({
         action: "view-pr",
-        label: pr.head ? `View PR: ${pr.head}` : "View pull request",
+        label: pr.head ? uiText("View PR: {arg1}", { arg1: String(pr.head) }) : uiText("View pull request"),
         group: "inspect",
         prUrl: pr.url,
       });
@@ -179,7 +181,7 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
     entries.push({
       action: prEntries[0]!.action,
       id: "view-prs",
-      label: "View pull requests",
+      label: uiText("View pull requests"),
       group: "inspect",
       children: prEntries,
     });
@@ -187,7 +189,7 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
     entries.push(...prEntries);
   }
   if (task.issueUrl) {
-    entries.push({ action: "view-issue", label: "View issue", group: "inspect" });
+    entries.push({ action: "view-issue", label: uiText("View issue"), group: "inspect" });
   }
 
   // utility — read/unread + copy entries share one group so they render as a
@@ -196,10 +198,10 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
   // message; `hasAssistantMessages` is what lets "Mark as unread" avoid
   // re-flagging a task that never said anything.
   if (task.unread === true && !ctx.isOpen) {
-    entries.push({ action: "mark-read", label: "Mark as read", group: "utility" });
+    entries.push({ action: "mark-read", label: uiText("Mark as read"), group: "utility" });
   }
   if (!task.unread && !ctx.isOpen && task.hasAssistantMessages === true) {
-    entries.push({ action: "mark-unread", label: "Mark as unread", group: "utility" });
+    entries.push({ action: "mark-unread", label: uiText("Mark as unread"), group: "utility" });
   }
   if (isMultiRepoTask(task)) {
     // Per-repository copy entries (issue #291): the multi row has no single
@@ -208,7 +210,7 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
       if (repo.branch) {
         entries.push({
           action: "copy-repo-branch",
-          label: `Copy ${repo.name} branch`,
+          label: uiText("Copy {arg1} branch", { arg1: String(repo.name) }),
           group: "utility",
           repoName: repo.name,
         });
@@ -216,7 +218,7 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
       if (repo.worktreePath) {
         entries.push({
           action: "copy-repo-worktree",
-          label: `Copy ${repo.name} worktree path`,
+          label: uiText("Copy {arg1} worktree path", { arg1: String(repo.name) }),
           group: "utility",
           repoName: repo.name,
         });
@@ -224,17 +226,17 @@ export function buildTaskContextMenu(task: Task, ctx: { isOpen: boolean }): Task
     }
   } else {
     if (task.branch) {
-      entries.push({ action: "copy-branch", label: "Copy branch name", group: "utility" });
+      entries.push({ action: "copy-branch", label: uiText("Copy branch name"), group: "utility" });
     }
     if (task.worktreePath) {
-      entries.push({ action: "copy-worktree-path", label: "Copy worktree path", group: "utility" });
+      entries.push({ action: "copy-worktree-path", label: uiText("Copy worktree path"), group: "utility" });
     }
   }
 
   // danger — always last. A step task can't be deleted individually — the
   // parent pipeline task owns its lifecycle (409 server-side, D9).
   if (!isStepTask) {
-    entries.push({ action: "delete", label: "Delete…", group: "danger", danger: true });
+    entries.push({ action: "delete", label: uiText("Delete…"), group: "danger", danger: true });
   }
 
   return entries;

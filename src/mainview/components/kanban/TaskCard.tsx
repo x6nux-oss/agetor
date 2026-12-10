@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
@@ -72,6 +73,7 @@ interface Props {
 }
 
 function TaskCardImpl({ task, homeDir, stacks = [], limitStates = [], onStart, onCancel, onOpen, onOpenAttention, onReviewPipeline, onMarkDone, isOpen, onContextMenu, menuOpen = false }: Props) {
+  const agtText = useTranslations();
   const { archived, awaiting } = taskActionFlags(task);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
@@ -201,7 +203,7 @@ function TaskCardImpl({ task, homeDir, stacks = [], limitStates = [], onStart, o
       aria-disabled={undefined}
       aria-roledescription={archived ? undefined : attributes["aria-roledescription"]}
       aria-describedby={archived ? undefined : attributes["aria-describedby"]}
-      aria-label={archived ? `${task.title} (archived)` : task.title}
+      aria-label={archived ? agtText("{arg1} (archived)", { arg1: String(task.title) }) : task.title}
       // After the spreads, so it composes dnd-kit's key handler instead of
       // replacing it. Enter on the card itself (never on a nested button)
       // opens the task, unless the card is held in a keyboard drag. Space on
@@ -220,9 +222,9 @@ function TaskCardImpl({ task, homeDir, stacks = [], limitStates = [], onStart, o
         <span
           data-card-overlay
           className="absolute -right-1.5 -top-1.5 z-10 size-2.5 rounded-full bg-info ring-2 ring-background"
-          title="New messages"
+          title={agtText("New messages")}
           role="img"
-          aria-label="New messages"
+          aria-label={agtText("New messages")}
         />
       )}
       {/* A pipeline task's header is the hat (name, distinct-step progress,

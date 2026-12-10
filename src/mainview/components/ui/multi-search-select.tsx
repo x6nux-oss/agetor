@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { Input } from "./input";
@@ -53,6 +54,7 @@ export function MultiSearchSelect<T extends string>({
   title,
   placement = "bottom",
 }: Props<T>) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -154,7 +156,7 @@ export function MultiSearchSelect<T extends string>({
           </div>
           <div className="max-h-64 overflow-y-auto py-1">
             {ordered.length === 0 ? (
-              <div className="px-3 py-2 text-xs text-muted-foreground">No matches.</div>
+              <div className="px-3 py-2 text-xs text-muted-foreground">{agtText("No matches.")}</div>
             ) : (
               ordered.map((item) => {
                 const active = valueSet.has(item.value);

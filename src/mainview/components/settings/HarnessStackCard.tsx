@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import type { ReactNode } from "react";
 import { History, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,13 +22,14 @@ interface Props {
 
 /** One stack: label, kind, mirror mode and its actions, then its accounts in order. */
 export function HarnessStackCard({ stack, members, deleting, onHistory, onEdit, onDelete, renderMember }: Props) {
+  const agtText = useTranslations();
   return (
     <li data-testid="harness-stack-row" className="space-y-2 rounded-md border border-border/60 p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-medium">{stack.label}</p>
           <p className="text-xs text-muted-foreground">
-            {STACK_KIND_LABEL[stack.kind]} · {stack.mirrorMode === "full" ? "Full mirror" : "Safe subset mirror"}
+            {STACK_KIND_LABEL[stack.kind]} · {stack.mirrorMode === "full" ? agtText("Full mirror") : agtText("Safe subset mirror")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -35,19 +37,19 @@ export function HarnessStackCard({ stack, members, deleting, onHistory, onEdit, 
             size="sm"
             variant="ghost"
             onClick={() => onHistory(stack.id)}
-            aria-label={`History of stack ${stack.label}`}
+            aria-label={agtText("History of stack {arg1}", { arg1: String(stack.label) })}
           >
-            <History className="mr-1 size-3.5" /> History
+            <History className="mr-1 size-3.5" />{" " + agtText("History")}
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => onEdit(stack.id)} aria-label={`Edit stack ${stack.label}`}>
-            <Pencil className="mr-1 size-3.5" /> Edit
+          <Button size="sm" variant="ghost" onClick={() => onEdit(stack.id)} aria-label={agtText("Edit stack {arg1}", { arg1: String(stack.label) })}>
+            <Pencil className="mr-1 size-3.5" />{" " + agtText("Edit")}
           </Button>
           <Button
             size="icon"
             variant="ghost"
             disabled={deleting}
             onClick={() => onDelete(stack)}
-            aria-label={`Delete stack ${stack.label}`}
+            aria-label={agtText("Delete stack {arg1}", { arg1: String(stack.label) })}
           >
             <Trash2 className="size-4" />
           </Button>
@@ -65,7 +67,7 @@ export function HarnessStackCard({ stack, members, deleting, onHistory, onEdit, 
           <li key={h.id}>{renderMember(h, i)}</li>
         ))}
       </ul>
-      {members.length === 0 && <p className="text-xs text-muted-foreground">This stack has no accounts.</p>}
+      {members.length === 0 && <p className="text-xs text-muted-foreground">{agtText("This stack has no accounts.")}</p>}
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useMemo, useState } from "react";
 import { Download, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -60,6 +61,7 @@ interface Props {
  * `useBundleList` — docs/plans/agents-pipelines-import-export.md C13.
  */
 export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, onImported }: Props) {
+  const agtText = useTranslations();
   const { profiles, loading, error: loadError, refresh } = useAgentProfiles();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const confirm = useConfirm();
@@ -78,7 +80,7 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
         n > 0
           ? `${n} task${n === 1 ? "" : "s"} are bound to it and keep their own frozen copy; they will show it as deleted.`
           : "Tasks that already used it keep their own copy.",
-      confirmLabel: "Delete",
+      confirmLabel: agtText("Delete"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -90,7 +92,7 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
       // row disappearing from the list below is confirmation enough.
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
-      toast.error(`Couldn't delete "${p.name}"`, { description: message, duration: Infinity });
+      toast.error(agtText("Couldn't delete \"{arg1}\"", { arg1: String(p.name) }), { description: message, duration: Infinity });
     } finally {
       setDeletingId(null);
     }
@@ -104,9 +106,9 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
       {...bundle.dropProps}
     >
       <div className="flex items-center justify-between">
-        <label className="text-xs text-muted-foreground">Agents</label>
+        <label className="text-xs text-muted-foreground">{agtText("Agents")}</label>
         <Button variant="outline" size="sm" data-testid="agent-profile-add" onClick={onAdd}>
-          <Plus className="mr-1 size-3.5" /> Add agent
+          <Plus className="mr-1 size-3.5" />{" " + agtText("Add agent")}
         </Button>
       </div>
 
@@ -117,8 +119,8 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
           testId="agent-profiles-search"
           value={query}
           onValueChange={setQuery}
-          placeholder="Search agents…"
-          aria-label="Search agents"
+          placeholder={agtText("Search agents…")}
+          aria-label={agtText("Search agents")}
           dictate="search"
         />
       )}
@@ -144,7 +146,7 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
                 className="mt-1 size-3.5 shrink-0 accent-primary"
                 checked={bundle.isSelected(p.id)}
                 onChange={() => bundle.toggle(p.id)}
-                aria-label={`Select ${p.name}`}
+                aria-label={agtText("Select {arg1}", { arg1: String(p.name) })}
               />
               <div className="min-w-0 flex-1">
                 <AgentProfileCard profile={p} harnesses={harnesses} variant="row" />
@@ -157,17 +159,17 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
                   size="sm"
                   variant="ghost"
                   data-testid="bundle-row-export"
-                  title={`Export "${p.name}"`}
-                  aria-label={`Export ${p.name}`}
+                  title={agtText("Export \"{arg1}\"", { arg1: String(p.name) })}
+                  aria-label={agtText("Export {arg1}", { arg1: String(p.name) })}
                   onClick={() => bundle.exportOne(p.id)}
                 >
                   <Download className="size-3.5" aria-hidden />
                 </Button>
                 <Button size="sm" variant="ghost" data-testid="agent-profile-edit" onClick={() => onEdit(p)}>
-                  Edit
+                  {agtText("Edit")}
                 </Button>
                 <Button size="sm" variant="ghost" data-testid="agent-profile-duplicate" onClick={() => onDuplicate(p)}>
-                  Duplicate
+                  {agtText("Duplicate")}
                 </Button>
                 <Button
                   size="sm"
@@ -176,20 +178,19 @@ export function AgentProfilesSection({ harnesses, onAdd, onEdit, onDuplicate, on
                   onClick={() => void remove(p)}
                   disabled={deletingId === p.id}
                 >
-                  Delete
+                  {agtText("Delete")}
                 </Button>
               </div>
             </div>
           ))}
           {profiles.length > 0 && visible.length === 0 && (
             <p data-testid="agent-profiles-no-matches" className="text-xs text-muted-foreground">
-              No agents match "{query.trim()}".
+              {agtText("No agents match \"")}{query.trim()}".
             </p>
           )}
           {profiles.length === 0 && (
             <p className="text-xs text-muted-foreground">
-              No agents yet. Bundle a harness, model, effort, and instructions into a reusable preset you can
-              pick on task launch.
+              {agtText("No agents yet. Bundle a harness, model, effort, and instructions into a reusable preset you can pick on task launch.")}
             </p>
           )}
         </div>

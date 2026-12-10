@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { toast } from "sonner";
@@ -93,6 +94,7 @@ function lastSelectableIndex(rows: DiffRow[]): number {
  * place of the file list.
  */
 export function DiffDialog({ open, task, onClose }: Props) {
+  const agtText = useTranslations();
   const taskId = task?.id ?? null;
   // The fetched diff is stamped with both the task and the repository it
   // belongs to, so neither a tab switch nor opening another task can paint the
@@ -758,14 +760,14 @@ export function DiffDialog({ open, task, onClose }: Props) {
         <div className="min-w-0">
           <div id="diff-dialog-title" className="flex items-center gap-2 text-sm font-semibold">
             <GitCompare className="size-4 shrink-0 text-muted-foreground" />
-            Changes
+            {agtText("Changes")}
           </div>
           <div className="mt-0.5 truncate text-xs text-muted-foreground">
-            {task?.title ?? "Task"}
-            {diff?.base && <> · vs base <span className="font-mono">{diff.base}</span></>}
+            {task?.title ?? agtText("Task")}
+            {diff?.base && <>{" " + agtText("· vs base") + " "}<span className="font-mono">{diff.base}</span></>}
           </div>
           {task && isMultiRepoTask(task) && (
-            <div className="mt-1 flex flex-wrap gap-1" role="tablist" aria-label="Repositories">
+            <div className="mt-1 flex flex-wrap gap-1" role="tablist" aria-label={agtText("Repositories")}>
               {task!.repositories!.map((r) => (
                 <button
                   key={r.name}
@@ -789,17 +791,17 @@ export function DiffDialog({ open, task, onClose }: Props) {
           {diff && diff.files.length > 0 && (
             <div className="flex shrink-0 items-center gap-3 text-xs">
               <span className="font-mono">
-                {diff.files.length} {diff.files.length === 1 ? "file" : "files"}
+                {diff.files.length} {diff.files.length === 1 ? agtText("file") : agtText("files")}
                 {" "}
                 <span className="text-success">+{totals.additions}</span>{" "}
                 <span className="text-danger">−{totals.deletions}</span>
               </span>
               <Button size="sm" variant="ghost" onClick={() => setAll(!allOpen)}>
-                {allOpen ? "Collapse all" : "Expand all"}
+                {allOpen ? agtText("Collapse all") : agtText("Expand all")}
               </Button>
             </div>
           )}
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={agtText("Close")}>
             <X className="size-4" />
           </Button>
         </div>
@@ -811,7 +813,7 @@ export function DiffDialog({ open, task, onClose }: Props) {
       >
         {loading && (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Loading diff…
+            <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading diff…")}
           </div>
         )}
 
@@ -824,7 +826,7 @@ export function DiffDialog({ open, task, onClose }: Props) {
         {!loading && !error && diff && diff.files.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-muted-foreground">
             <GitCompare className="size-6 opacity-40" />
-            {diff.note ?? "No changes to show."}
+            {diff.note ?? agtText("No changes to show.")}
           </div>
         )}
 
@@ -860,11 +862,11 @@ export function DiffDialog({ open, task, onClose }: Props) {
             <>
               <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
                 <span>
-                  {totalSelected} {totalSelected === 1 ? "line" : "lines"} in{" "}
-                  {selected.size} {selected.size === 1 ? "file" : "files"}
+                  {totalSelected} {totalSelected === 1 ? agtText("line") : agtText("lines")} in{" "}
+                  {selected.size} {selected.size === 1 ? agtText("file") : agtText("files")}
                 </span>
                 <Button size="sm" variant="ghost" onClick={clearSelection} disabled={busy}>
-                  <X className="mr-1 size-3" /> Clear
+                  <X className="mr-1 size-3" />{" " + agtText("Clear")}
                 </Button>
               </div>
               <div className="relative">
@@ -891,7 +893,7 @@ export function DiffDialog({ open, task, onClose }: Props) {
                     }
                   }
                 }}
-                placeholder="Add a message about the selected lines… (optional)"
+                placeholder={agtText("Add a message about the selected lines… (optional)")}
                 rows={2}
                 disabled={busy}
                 className="relative h-16 min-h-0 w-full resize-none text-xs"
@@ -913,7 +915,7 @@ export function DiffDialog({ open, task, onClose }: Props) {
               </div>
               {archived && (
                 <p className="mt-1 text-[10px] text-muted-foreground">
-                  Sending will unarchive this task and restore its worktree.
+                  {agtText("Sending will unarchive this task and restore its worktree.")}
                 </p>
               )}
               <div className="mt-2 flex items-center justify-end gap-2">
@@ -922,9 +924,9 @@ export function DiffDialog({ open, task, onClose }: Props) {
                   variant="ghost"
                   onClick={() => void doSave()}
                   disabled={archived || busy}
-                  title={archived ? "Unarchive the task to save drafts." : "Save this message to the backlog to send later."}
+                  title={archived ? agtText("Unarchive the task to save drafts.") : agtText("Save this message to the backlog to send later.")}
                 >
-                  <BookmarkPlus className="mr-1 size-3" /> Save for later
+                  <BookmarkPlus className="mr-1 size-3" />{" " + agtText("Save for later")}
                 </Button>
                 <Button
                   size="sm"
@@ -932,13 +934,13 @@ export function DiffDialog({ open, task, onClose }: Props) {
                   disabled={!canSend}
                   title={
                     !resumableRunId
-                      ? "This task hasn't run yet — Save for later instead."
+                      ? agtText("This task hasn't run yet — Save for later instead.")
                       : modalPending
-                        ? "A prompt is waiting for a response — answer it, or Save for later instead."
-                        : "Send to the agent"
+                        ? agtText("A prompt is waiting for a response — answer it, or Save for later instead.")
+                        : agtText("Send to the agent")
                   }
                 >
-                  <Send className="mr-1 size-3" /> Send to agent
+                  <Send className="mr-1 size-3" />{" " + agtText("Send to agent")}
                 </Button>
               </div>
               {hint && <p className="mt-1 text-[10px] text-muted-foreground">{hint}</p>}
@@ -993,6 +995,7 @@ function FileBlock({
   dragRange: DiffDragRange | null;
   registerBody: (path: string, el: HTMLDivElement | null) => void;
 }) {
+  const agtText = useTranslations();
   const meta = STATUS_META[file.status];
   const Icon = meta.icon;
   return (
@@ -1009,7 +1012,7 @@ function FileBlock({
           {file.path}
         </span>
         <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-          {file.binary ? "binary" : <><span className="text-success">+{file.additions}</span> <span className="text-danger">−{file.deletions}</span></>}
+          {file.binary ? agtText("binary") : <><span className="text-success">+{file.additions}</span> <span className="text-danger">−{file.deletions}</span></>}
         </span>
       </button>
       {open && (
@@ -1028,7 +1031,7 @@ function FileBlock({
             />
             {file.truncated && (
               <div className="border-t border-border/60 px-3 py-1.5 text-[11px] italic text-muted-foreground">
-                Diff truncated — this file's changes are too large to display in full.
+                {agtText("Diff truncated — this file's changes are too large to display in full.")}
               </div>
             )}
           </>
@@ -1045,9 +1048,10 @@ function FileBlock({
  *  the right side to classify for a rename. Deliberately outside `DiffBody`'s
  *  row machinery — no `data-diff-path`/`data-diff-index`, no selection. */
 function BinaryDiffPreview({ taskId, repo, file }: { taskId: string | null; repo?: string | null; file: DiffFile }) {
+  const agtText = useTranslations();
   const kind = binaryPreviewKind(file.path);
   if (kind === null || !taskId) {
-    return <div className="px-3 py-2 text-xs italic text-muted-foreground">Binary file — no textual diff.</div>;
+    return <div className="px-3 py-2 text-xs italic text-muted-foreground">{agtText("Binary file — no textual diff.")}</div>;
   }
   const { oldUrl, newUrl } = binaryPreviewSides(file, (path, side) => api.taskDiffBlobUrl(taskId, path, side, repo));
   return (

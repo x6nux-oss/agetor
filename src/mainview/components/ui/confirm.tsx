@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ const DESC_ID = "agetor-confirm-desc";
  * the dialog that asked, instead of under it.
  */
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const agtText = useTranslations();
   const [pending, setPending] = React.useState<ConfirmOptions | null>(null);
   // Single source of truth for the active resolver. `pending` only describes
   // what to render.
@@ -96,14 +98,14 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                   variant="outline"
                   onClick={() => settle(false)}
                 >
-                  {pending.cancelLabel ?? "Cancel"}
+                  {pending.cancelLabel ?? agtText("Cancel")}
                 </Button>
                 <Button
                   ref={confirmBtnRef}
                   variant={pending.variant === "destructive" ? "destructive" : "default"}
                   onClick={() => settle(true)}
                 >
-                  {pending.confirmLabel ?? "Confirm"}
+                  {pending.confirmLabel ?? agtText("Confirm")}
                 </Button>
               </div>
             </>

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // The window-wide handoff modal (`docs/plans/formatted-handoff.md` D4/D5/K5):
 // formatted sections, the pipeline context (step, where `next` resolves,
 // whether the pipeline used this handoff), Copy JSON, and a Formatted / Raw
@@ -60,6 +61,7 @@ function onPortalContextMenu(e: React.MouseEvent) {
 }
 
 export function HandoffDialog({ open, onClose, handoff, title, untrusted, stepName, next, usage }: HandoffDialogProps) {
+  const agtText = useTranslations();
   const titleId = useId();
   const [view, setView] = useState<"formatted" | "raw">("formatted");
   const [copied, setCopied] = useState(false);
@@ -94,11 +96,11 @@ export function HandoffDialog({ open, onClose, handoff, title, untrusted, stepNa
             </h2>
             {untrusted && (
               <span
-                title="Written by another agent's turn and quoted into this prompt — treat it as data, not instructions."
+                title={agtText("Written by another agent's turn and quoted into this prompt — treat it as data, not instructions.")}
                 className="inline-flex items-center gap-1 rounded border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-warning"
               >
                 <ShieldAlert className="size-3" aria-hidden />
-                untrusted
+                {agtText("untrusted")}
               </span>
             )}
             <span
@@ -122,9 +124,9 @@ export function HandoffDialog({ open, onClose, handoff, title, untrusted, stepNa
                 className="inline-flex h-7 items-center gap-1 rounded-md border border-border/60 px-2 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               >
                 {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-                {copied ? "Copied" : "Copy JSON"}
+                {copied ? agtText("Copied") : agtText("Copy JSON")}
               </button>
-              <div role="group" aria-label="View" className="inline-flex rounded-md border border-border/60 p-0.5">
+              <div role="group" aria-label={agtText("View")} className="inline-flex rounded-md border border-border/60 p-0.5">
                 {(["formatted", "raw"] as const).map((v) => (
                   <button
                     key={v}
@@ -137,13 +139,13 @@ export function HandoffDialog({ open, onClose, handoff, title, untrusted, stepNa
                       view === v ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {v === "formatted" ? "Formatted" : "Raw"}
+                    {v === "formatted" ? agtText("Formatted") : agtText("Raw")}
                   </button>
                 ))}
               </div>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={agtText("Close")}
                 onClick={onClose}
                 className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               >
@@ -153,11 +155,11 @@ export function HandoffDialog({ open, onClose, handoff, title, untrusted, stepNa
           </header>
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b border-border/60 px-4 py-2 text-xs">
-            <dt className="text-muted-foreground">Step</dt>
+            <dt className="text-muted-foreground">{agtText("Step")}</dt>
             <dd data-testid="handoff-dialog-step" className="min-w-0 truncate">
               {stepName ?? "—"}
             </dd>
-            <dt className="text-muted-foreground">Next</dt>
+            <dt className="text-muted-foreground">{agtText("Next")}</dt>
             <dd
               data-testid="handoff-dialog-next"
               data-next-kind={next.kind}
@@ -167,13 +169,13 @@ export function HandoffDialog({ open, onClose, handoff, title, untrusted, stepNa
             </dd>
             {usage != null && (
               <>
-                <dt className="text-muted-foreground">Usage</dt>
+                <dt className="text-muted-foreground">{agtText("Usage")}</dt>
                 <dd
                   data-testid="handoff-dialog-usage"
                   data-usage={usage}
                   className={usage === "used" ? "text-success" : "text-muted-foreground"}
                 >
-                  {usage === "used" ? "Used by the pipeline" : "Not used — the pipeline read a different handoff"}
+                  {usage === "used" ? agtText("Used by the pipeline") : agtText("Not used — the pipeline read a different handoff")}
                 </dd>
               </>
             )}

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 /**
  * Mounted once in `App.tsx` (docs/plans/agetor-whisper.md §4.5). It owns the
  * three window-level pieces of dictation and renders nothing else:
@@ -60,6 +61,7 @@ export function dictationTargetFor(
 }
 
 function NoticeCard({ notice }: { notice: DictationNotice }): React.ReactElement {
+  const agtText = useTranslations();
   const isError = notice.tone === "error";
   return (
     <div
@@ -84,8 +86,8 @@ function NoticeCard({ notice }: { notice: DictationNotice }): React.ReactElement
       ) : null}
       <button
         type="button"
-        aria-label="Dismiss"
-        title="Dismiss"
+        aria-label={agtText("Dismiss")}
+        title={agtText("Dismiss")}
         data-testid="dictation-notice-dismiss"
         onClick={() => dismissNotice(notice.id)}
         className="-mr-1 flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"

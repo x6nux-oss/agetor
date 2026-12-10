@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useMemo, useState } from "react";
 import { CheckCircle2, GitCompare, RotateCcw, UserCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ export function HumanStepPanel({
   onOpenTask,
   onDecided,
 }: HumanStepPanelProps) {
+  const agtText = useTranslations();
   const step = graph.steps.find((s) => s.id === gate.stepId) ?? null;
   const archived = task.archivedAt != null;
 
@@ -153,37 +155,37 @@ export function HumanStepPanel({
           <UserCheck className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
           <div className="min-w-0 flex-1">
             <h2 id="pipeline-human-panel-title" className="truncate text-sm font-semibold">
-              Human review — {step?.name ?? gate.stepId}
+              {agtText("Human review —") + " "}{step?.name ?? gate.stepId}
             </h2>
             <p className="text-xs text-muted-foreground">
               {archived
-                ? "This pipeline is archived — unarchive it to decide."
-                : "Review the work so far, then accept it or send it back."}
+                ? agtText("This pipeline is archived — unarchive it to decide.")
+                : agtText("Review the work so far, then accept it or send it back.")}
             </p>
           </div>
-          <Button type="button" variant="ghost" size="icon" onClick={onClose} title="Close">
+          <Button type="button" variant="ghost" size="icon" onClick={onClose} title={agtText("Close")}>
             <X className="size-4" aria-hidden />
           </Button>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
           <section className="mb-3">
-            <p className="mb-1 text-xs font-medium text-muted-foreground">Goal</p>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{agtText("Goal")}</p>
             <p data-testid="pipeline-human-goal" className="whitespace-pre-wrap rounded-md bg-muted p-2 text-xs">
               {task.prompt}
             </p>
           </section>
 
           <section className="mb-3">
-            <p className="mb-1 text-xs font-medium text-muted-foreground">What to check</p>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{agtText("What to check")}</p>
             <p data-testid="pipeline-human-check" className="whitespace-pre-wrap text-xs">
-              {step?.instructions.trim() ? step.instructions : "(no checklist for this gate)"}
+              {step?.instructions.trim() ? step.instructions : agtText("(no checklist for this gate)")}
             </p>
           </section>
 
           <section className="mb-3">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Last handoff</p>
+              <p className="text-xs font-medium text-muted-foreground">{agtText("Last handoff")}</p>
               <Button
                 type="button"
                 variant="outline"
@@ -193,12 +195,12 @@ export function HumanStepPanel({
                 onClick={() => setDiffOpen(true)}
               >
                 <GitCompare className="size-3" aria-hidden />
-                View changes
+                {agtText("View changes")}
               </Button>
             </div>
             {lastArrival ? (
               <p data-testid="pipeline-human-from" className="mb-1 text-xs text-muted-foreground">
-                from {stepNameById(graph, lastArrival.fromStepId)}
+                {agtText("from") + " "}{stepNameById(graph, lastArrival.fromStepId)}
               </p>
             ) : null}
             {lastHandoff ? (
@@ -211,14 +213,14 @@ export function HumanStepPanel({
               </div>
             ) : (
               <p data-testid="pipeline-human-handoff-empty" className="text-xs text-muted-foreground">
-                No handoff — entered manually.
+                {agtText("No handoff — entered manually.")}
               </p>
             )}
           </section>
 
           {priorRounds.length > 0 && (
             <section className="mb-3">
-              <p className="mb-1 text-xs font-medium text-muted-foreground">Prior rounds on this gate</p>
+              <p className="mb-1 text-xs font-medium text-muted-foreground">{agtText("Prior rounds on this gate")}</p>
               <ul data-testid="pipeline-human-prior" className="flex flex-col gap-1">
                 {[...priorRounds].reverse().map((h) => (
                   <li key={`${h.seq}:${h.outcome}`} className="rounded-md border border-border p-1.5 text-xs">
@@ -234,9 +236,9 @@ export function HumanStepPanel({
           )}
 
           <section>
-            <p className="mb-1 text-xs font-medium text-muted-foreground">Run history</p>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{agtText("Run history")}</p>
             {run.history.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No steps have run yet.</p>
+              <p className="text-xs text-muted-foreground">{agtText("No steps have run yet.")}</p>
             ) : (
               <ul data-testid="pipeline-human-history" className="flex flex-col gap-1">
                 {[...run.history].reverse().map((h) => {
@@ -254,7 +256,7 @@ export function HumanStepPanel({
                           className="h-6 px-1.5 text-xs"
                           onClick={() => onOpenTask(stepTask)}
                         >
-                          Transcript
+                          {agtText("Transcript")}
                         </Button>
                       )}
                     </li>
@@ -275,7 +277,7 @@ export function HumanStepPanel({
             data-testid="pipeline-human-comment"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Comment — required to return, optional to accept"
+            placeholder={agtText("Comment — required to return, optional to accept")}
             className="min-h-[70px] text-xs"
             disabled={archived}
             dictate="prose"
@@ -283,7 +285,7 @@ export function HumanStepPanel({
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span>Return mode</span>
+              <span>{agtText("Return mode")}</span>
               <Button
                 type="button"
                 variant={mode === "fresh" ? "secondary" : "outline"}
@@ -293,7 +295,7 @@ export function HumanStepPanel({
                 disabled={archived || busy}
                 onClick={() => setMode("fresh")}
               >
-                Fresh
+                {agtText("Fresh")}
               </Button>
               <Button
                 type="button"
@@ -302,17 +304,17 @@ export function HumanStepPanel({
                 data-testid="pipeline-human-mode-resume"
                 className="h-6 text-xs"
                 disabled={archived || busy || !resumeAvailable}
-                title={resumeAvailable ? "Continue the previous step's session" : "The previous step can't be resumed — use Fresh"}
+                title={resumeAvailable ? agtText("Continue the previous step's session") : agtText("The previous step can't be resumed — use Fresh")}
                 onClick={() => setMode("resume")}
               >
-                Resume
+                {agtText("Resume")}
               </Button>
             </div>
           </div>
 
           {needsTarget && (
             <div data-testid="pipeline-human-targets" className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">Next step</span>
+              <span className="text-xs text-muted-foreground">{agtText("Next step")}</span>
               {outgoing.map((o) => (
                 <Button
                   key={o.step.id}
@@ -331,7 +333,7 @@ export function HumanStepPanel({
           )}
           {!needsTarget && !terminal && outgoing.length > 1 && (
             <p data-testid="pipeline-human-targets-all" className="mt-2 text-xs text-muted-foreground">
-              Accept runs all next steps: {outgoing.map((o) => o.step.name).join(", ")}
+              {agtText("Accept runs all next steps:") + " "}{outgoing.map((o) => o.step.name).join(", ")}
             </p>
           )}
 
@@ -342,12 +344,12 @@ export function HumanStepPanel({
               size="sm"
               data-testid="pipeline-human-return"
               disabled={archived || busy || !canReturn}
-              title={canReturn ? "Send back to the previous step" : "Write a comment to return"}
+              title={canReturn ? agtText("Send back to the previous step") : agtText("Write a comment to return")}
               onClick={() => void decide("return")}
               className="gap-1.5"
             >
               <RotateCcw className="size-3.5" aria-hidden />
-              Return
+              {agtText("Return")}
             </Button>
             <Button
               type="button"
@@ -358,7 +360,7 @@ export function HumanStepPanel({
               className="gap-1.5"
             >
               <CheckCircle2 className="size-3.5" aria-hidden />
-              {terminal ? "Accept & finish" : "Accept"}
+              {terminal ? agtText("Accept & finish") : agtText("Accept")}
             </Button>
           </div>
         </div>

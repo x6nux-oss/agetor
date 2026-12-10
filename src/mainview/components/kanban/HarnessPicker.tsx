@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useMemo } from "react";
 import { Picker, type PickerItem } from "@/components/ui/picker";
 import { cn } from "@/lib/utils";
@@ -65,6 +66,7 @@ export function HarnessPicker({
   "aria-describedby"?: string;
   statusTone: (harnessId: string) => StatusTone;
 }) {
+  const agtText = useTranslations();
   const byId = useMemo(() => new Map(harnesses.map((h) => [h.id, h])), [harnesses]);
   const items = useMemo<PickerItem[]>(
     () =>
@@ -104,7 +106,7 @@ export function HarnessPicker({
       testId="launch-harness-picker"
       id={id}
       aria-describedby={describedBy}
-      aria-label="Harness"
+      aria-label={agtText("Harness")}
       labelId={labelId}
       value={value}
       onChange={onChange}

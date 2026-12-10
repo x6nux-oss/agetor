@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -103,6 +104,7 @@ const REPO_PLACEHOLDER: Record<GitProvider, string> = {
  * while.
  */
 export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
+  const agtText = useTranslations();
   const launch = useTaskLaunch(open);
 
   const [url, setUrl] = useState("");
@@ -234,7 +236,7 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
       if (eli5 && result.eli5TaskId) launch.rememberPicks();
       onCloned();
       onClose();
-      toast.success(`Cloned ${result.project.name}`, {
+      toast.success(agtText("Cloned {arg1}", { arg1: String(result.project.name) }), {
         description: result.eli5TaskId
           ? "Explainer task started — watch it on the board; it writes ELI5.md at the repo root."
           : result.eli5Error
@@ -248,7 +250,7 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
       // `clone-error` banner every other failure gets.
       if (err instanceof ApiError && err.status === 409 && isCancelledCloneError(err.body)) {
         onClose();
-        toast.info("Clone cancelled");
+        toast.info(agtText("Clone cancelled"));
       } else {
         setError(err instanceof Error ? err.message : String(err));
       }
@@ -306,13 +308,13 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
        *  arbitrary data-* attributes onto the panel. */}
       <div data-testid="clone-project-dialog" className="contents">
         <DialogHeader className="items-center">
-          <DialogTitle id="clone-project-title">Clone repository</DialogTitle>
+          <DialogTitle id="clone-project-title">{agtText("Clone repository")}</DialogTitle>
           <DialogClose onClick={onClose} disabled={busy} />
         </DialogHeader>
 
         <DialogBody className="space-y-4 text-sm">
           <Field controlId="clone-provider">
-            <FieldLabel>Provider</FieldLabel>
+            <FieldLabel>{agtText("Provider")}</FieldLabel>
             <Select
               id="clone-provider"
               data-testid="clone-provider"
@@ -341,7 +343,7 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
           </Field>
 
           <Field controlId="clone-url">
-            <FieldLabel>Repository</FieldLabel>
+            <FieldLabel>{agtText("Repository")}</FieldLabel>
             <Input
               id="clone-url"
               data-testid="clone-url"
@@ -359,7 +361,7 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
           </Field>
 
           <Field controlId="clone-dest">
-            <FieldLabel>Destination folder</FieldLabel>
+            <FieldLabel>{agtText("Destination folder")}</FieldLabel>
             <Input
               id="clone-dest"
               data-testid="clone-dest"
@@ -369,7 +371,7 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
                 setError(null);
               }}
               onKeyDown={onEnter}
-              placeholder={repo ? `default: ~/${repo}` : "default: ~/<repo>"}
+              placeholder={repo ? agtText("default: ~/{arg1}", { arg1: String(repo) }) : agtText("default: ~/<repo>")}
               spellCheck={false}
               disabled={busy}
             />
@@ -377,9 +379,9 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
 
           <label className="flex cursor-pointer items-center justify-between gap-3">
             <span className="min-w-0">
-              <span className="block text-sm font-medium">Explain this repo</span>
+              <span className="block text-sm font-medium">{agtText("Explain this repo")}</span>
               <span className="block text-2xs text-muted-foreground">
-                Runs a task that writes an ELI5.md guide at the repo root
+                {agtText("Runs a task that writes an ELI5.md guide at the repo root")}
               </span>
             </span>
             <Switch data-testid="clone-eli5-switch" checked={eli5} onCheckedChange={setEli5} disabled={busy} />
@@ -389,7 +391,7 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
             <div data-testid="clone-launch" className="space-y-3">
               {launch.loading && (
                 <div role="status" className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin" /> Loading harnesses…
+                  <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading harnesses…")}
                 </div>
               )}
 
@@ -399,7 +401,7 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
                     <AlertCircle className="size-4 shrink-0" /> {launch.loadError}
                   </div>
                   <div className="text-muted-foreground">
-                    Turn off "Explain this repo" above to clone without picking an agent.
+                    {agtText("Turn off \"Explain this repo\" above to clone without picking an agent.")}
                   </div>
                 </div>
               )}
@@ -414,16 +416,13 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
 
                   {!launch.effectiveStatus && (
                     <div role="alert" className="text-2xs text-muted-foreground">
-                      No enabled harness to run the explainer on — enable one in Settings → Harnesses,
-                      or turn off "Explain this repo" to clone without it.
+                      {agtText("No enabled harness to run the explainer on — enable one in Settings → Harnesses, or turn off \"Explain this repo\" to clone without it.")}
                     </div>
                   )}
 
                   {overage && (
                     <Notice tone="warning" role="alert">
-                      This prompt is {Math.ceil(overage.bytes / 1024)} KB — {selectedHarnessLabel}'s
-                      one-shot launch caps prompts at {Math.floor(overage.limit / 1024)} KB. Pick
-                      another agent or harness, or turn off "Explain this repo".
+                      {agtText("This prompt is {size} KB \u2014 {harness}'s one-shot launch caps prompts at {limit} KB. Pick another agent or harness, or turn off \"Explain this repo\".", { size: Math.ceil(overage.bytes / 1024), harness: selectedHarnessLabel, limit: Math.floor(overage.limit / 1024) })}
                     </Notice>
                   )}
                 </fieldset>
@@ -465,13 +464,13 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
             }
           >
             <p aria-live="polite" className="text-xs text-muted-foreground">
-              {busy ? (progress ? cloneProgressLabel(progress) : "Starting…") : ""}
+              {busy ? (progress ? cloneProgressLabel(progress) : agtText("Starting…")) : ""}
             </p>
             <progress
               data-testid="clone-progress-bar"
               max={100}
               value={busy ? progress?.percent ?? undefined : undefined}
-              aria-label="Clone progress"
+              aria-label={agtText("Clone progress")}
               aria-valuetext={busy ? (progress ? cloneProgressLabel(progress) : "Starting…") : undefined}
               className="h-1.5 w-full accent-primary"
             />
@@ -492,15 +491,15 @@ export function CloneProjectDialog({ open, onClose, onCloned }: Props) {
               onClick={() => void cancelClone()}
               disabled={cancelling}
             >
-              {cancelling ? "Cancelling…" : "Cancel clone"}
+              {cancelling ? agtText("Cancelling…") : agtText("Cancel clone")}
             </Button>
           ) : (
             <Button variant="ghost" onClick={onClose} disabled={busy}>
-              Cancel
+              {agtText("Cancel")}
             </Button>
           )}
           <Button data-testid="clone-submit" onClick={() => void submit()} disabled={!canSubmit}>
-            {busy ? "Cloning…" : "Clone"}
+            {busy ? agtText("Cloning…") : agtText("Clone")}
           </Button>
         </DialogFooter>
       </div>

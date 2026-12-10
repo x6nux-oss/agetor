@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { createPortal } from "react-dom";
 import { Bot, X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -64,6 +65,7 @@ export function AgentProfileDetailsDialog({
   harnesses: Harness[];
   onOpenSettingsAgents: (profileId?: string) => void;
 }) {
+  const agtText = useTranslations();
   const snapshot = task.agentProfile ?? null;
   const name = snapshot?.name ?? display?.name ?? "Agent";
   const harnessKind: AgentKind = snapshot?.harnessKind ?? display?.harnessKind ?? "claude-code";
@@ -105,7 +107,7 @@ export function AgentProfileDetailsDialog({
               <span className="truncate">{name}</span>
               {deleted && (
                 <span className="text-xs font-normal text-warning" data-testid="agent-profile-details-deleted">
-                  (deleted)
+                  {agtText("(deleted)")}
                 </span>
               )}
             </div>
@@ -113,47 +115,47 @@ export function AgentProfileDetailsDialog({
               {statusText}
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={agtText("Close")}>
             <X className="size-4" />
           </Button>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           <dl className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1.5 text-xs">
-            <dt className="text-muted-foreground">Harness</dt>
+            <dt className="text-muted-foreground">{agtText("Harness")}</dt>
             <dd className="flex min-w-0 flex-wrap items-center gap-1.5">
               <AgentIcon kind={harnessKind} className="size-3.5 shrink-0" />
               <span>{harnessLabel || harnessId}</span>
               <span className="font-mono text-[10px] text-muted-foreground">({harnessId})</span>
-              {harnessDisabled && <span className="text-warning">(harness disabled)</span>}
+              {harnessDisabled && <span className="text-warning">{agtText("(harness disabled)")}</span>}
             </dd>
 
-            <dt className="text-muted-foreground">Model</dt>
+            <dt className="text-muted-foreground">{agtText("Model")}</dt>
             <dd className="min-w-0">{model ? modelDisplayName(harnessKind, model) : "—"}</dd>
 
-            <dt className="text-muted-foreground">Effort</dt>
+            <dt className="text-muted-foreground">{agtText("Effort")}</dt>
             <dd className="min-w-0">{effort ?? "—"}</dd>
 
-            <dt className="text-muted-foreground">Mode</dt>
-            <dd className="min-w-0">{mode ?? "default"}</dd>
+            <dt className="text-muted-foreground">{agtText("Mode")}</dt>
+            <dd className="min-w-0">{mode ?? agtText("default")}</dd>
 
             {/* Speed shows for the kinds that offer tiers, and for any
              *  other kind whose snapshot somehow carries one. */}
             {(harnessKind === "cursor" || harnessKind === "fx" || speed !== "off") && (
               <>
-                <dt className="text-muted-foreground">Speed</dt>
+                <dt className="text-muted-foreground">{agtText("Speed")}</dt>
                 <dd className="min-w-0" data-testid="agent-profile-details-speed">{speedLabel(speed)}</dd>
               </>
             )}
 
             {harnessKind === "cursor" && (
               <>
-                <dt className="text-muted-foreground">Max mode</dt>
-                <dd className="min-w-0">{maxMode ? "on" : "off"}</dd>
+                <dt className="text-muted-foreground">{agtText("Max mode")}</dt>
+                <dd className="min-w-0">{maxMode ? agtText("on") : agtText("off")}</dd>
               </>
             )}
 
-            <dt className="text-muted-foreground">Skills</dt>
+            <dt className="text-muted-foreground">{agtText("Skills")}</dt>
             <dd className="min-w-0">
               {skills.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
@@ -164,19 +166,19 @@ export function AgentProfileDetailsDialog({
                   ))}
                 </div>
               ) : (
-                <span className="text-muted-foreground">none</span>
+                <span className="text-muted-foreground">{agtText("none")}</span>
               )}
             </dd>
           </dl>
 
           <div className="mt-3">
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Instructions</div>
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{agtText("Instructions")}</div>
             {instructions.length > 0 ? (
               <p className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap text-xs leading-snug">
                 {instructions}
               </p>
             ) : (
-              <p className="mt-1 text-xs text-muted-foreground">none</p>
+              <p className="mt-1 text-xs text-muted-foreground">{agtText("none")}</p>
             )}
           </div>
         </div>
@@ -192,11 +194,11 @@ export function AgentProfileDetailsDialog({
                 onClose();
               }}
             >
-              Edit in Settings
+              {agtText("Edit in Settings")}
             </Button>
           )}
           <Button size="sm" data-testid="agent-profile-details-close" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>

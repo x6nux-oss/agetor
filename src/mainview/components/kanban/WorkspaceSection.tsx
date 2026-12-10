@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { type Dispatch, type SetStateAction, useMemo } from "react";
 import { LaunchSection, MoreOptions } from "./LaunchSection";
 import { WorktreeOptions, type WorktreeOptionsState } from "./WorktreeOptions";
@@ -32,6 +33,7 @@ type WorkspaceSectionProps = { surface: LaunchSurface } & (
 );
 
 export function WorkspaceSection(props: WorkspaceSectionProps) {
+  const agtText = useTranslations();
   const { surface } = props;
   if (props.locked) {
     const locked = props.locked;
@@ -42,7 +44,7 @@ export function WorkspaceSection(props: WorkspaceSectionProps) {
       branch: "",
     });
     return (
-      <LaunchSection id="workspace" surface={surface} title="Workspace" summary={summary}>
+      <LaunchSection id="workspace" surface={surface} title={agtText("Workspace")} summary={summary}>
         <WorktreeOptions locked={locked} />
       </LaunchSection>
     );
@@ -57,6 +59,7 @@ function LiveWorkspaceSection({
   onReposChange,
   lockedPath,
 }: Extract<WorkspaceSectionProps, { state: WorktreeOptionsState }>) {
+  const agtText = useTranslations();
   const labels = useMemo(() => projectRowLabels(repos.map((r) => r.path)), [repos]);
   const invalid = state.effectiveIsolate && !state.branchValidation.ok;
 
@@ -72,7 +75,7 @@ function LiveWorkspaceSection({
     <LaunchSection
       id="workspace"
       surface={surface}
-      title="Workspace"
+      title={agtText("Workspace")}
       summary={invalid ? "Branch name is invalid" : summary}
       tone={invalid ? "danger" : "default"}
     >

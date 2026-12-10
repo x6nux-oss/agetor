@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Cpu, Folder, Search, Shapes, Tag } from "lucide-react";
 import { AgentIcon } from "@/components/kanban/AgentIcon";
 import { Button } from "@/components/ui/button";
@@ -66,12 +67,13 @@ export function KanbanFilters({
   searchInputRef,
   taskCount,
 }: Props) {
+  const agtText = useTranslations();
   const repoItems = projects.map((p) => ({
     value: p.path,
     label: p.name || basename(p.path) || p.path,
     hint: p.path,
   }));
-  const statusItems = COLUMNS.map((c) => ({ value: c.id, label: c.label } as const));
+  const statusItems = COLUMNS.map((c) => ({ value: c.id, label: agtText(c.label) } as const));
   // Order: enabled harnesses first, then disabled (marked with a hint), then
   // orphan ids referenced by tasks but no longer registered as a harness — so
   // historical runs of a removed harness stay filterable.
@@ -84,18 +86,18 @@ export function KanbanFilters({
   const disabledItems = harnesses.filter((h) => !h.enabled).map((h) => ({
     value: h.id,
     label: h.label,
-    hint: "disabled",
+    hint: agtText("disabled"),
     icon: <AgentIcon kind={h.kind} className="size-3.5" />,
   }));
   const orphanItems = taskAgentIds
     .filter((id) => !known.has(id))
-    .map((id) => ({ value: id, label: id, hint: "removed" }));
+    .map((id) => ({ value: id, label: id, hint: agtText("removed") }));
   const harnessItems = [...enabledItems, ...disabledItems, ...orphanItems];
   const typeItems = TASK_TYPES.map((t) => {
     const Icon = taskTypeIcon(t.icon);
     return {
       value: t.id,
-      label: t.label,
+      label: agtText(t.label),
       icon: <Icon className={cn("size-3.5", t.iconClass)} />,
     };
   });
@@ -117,8 +119,8 @@ export function KanbanFilters({
         values={harnessFilter}
         onChange={onHarnessFilterChange}
         items={harnessItems}
-        emptyLabel="All harnesses"
-        placeholder="Search harnesses…"
+        emptyLabel={agtText("All harnesses")}
+        placeholder={agtText("Search harnesses…")}
         leadingIcon={<Cpu className="size-3.5" />}
         className="w-48 max-w-full"
       />
@@ -129,8 +131,8 @@ export function KanbanFilters({
           ref={searchInputRef}
           value={textQuery}
           onChange={(e) => onTextQueryChange(e.target.value)}
-          placeholder="Search title, prompt, workdir, branch…"
-          aria-label="Search tasks"
+          placeholder={agtText("Search title, prompt, workdir, branch…")}
+          aria-label={agtText("Search tasks")}
           className="pl-8"
           dictate="search"
           // Escape here blurs the box (below): a recording in another field yields that key to it (lib/dictation/escape-layer.ts, R6-M1).
@@ -160,8 +162,8 @@ export function KanbanFilters({
         values={repoFilter}
         onChange={onRepoFilterChange}
         items={repoItems}
-        emptyLabel="All repos"
-        placeholder="Search projects…"
+        emptyLabel={agtText("All repos")}
+        placeholder={agtText("Search projects…")}
         leadingIcon={<Folder className="size-3.5" />}
         className="w-56 max-w-full"
       />
@@ -169,8 +171,8 @@ export function KanbanFilters({
         values={statusFilter}
         onChange={onStatusFilterChange}
         items={statusItems}
-        emptyLabel="All statuses"
-        placeholder="Search statuses…"
+        emptyLabel={agtText("All statuses")}
+        placeholder={agtText("Search statuses…")}
         leadingIcon={<Tag className="size-3.5" />}
         className="w-48 max-w-full"
       />
@@ -178,8 +180,8 @@ export function KanbanFilters({
         values={typeFilter}
         onChange={onTypeFilterChange}
         items={typeItems}
-        emptyLabel="All types"
-        placeholder="Search types…"
+        emptyLabel={agtText("All types")}
+        placeholder={agtText("Search types…")}
         leadingIcon={<Shapes className="size-3.5" />}
         className="w-44 max-w-full"
       />
@@ -190,11 +192,11 @@ export function KanbanFilters({
         <Select
           value={archivedView}
           onChange={(e) => onArchivedViewChange(e.target.value as ArchivedView)}
-          title="Filter by archive state"
+          title={agtText("Filter by archive state")}
         >
-          <option value="active">Active only</option>
-          <option value="all">All</option>
-          <option value="archived">Archived only</option>
+          <option value="active">{agtText("Active only")}</option>
+          <option value="all">{agtText("All")}</option>
+          <option value="archived">{agtText("Archived only")}</option>
         </Select>
       </div>
       {anyActive && (
@@ -210,7 +212,7 @@ export function KanbanFilters({
             onTypeFilterChange([]);
           }}
         >
-          Clear
+          {agtText("Clear")}
         </Button>
       )}
       {taskCount && (
@@ -219,8 +221,8 @@ export function KanbanFilters({
           className="ml-auto shrink-0 whitespace-nowrap text-xs text-muted-foreground"
         >
           {taskCount.visible === taskCount.total
-            ? `${taskCount.total} tasks`
-            : `${taskCount.visible} of ${taskCount.total} tasks`}
+            ? agtText("{arg1} tasks", { arg1: String(taskCount.total) })
+            : agtText("{arg1} of {arg2} tasks", { arg1: String(taskCount.visible), arg2: String(taskCount.total) })}
         </span>
       )}
     </div>

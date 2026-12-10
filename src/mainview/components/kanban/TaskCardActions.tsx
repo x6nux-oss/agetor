@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { ArrowRight, CheckCircle2, Ellipsis, FolderOpen, MessageCircleQuestion, Play, Square, UserCheck } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ const BTN = "h-7 gap-1.5 px-2.5 text-xs";
  * `stopFromBoard`, which `onCancel` is; the card has no stop logic of its own.
  */
 export function TaskCardActions({ task, menuOpen, onStart, onCancel, onOpen, onOpenAttention, onReviewPipeline, onMarkDone, onMore }: Props) {
+  const agtText = useTranslations();
   const { pendingCount } = taskActionFlags(task);
   const closedByPress = useRef(false);
   const actions = cardActions(task);
@@ -44,14 +46,14 @@ export function TaskCardActions({ task, menuOpen, onStart, onCancel, onOpen, onO
       case "review-gate":
         // A pending human gate is a decision, not a failure: Review is primary.
         return (
-          <Button key={action} size="sm" className={BTN} data-testid="task-card-pipeline-review" onClick={() => onReviewPipeline(task)} title="Open the human review gate">
-            <UserCheck className="size-3.5" /> Review
+          <Button key={action} size="sm" className={BTN} data-testid="task-card-pipeline-review" onClick={() => onReviewPipeline(task)} title={agtText("Open the human review gate")}>
+            <UserCheck className="size-3.5" />{" " + agtText("Review")}
           </Button>
         );
       case "open":
         return (
-          <Button key={action} size="sm" variant="secondary" className={BTN} onClick={() => onOpen(task)} title={task.pipelineId ? "Open the pipeline run" : undefined}>
-            <FolderOpen className="size-3.5" /> Open
+          <Button key={action} size="sm" variant="secondary" className={BTN} onClick={() => onOpen(task)} title={task.pipelineId ? agtText("Open the pipeline run") : undefined}>
+            <FolderOpen className="size-3.5" />{" " + agtText("Open")}
           </Button>
         );
       case "answer":
@@ -61,7 +63,7 @@ export function TaskCardActions({ task, menuOpen, onStart, onCancel, onOpen, onO
             size="sm"
             className={`${BTN} bg-warning-solid text-warning-solid-foreground hover:bg-warning-solid/90`}
             onClick={() => onOpenAttention(task)}
-            title={pendingCount > 0 ? "Open run panel to answer" : "Agent is waiting on you — open the run panel"}
+            title={pendingCount > 0 ? agtText("Open run panel to answer") : agtText("Agent is waiting on you — open the run panel")}
           >
             <MessageCircleQuestion className="size-3.5" />
             {awaitingLabel(pendingCount)}
@@ -71,19 +73,19 @@ export function TaskCardActions({ task, menuOpen, onStart, onCancel, onOpen, onO
       case "stop":
         return (
           <Button key={action} size="sm" className={`${BTN} bg-danger text-danger-foreground hover:bg-danger/90`} onClick={() => onCancel(task)}>
-            <Square className="size-3.5" /> Stop
+            <Square className="size-3.5" />{" " + agtText("Stop")}
           </Button>
         );
       case "run":
         return (
           <Button key={action} size="sm" className={BTN} onClick={() => onStart(task)}>
-            <Play className="size-3.5" /> Run
+            <Play className="size-3.5" />{" " + agtText("Run")}
           </Button>
         );
       case "mark-done":
         return (
-          <Button key={action} size="sm" variant="outline" className={`${BTN} bg-transparent`} onClick={() => onMarkDone(task)} title="Mark this task as done">
-            <CheckCircle2 className="size-3.5" /> Done
+          <Button key={action} size="sm" variant="outline" className={`${BTN} bg-transparent`} onClick={() => onMarkDone(task)} title={agtText("Mark this task as done")}>
+            <CheckCircle2 className="size-3.5" />{" " + agtText("Done")}
           </Button>
         );
     }
@@ -98,10 +100,10 @@ export function TaskCardActions({ task, menuOpen, onStart, onCancel, onOpen, onO
           size="icon"
           variant="outline"
           className="ml-auto h-7 w-7 shrink-0 bg-transparent"
-          aria-label="More actions"
+          aria-label={agtText("More actions")}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          title="More actions"
+          title={agtText("More actions")}
           data-testid="task-card-more"
           // A press on ⋯ while its menu is open closes the menu (the menu's
           // own outside-press handler, on mousedown), and the click that

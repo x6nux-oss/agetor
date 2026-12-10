@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GripVertical, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -52,6 +53,7 @@ interface Props {
  * the Harnesses page; this file owns one draft at a time.
  */
 export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange, onSaved, onDirtyChange }: Props) {
+  const agtText = useTranslations();
   const confirm = useConfirm();
   const existing = stackId ? stacks.find((s) => s.id === stackId) ?? null : null;
   // The stack the draft is based on: its `updatedAt` rides every edit as
@@ -195,7 +197,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
       setPreview(null);
       if (e instanceof StackChangedApiError) {
         // Edited elsewhere (D16): drop the draft and show the stored copy.
-        toast.warning("This stack changed elsewhere — reloaded");
+        toast.warning(agtText("This stack changed elsewhere — reloaded"));
         setBase(e.current);
         setDraft(draftFromStack(e.current));
         dirty.current = false;
@@ -210,10 +212,10 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
       const failure = stackSaveFailure(e);
       setError(failure.message);
       if (failure.reload) {
-        toast.warning("The stack may have been saved", { description: failure.message, duration: Infinity });
+        toast.warning(agtText("The stack may have been saved"), { description: failure.message, duration: Infinity });
         onChange?.();
       } else {
-        toast.error("Couldn't save the stack", { description: failure.message, duration: Infinity });
+        toast.error(agtText("Couldn't save the stack"), { description: failure.message, duration: Infinity });
       }
     } finally {
       setSaving(false);
@@ -223,7 +225,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
   const finishWithoutChanges = () => {
     dirty.current = false;
     reportDirty(false);
-    toast.info("No changes to save");
+    toast.info(agtText("No changes to save"));
     onSaved?.();
   };
 
@@ -258,7 +260,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
         setError(message);
-        toast.error("Couldn't preview the mirror", { description: message, duration: Infinity });
+        toast.error(agtText("Couldn't preview the mirror"), { description: message, duration: Infinity });
         return;
       } finally {
         setPreviewing(false);
@@ -307,7 +309,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
   return (
     <div className="space-y-4 pt-3 text-sm" data-testid="harness-stack-editor">
       <div className="space-y-1">
-        <label className="text-xs font-medium" htmlFor="stack-label">Name</label>
+        <label className="text-xs font-medium" htmlFor="stack-label">{agtText("Name")}</label>
         <Input
           id="stack-label"
           value={draft.label}
@@ -319,7 +321,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
 
       {!stackId && (
         <div className="space-y-1">
-          <p className="text-xs font-medium">Harness</p>
+          <p className="text-xs font-medium">{agtText("Harness")}</p>
           <div className="flex gap-2">
             {(Object.keys(STACK_KIND_LABEL) as HarnessStackKind[]).map((kind) => (
               <Button
@@ -332,14 +334,14 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
               </Button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">Both accounts must be the same harness kind.</p>
+          <p className="text-xs text-muted-foreground">{agtText("Both accounts must be the same harness kind.")}</p>
         </div>
       )}
 
       <div className="space-y-1">
-        <p className="text-xs font-medium">Accounts in order</p>
+        <p className="text-xs font-medium">{agtText("Accounts in order")}</p>
         <p className="text-xs text-muted-foreground">
-          First is the primary; its settings, MCP servers, skills and commands are mirrored onto the backups.
+          {agtText("First is the primary; its settings, MCP servers, skills and commands are mirrored onto the backups.")}
         </p>
         <div
           ref={listRef}
@@ -348,7 +350,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
           data-testid="stack-member-list"
         >
           {draft.members.length === 0 && (
-            <p className="p-3 text-xs text-muted-foreground">No accounts yet.</p>
+            <p className="p-3 text-xs text-muted-foreground">{agtText("No accounts yet.")}</p>
           )}
           {window.leading > 0 && <div style={{ height: window.leading * 44 }} aria-hidden />}
           <ul>
@@ -376,7 +378,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
                       index === 0 && "font-medium text-info",
                     )}
                   >
-                    {index === 0 ? "Primary · " : `${index + 1} · `}
+                    {index === 0 ? agtText("Primary · ") : `${index + 1} · `}
                     {harness?.label ?? id}
                     {cooling ? <span className="text-xs text-warning"> ({cooling})</span> : null}
                   </span>
@@ -384,7 +386,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
                     size="sm"
                     variant="ghost"
                     disabled={index === 0}
-                    aria-label={`Move ${harness?.label ?? id} up`}
+                    aria-label={agtText("Move {arg1} up", { arg1: String(harness?.label ?? id) })}
                     onClick={() => markDirty(moveMember(draft, index, index - 1))}
                   >
                     ↑
@@ -393,7 +395,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
                     size="sm"
                     variant="ghost"
                     disabled={index === draft.members.length - 1}
-                    aria-label={`Move ${harness?.label ?? id} down`}
+                    aria-label={agtText("Move {arg1} down", { arg1: String(harness?.label ?? id) })}
                     onClick={() => markDirty(moveMember(draft, index, index + 1))}
                   >
                     ↓
@@ -401,7 +403,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Remove ${harness?.label ?? id}`}
+                    aria-label={agtText("Remove {arg1}", { arg1: String(harness?.label ?? id) })}
                     onClick={() => markDirty(removeMember(draft, id))}
                   >
                     <Trash2 className="size-4" />
@@ -415,14 +417,14 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
 
         <div className="flex items-end gap-2 pt-1">
           <div className="min-w-0 flex-1 space-y-1">
-            <label className="text-xs font-medium" htmlFor="stack-add-member">Add account</label>
+            <label className="text-xs font-medium" htmlFor="stack-add-member">{agtText("Add account")}</label>
             <select
               id="stack-add-member"
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
               value={picker}
               onChange={(e) => setPicker(e.target.value)}
             >
-              <option value="">Choose an account…</option>
+              <option value="">{agtText("Choose an account…")}</option>
               {available.map(({ harness: h, note, selectable }) => (
                 <option key={h.id} value={h.id} disabled={!selectable}>
                   {h.label}{note ? ` — ${note}` : ""}
@@ -439,18 +441,18 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
               setPicker("");
             }}
           >
-            Add
+            {agtText("Add")}
           </Button>
         </div>
         {sameKind.length === 0 && (
           <p className="text-xs text-muted-foreground">
-            No {STACK_KIND_LABEL[draft.kind]} accounts yet — add one under Harnesses first.
+            {agtText("No") + " "}{STACK_KIND_LABEL[draft.kind]}{" " + agtText("accounts yet — add one under Harnesses first.")}
           </p>
         )}
       </div>
 
       <div className="space-y-1">
-        <p className="text-xs font-medium">Mirror mode</p>
+        <p className="text-xs font-medium">{agtText("Mirror mode")}</p>
         <div className="flex gap-2">
           {(["full", "safe"] as const).map((mode) => (
             <Button
@@ -459,7 +461,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
               variant={draft.mirrorMode === mode ? "secondary" : "outline"}
               onClick={() => markDirty({ ...draft, mirrorMode: mode })}
             >
-              {mode === "full" ? "Full" : "Safe subset"}
+              {mode === "full" ? agtText("Full") : agtText("Safe subset")}
             </Button>
           ))}
         </div>
@@ -486,7 +488,7 @@ export function StackEditor({ stackId, stacks, limitStates, harnesses, onChange,
           disabled={saving || previewing || blockers.length > 0 || (stackId !== null && !base)}
           onClick={() => void save()}
         >
-          {previewing ? "Checking mirror…" : saving ? "Saving…" : stackId ? "Save stack" : "Create stack"}
+          {previewing ? agtText("Checking mirror…") : saving ? agtText("Saving…") : stackId ? agtText("Save stack") : agtText("Create stack")}
         </Button>
       </div>
 

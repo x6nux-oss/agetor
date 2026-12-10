@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Notice } from "@/components/ui/notice";
 import type { AgentStatus } from "../../../shared/types.ts";
 
@@ -12,10 +13,11 @@ import type { AgentStatus } from "../../../shared/types.ts";
  * returns an actionable error if the turn actually needs credentials.
  */
 export function HarnessAuthHint({ status }: { status: AgentStatus | undefined }) {
+  const agtText = useTranslations();
   if (!status?.available || status.loggedIn !== false) return null;
   return (
     <Notice tone="warning" data-testid="launch-auth-hint">
-      <div className="font-medium">Not logged in</div>
+      <div className="font-medium">{agtText("Not logged in")}</div>
       {status.authHelp && <div className="opacity-80">{status.authHelp}</div>}
     </Notice>
   );

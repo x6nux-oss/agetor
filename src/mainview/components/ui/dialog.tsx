@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -293,10 +294,11 @@ export function DialogClose({
   onClick,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const agtText = useTranslations();
   return (
     <button
       type="button"
-      aria-label="Close"
+      aria-label={agtText("Close")}
       onClick={onClick}
       className={cn(
         "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ReactFlow, ReactFlowProvider, Background, BackgroundVariant, Controls, useNodesState, useEdgesState } from "@xyflow/react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -265,6 +266,7 @@ function hasLiveExecution(steps: Task[], run: PipelineRunState | null): boolean 
  * sync) entirely when a poll turns up nothing new to paint.
  */
 export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgents, onMarkDone, homeDir = null, focusGateStepId = null, focusGateSeq = null, focusGateNonce = null }: PipelineRunViewProps) {
+  const agtText = useTranslations();
   const { resolved } = useTheme();
   const { profiles: liveProfiles, loaded: liveProfilesLoaded } = useAgentProfiles();
   const harnesses = useHarnesses();
@@ -845,7 +847,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-sm text-danger">
         <p>{loadError}</p>
         <Button type="button" variant="outline" size="sm" onClick={onBack}>
-          Back to board
+          {agtText("Back to board")}
         </Button>
       </div>
     );
@@ -854,7 +856,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
   if (!task || !run) {
     return (
       <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-        Loading pipeline run…
+        {agtText("Loading pipeline run…")}
       </div>
     );
   }
@@ -889,13 +891,13 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
         data-testid="pipeline-run-header"
         className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-card px-3"
       >
-        <Tooltip label="Back to board">
+        <Tooltip label={agtText("Back to board")}>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             data-testid="pipeline-run-back"
-            aria-label="Back to board"
+            aria-label={agtText("Back to board")}
             onClick={onBack}
             className="size-8 shrink-0"
           >
@@ -919,7 +921,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
           <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
           <span
             data-testid="pipeline-run-pipeline-name"
-            title={`Pipeline: ${run.pipelineName}`}
+            title={agtText("Pipeline: {arg1}", { arg1: String(run.pipelineName) })}
             className="flex min-w-0 max-w-[16rem] shrink items-center gap-1 text-sm text-muted-foreground"
           >
             <Workflow className="size-3.5 shrink-0 text-info" aria-hidden />
@@ -948,7 +950,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
               {!progress.done && progress.total > 0 && (
                 <div
                   role="progressbar"
-                  aria-label="Steps completed"
+                  aria-label={agtText("Steps completed")}
                   aria-valuemin={0}
                   aria-valuemax={progress.total}
                   aria-valuenow={progress.completed}
@@ -985,7 +987,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
               className="gap-1.5"
             >
               <CheckCircle2 className="size-3.5 text-success" aria-hidden />
-              Move to Done
+              {agtText("Move to Done")}
             </Button>
           )}
           {(run.status === "blocked" || run.status === "cancelled") && (
@@ -999,7 +1001,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
               className="gap-1.5"
             >
               <RotateCcw className="size-3.5" aria-hidden />
-              Retry
+              {agtText("Retry")}
             </Button>
           )}
           {showRestart && (
@@ -1013,7 +1015,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
               className="gap-1.5 text-muted-foreground"
             >
               <RotateCcw className="size-3.5" aria-hidden />
-              Restart
+              {agtText("Restart")}
             </Button>
           )}
           {showStop && (
@@ -1027,7 +1029,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
               className="gap-1.5 border-danger/40 text-danger hover:bg-danger/10 hover:text-danger"
             >
               <Square className="size-3.5" aria-hidden />
-              Stop
+              {agtText("Stop")}
             </Button>
           )}
         </div>
@@ -1088,7 +1090,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
               data-testid="pipeline-run-node-not-started"
               className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-sm"
             >
-              "{notStartedStepName}" hasn't started yet.
+              "{notStartedStepName}{agtText("\" hasn't started yet.")}
             </div>
           )}
         </div>
@@ -1110,7 +1112,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
               }}
               className="flex w-full items-center justify-between gap-2 rounded-md border border-border px-2.5 py-1.5 text-left text-xs font-medium text-muted-foreground hover:bg-accent/40"
             >
-              Goal
+              {agtText("Goal")}
               <ChevronDown className={`size-3.5 shrink-0 transition-transform ${showGoal ? "rotate-180" : ""}`} aria-hidden />
             </button>
             {showGoal && (
@@ -1122,7 +1124,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
 
           {pendingGates.length > 0 && (
             <div data-testid="pipeline-run-human-review" className="mb-3 flex flex-col gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Human review</p>
+              <p className="text-xs font-medium text-muted-foreground">{agtText("Human review")}</p>
               <AnimatePresence initial={false}>
                 {pendingGates.map((g) => {
                   const name = effectiveGraph ? stepNameById(effectiveGraph, g.stepId) : g.stepId;
@@ -1135,9 +1137,9 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
                       exit={{ opacity: 0 }}
                       className="rounded-md border border-info/40 bg-info/10 p-2.5"
                     >
-                      <p className="text-xs font-medium text-info">{name} — waiting for your review</p>
+                      <p className="text-xs font-medium text-info">{name}{" " + agtText("— waiting for your review")}</p>
                       {from.length > 0 && (
-                        <p className="mt-0.5 text-xs text-muted-foreground">from {from.join(", ")}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{agtText("from") + " "}{from.join(", ")}</p>
                       )}
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Button
@@ -1148,7 +1150,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
                           className="h-7 text-xs"
                           onClick={() => setHumanPanelGateKey(`${g.stepId}:${g.seq}`)}
                         >
-                          Open review
+                          {agtText("Open review")}
                         </Button>
                       </div>
                     </motion.div>
@@ -1190,7 +1192,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
                             onClick={() => onOpenTask(stepTask)}
                             className="h-7 text-xs"
                           >
-                            Open step
+                            {agtText("Open step")}
                           </Button>
                         )}
                         {RETRY_BLOCK_KINDS.includes(entry.kind) && (
@@ -1203,7 +1205,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
                             onClick={() => void handleRetry(entry.taskId ?? undefined)}
                             className="h-7 text-xs"
                           >
-                            Retry
+                            {agtText("Retry")}
                           </Button>
                         )}
                       </div>
@@ -1224,7 +1226,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
 
           {reviewActive.length > 0 && (
             <div data-testid="pipeline-run-review" className="mb-3 flex flex-col gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Awaiting review</p>
+              <p className="text-xs font-medium text-muted-foreground">{agtText("Awaiting review")}</p>
               <AnimatePresence initial={false}>
                 {reviewActive.map(({ active, task: stepTask }) => {
                   const stepName = effectiveGraph ? stepNameById(effectiveGraph, active.stepId) : active.stepId;
@@ -1236,7 +1238,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
                       exit={{ opacity: 0 }}
                       className="rounded-md border border-info/40 bg-info/10 p-2.5"
                     >
-                      <p className="text-xs font-medium text-info">{stepName} — finished, awaiting next step</p>
+                      <p className="text-xs font-medium text-info">{stepName}{" " + agtText("— finished, awaiting next step")}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Button
                           type="button"
@@ -1246,7 +1248,7 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
                           onClick={() => onOpenTask(stepTask)}
                           className="h-7 text-xs"
                         >
-                          Open step
+                          {agtText("Open step")}
                         </Button>
                       </div>
                       <AdvanceForm
@@ -1262,9 +1264,9 @@ export function PipelineRunView({ taskId, onOpenTask, onBack, onOpenSettingsAgen
           )}
 
           <div>
-            <p className="mb-1.5 text-xs font-medium text-muted-foreground">History</p>
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">{agtText("History")}</p>
             {run.history.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No steps have run yet.</p>
+              <p className="text-xs text-muted-foreground">{agtText("No steps have run yet.")}</p>
             ) : (
               <ul data-testid="pipeline-run-history" className="flex flex-col gap-1.5">
                 {[...run.history].reverse().map((record) => {
@@ -1319,6 +1321,7 @@ function AdvanceForm({
   busy: boolean;
   onSubmit: (nextStepIds: string[] | null, handoff?: Partial<Handoff>) => Promise<void>;
 }) {
+  const agtText = useTranslations();
   const [selected, setSelected] = useState<string[]>([]);
   const [finishHere, setFinishHere] = useState(false);
   const [purpose, setPurpose] = useState("");
@@ -1346,28 +1349,28 @@ function AdvanceForm({
     <div ref={scope.ref} data-testid="pipeline-run-advance" className="mt-2 flex flex-col gap-2 rounded-md border border-border bg-background p-2">
       <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Switch checked={finishHere} onCheckedChange={setFinishHere} data-testid="pipeline-run-advance-finish" />
-        Finish here (no next step)
+        {agtText("Finish here (no next step)")}
       </label>
       {!finishHere && (
         <MultiSearchSelect
           values={selected}
           onChange={setSelected}
           items={items}
-          emptyLabel="Pick next step(s)…"
-          placeholder="Search steps…"
+          emptyLabel={agtText("Pick next step(s)…")}
+          placeholder={agtText("Search steps…")}
         />
       )}
       <Textarea
         value={purpose}
         onChange={(e) => setPurpose(e.target.value)}
-        placeholder="Purpose (optional)"
+        placeholder={agtText("Purpose (optional)")}
         className="min-h-[44px] text-xs"
         dictate={present ? "prose" : null}
       />
       <Textarea
         value={summary}
         onChange={(e) => setSummary(e.target.value)}
-        placeholder="Summary (optional)"
+        placeholder={agtText("Summary (optional)")}
         className="min-h-[44px] text-xs"
         dictate={present ? "prose" : null}
       />
@@ -1378,7 +1381,7 @@ function AdvanceForm({
         disabled={busy || (!finishHere && selected.length === 0)}
         onClick={() => void submit()}
       >
-        Advance
+        {agtText("Advance")}
       </Button>
     </div>
   );
@@ -1413,6 +1416,7 @@ function HistoryRow({
   parentTask: Task;
   homeDir: string | null;
 }) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(() => isHistoryRowExpanded(taskId, expansionKey));
   // Content-keyed identities (see `useStableByKey`), needed only while the
   // row is expanded — the handoff card's context is the one consumer that
@@ -1505,7 +1509,7 @@ function HistoryRow({
                 record.reminder.delivered === false ? TONE_CLASSES.danger : TONE_CLASSES.warning
               }`}
             >
-              {record.reminder.delivered === false ? "Reminder failed" : "Reminder sent"} ·{" "}
+              {record.reminder.delivered === false ? agtText("Reminder failed") : agtText("Reminder sent")} ·{" "}
               {formatClockTime(record.reminder.at)}
             </span>
           )}

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useMemo } from "react";
 import { Workflow, X } from "lucide-react";
 import { Picker, type PickerItem } from "@/components/ui/picker";
@@ -41,6 +42,7 @@ export function PipelinePicker({
   labelId,
   "aria-describedby": describedBy,
 }: PipelinePickerProps) {
+  const agtText = useTranslations();
   const selectedPipeline = value ? (pipelines.find((p) => p.id === value) ?? null) : null;
   const items = useMemo<PickerItem[]>(
     () => [
@@ -65,13 +67,13 @@ export function PipelinePicker({
         partsTestId="pipeline-picker"
         id={id}
         aria-describedby={describedBy}
-        aria-label="Pipeline"
+        aria-label={agtText("Pipeline")}
         labelId={labelId}
         value={value ?? NONE}
         onChange={(v) => onChange(v === NONE ? null : v)}
         items={items}
         searchable
-        emptyLabel="No matches."
+        emptyLabel={agtText("No matches.")}
         trailing={pipelines.length === 0 ? "No pipelines yet." : undefined}
         disabled={disabled}
         renderValue={() =>
@@ -83,12 +85,12 @@ export function PipelinePicker({
           ) : value ? (
             <span className="flex min-w-0 items-center gap-1.5 text-warning">
               <Workflow className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">Selected pipeline is no longer available</span>
+              <span className="truncate">{agtText("Selected pipeline is no longer available")}</span>
             </span>
           ) : (
             <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
               <Workflow className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">No pipeline</span>
+              <span className="truncate">{agtText("No pipeline")}</span>
             </span>
           )
         }
@@ -105,7 +107,7 @@ export function PipelinePicker({
           ) : (
             <span className="flex items-center gap-1.5 text-muted-foreground">
               <Workflow className="size-4 shrink-0" aria-hidden />
-              No pipeline
+              {agtText("No pipeline")}
             </span>
           );
         }}
@@ -122,7 +124,7 @@ export function PipelinePicker({
                   }}
                   className="h-8 w-full rounded-sm px-2.5 text-left text-xs text-muted-foreground hover:bg-accent/40 hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                 >
-                  Manage pipelines…
+                  {agtText("Manage pipelines…")}
                 </button>
               )
             : undefined
@@ -134,8 +136,8 @@ export function PipelinePicker({
           data-testid="pipeline-picker-clear"
           onClick={() => onChange(null)}
           disabled={disabled}
-          title="Clear pipeline"
-          aria-label="Clear pipeline"
+          title={agtText("Clear pipeline")}
+          aria-label={agtText("Clear pipeline")}
           className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-accent/40 hover:text-foreground disabled:opacity-50"
         >
           <X className="size-4" aria-hidden />

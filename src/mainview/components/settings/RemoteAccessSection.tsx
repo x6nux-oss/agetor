@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { RemoteDevicesResult, RemoteLogResult } from "../../../shared/remote-types.ts";
@@ -42,19 +43,20 @@ export interface RemoteAccessViewProps {
 }
 
 export function RemoteAccessView(p: RemoteAccessViewProps) {
+  const agtText = useTranslations();
   const nameProblem = macNameProblem(p.nameDraft);
   const nameDirty = p.nameDraft.trim() !== p.status.macName;
   const rows = p.devices.map((d) => deviceRowView(d, p.now));
   return (
     <section className="space-y-3" data-testid="remote-access-section">
       <div className="space-y-0.5">
-        <div className="text-xs text-muted-foreground">Remote access</div>
+        <div className="text-xs text-muted-foreground">{agtText("Remote access")}</div>
         <div
           data-testid="remote-access-switch-state"
           data-enabled={p.status.enabled ? "true" : "false"}
           className="text-2xs text-muted-foreground"
         >
-          {p.status.enabled ? "On. Phones you paired can reach this Mac." : "Off. Turn it on from Agetor › Remote Access…"}
+          {p.status.enabled ? "On. Phones you paired can reach this Mac." : agtText("Off. Turn it on from Agetor › Remote Access…")}
         </div>
         <div data-testid="remote-access-relay" className="text-2xs text-muted-foreground">
           {p.status.relay.url ? `Relay: ${p.status.relay.url} (${p.status.relay.state})` : "No relay configured"}
@@ -67,7 +69,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
       </div>
 
       <Field controlId="remote-mac-name">
-        <FieldLabel>This Mac's name</FieldLabel>
+        <FieldLabel>{agtText("This Mac's name")}</FieldLabel>
         <div className="flex items-center gap-2">
           <Input
             id="remote-mac-name"
@@ -78,14 +80,14 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
             onChange={(e) => p.onNameChange(e.target.value)}
           />
           <Button size="sm" variant="outline" data-testid="remote-mac-name-save" disabled={p.busy || nameProblem !== null || !nameDirty} onClick={p.onNameSave}>
-            Save
+            {agtText("Save")}
           </Button>
         </div>
         <FieldDescription>{nameProblem ?? "Phones show this name for your Mac."}</FieldDescription>
       </Field>
 
       <div className="space-y-1">
-        <div className="text-xs text-muted-foreground">Paired phones</div>
+        <div className="text-xs text-muted-foreground">{agtText("Paired phones")}</div>
         {rows.length === 0 ? (
           <p data-testid="remote-devices-empty" className="text-2xs text-muted-foreground">
             No phones are paired. Pair a phone from the menu bar: Agetor › Pair a Phone…
@@ -107,7 +109,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
                 </div>
                 {r.canRevoke && (
                   <Button size="sm" variant="outline" data-testid={`remote-device-revoke-${r.id}`} disabled={p.busy} onClick={() => p.onRevoke(r.id, r.name)}>
-                    Revoke
+                    {agtText("Revoke")}
                   </Button>
                 )}
               </li>
@@ -116,15 +118,15 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
         )}
         {rows.some((r) => r.canRevoke) && (
           <Button size="sm" variant="outline" data-testid="remote-revoke-all" disabled={p.busy} onClick={p.onRevokeAll}>
-            Revoke all
+            {agtText("Revoke all")}
           </Button>
         )}
       </div>
 
       <div className="space-y-1">
-        <div className="text-xs text-muted-foreground">Activity</div>
+        <div className="text-xs text-muted-foreground">{agtText("Activity")}</div>
         {p.log === null ? (
-          <p className="text-2xs text-muted-foreground">Loading…</p>
+          <p className="text-2xs text-muted-foreground">{agtText("Loading…")}</p>
         ) : (
           <>
             <p
@@ -148,7 +150,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
             </ul>
             {p.log.nextBeforeSeq !== null && (
               <Button size="sm" variant="outline" data-testid="remote-log-more" disabled={p.busy} onClick={p.onMoreLog}>
-                Show older
+                {agtText("Show older")}
               </Button>
             )}
           </>
@@ -172,6 +174,7 @@ export function RemoteAccessView(p: RemoteAccessViewProps) {
  * turns remote access off; pairing and turning it on belong to the app's native windows, so there is no button for either.
  */
 export function RemoteAccessSection() {
+  const agtText = useTranslations();
   const confirm = useConfirm();
   const [status, setStatus] = useState<RemoteAccessStatus | null>(null);
   const [devices, setDevices] = useState<RemoteDevicesResult["devices"]>([]);
@@ -283,8 +286,8 @@ export function RemoteAccessSection() {
           const ok = await confirm({
             title: `Revoke ${name}?`,
             description: "This phone loses access at once and any session it has open ends. It has to be paired again to come back.",
-            confirmLabel: "Revoke",
-            cancelLabel: "Keep",
+            confirmLabel: agtText("Revoke"),
+            cancelLabel: agtText("Keep"),
             variant: "destructive",
           });
           if (ok) await run(() => api.revokeRemoteDevice(id));
@@ -293,10 +296,10 @@ export function RemoteAccessSection() {
       onRevokeAll={() => {
         void (async () => {
           const ok = await confirm({
-            title: "Revoke all phones?",
+            title: agtText("Revoke all phones?"),
             description: "Every phone loses access at once and this Mac's key is replaced, so each phone has to be paired again.",
-            confirmLabel: "Revoke all",
-            cancelLabel: "Keep",
+            confirmLabel: agtText("Revoke all"),
+            cancelLabel: agtText("Keep"),
             variant: "destructive",
           });
           if (ok) await run(() => api.revokeAllRemoteDevices());

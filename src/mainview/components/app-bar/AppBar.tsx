@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Copy, FolderGit2, GitPullRequest, Import, Minus, Settings, Square, Workflow, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -90,6 +91,7 @@ export function isBarZoomDoubleClick(
  * unique. Contract: docs/architecture/app-bar.md.
  */
 export const AppBar = memo(function AppBar(p: AppBarProps) {
+  const agtText = useTranslations();
   const headerRef = useRef<HTMLElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const step = useAppBarFit(headerRef, ghostRef);
@@ -145,29 +147,29 @@ export const AppBar = memo(function AppBar(p: AppBarProps) {
     {
       key: "git",
       label: "Git",
-      tooltip: "Git pull requests and issues (GitHub, GitLab, Bitbucket)",
+      tooltip: agtText("Git pull requests and issues (GitHub, GitLab, Bitbucket)"),
       icon: GitPullRequest,
       onClick: p.onOpenGit,
     },
     {
       key: "import",
-      label: "Import Claude Code sessions and OpenCode sessions",
-      tooltip: "Import Claude Code sessions and OpenCode sessions",
+      label: agtText("Import Claude Code sessions and OpenCode sessions"),
+      tooltip: agtText("Import Claude Code sessions and OpenCode sessions"),
       icon: Import,
       onClick: p.onOpenImportSessions,
       testId: "import-claude-sessions-open",
     },
-    { key: "worktrees", label: "Worktrees", tooltip: "Worktrees", icon: FolderGit2, onClick: p.onOpenWorktrees },
+    { key: "worktrees", label: agtText("Worktrees"), tooltip: agtText("Worktrees"), icon: FolderGit2, onClick: p.onOpenWorktrees },
     {
       key: "pipelines",
-      label: "Pipelines",
-      tooltip: "Pipelines",
+      label: agtText("Pipelines"),
+      tooltip: agtText("Pipelines"),
       icon: Workflow,
       onClick: p.onOpenPipelines,
       testId: "pipelines-button",
       pressed: p.pipelinesActive,
     },
-    { key: "settings", label: "Settings", tooltip: "Settings", icon: Settings, onClick: p.onOpenSettings },
+    { key: "settings", label: agtText("Settings"), tooltip: agtText("Settings"), icon: Settings, onClick: p.onOpenSettings },
   ];
 
   return (
@@ -190,7 +192,7 @@ export const AppBar = memo(function AppBar(p: AppBarProps) {
         <div className="flex shrink-0 items-center gap-2">
           <img src={iconUrl} alt="" className="block size-[28px] shrink-0 -translate-y-0.5 object-contain" />
           {!hides.wordmark && (
-            <h1 className="font-geist text-base font-semibold leading-none tracking-tight">Agetor</h1>
+            <h1 className="font-geist text-base font-semibold leading-none tracking-tight">{agtText("Agetor")}</h1>
           )}
         </div>
         <HarnessesButton
@@ -233,7 +235,7 @@ export const AppBar = memo(function AppBar(p: AppBarProps) {
               variant="ghost"
               size="icon"
               className={cn(ICON_BOX, "electrobun-webkit-app-region-no-drag")}
-              aria-label="Minimize"
+              aria-label={agtText("Minimize")}
               onClick={() => void api.minimizeWindow().catch(() => {})}
             >
               <Minus className="size-4" aria-hidden="true" />
@@ -242,7 +244,7 @@ export const AppBar = memo(function AppBar(p: AppBarProps) {
               variant="ghost"
               size="icon"
               className={cn(ICON_BOX, "electrobun-webkit-app-region-no-drag")}
-              aria-label={maximized ? "Restore" : "Maximize"}
+              aria-label={maximized ? agtText("Restore") : agtText("Maximize")}
               onClick={toggleZoom}
             >
               {maximized
@@ -253,7 +255,7 @@ export const AppBar = memo(function AppBar(p: AppBarProps) {
               variant="ghost"
               size="icon"
               className={cn(ICON_BOX, "electrobun-webkit-app-region-no-drag hover:bg-danger hover:text-danger-foreground")}
-              aria-label="Close"
+              aria-label={agtText("Close")}
               onClick={() => void api.closeWindow().catch(() => {})}
             >
               <X className="size-4" aria-hidden="true" />
@@ -289,7 +291,7 @@ export const AppBar = memo(function AppBar(p: AppBarProps) {
           <div className="flex items-center gap-2">
             <span className="block size-[28px] shrink-0" />
             <span data-fit-part="wordmark" className="font-geist text-base font-semibold leading-none tracking-tight">
-              Agetor
+              {agtText("Agetor")}
             </span>
           </div>
           <HarnessesButton

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -58,6 +59,7 @@ interface SkillsPickerProps {
  * {@link AGENT_PROFILE_LIMITS.skills}).
  */
 export function SkillsPicker({ value, onChange, harnessId, disabled, className }: SkillsPickerProps) {
+  const agtText = useTranslations();
   const [inputValue, setInputValue] = useState("");
   const [open, setOpen] = useState(false);
   // -1 = no row highlighted — Tab/Enter then commits the typed text, never a
@@ -196,7 +198,7 @@ export function SkillsPicker({ value, onChange, harnessId, disabled, className }
               data-testid="skills-picker-remove"
               onClick={() => removeChip(skill)}
               disabled={disabled}
-              title="Remove"
+              title={agtText("Remove")}
               className="-mr-0.5 ml-0.5 rounded-sm p-0.5 text-muted-foreground hover:bg-accent/40 hover:text-foreground disabled:opacity-50"
             >
               <X className="size-3" aria-hidden />
@@ -223,13 +225,13 @@ export function SkillsPicker({ value, onChange, harnessId, disabled, className }
             if (harnessId) void fetchSkillSuggestions(harnessId).then(setSuggestions);
           }}
           onKeyDown={onKeyDown}
-          placeholder={atLimit ? "" : "Add a skill…"}
+          placeholder={atLimit ? "" : agtText("Add a skill…")}
           className="min-w-[8ch] flex-1 border-0 bg-transparent p-0.5 text-xs outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
         />
       </div>
       {atLimit && (
         <p className="mt-1 text-[11px] text-muted-foreground">
-          Maximum {AGENT_PROFILE_LIMITS.skills} skills reached.
+          {agtText("Maximum") + " "}{AGENT_PROFILE_LIMITS.skills}{" " + agtText("skills reached.")}
         </p>
       )}
       {open && !atLimit && filtered.length > 0 && (

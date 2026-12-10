@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
@@ -173,6 +174,7 @@ export function PipelineEditor(props: PipelineEditorProps) {
 }
 
 function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpenSettingsAgents }: PipelineEditorProps) {
+  const agtText = useTranslations();
   const confirm = useConfirm();
   const { resolved } = useTheme();
   const { fitView } = useReactFlow();
@@ -722,7 +724,7 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
   if (loading) {
     return (
       <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-        Loading pipeline…
+        {agtText("Loading pipeline…")}
       </div>
     );
   }
@@ -732,7 +734,7 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-sm text-danger">
         <p>{loadError}</p>
         <Button type="button" variant="outline" size="sm" onClick={onBack}>
-          Back to pipelines
+          {agtText("Back to pipelines")}
         </Button>
       </div>
     );
@@ -753,13 +755,13 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
       >
         <Button type="button" variant="ghost" size="sm" data-testid="pipeline-back" onClick={handleBack} className="gap-1.5">
           <ArrowLeft className="size-4" aria-hidden />
-          Back
+          {agtText("Back")}
         </Button>
         <Input
           data-testid="pipeline-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Pipeline name"
+          placeholder={agtText("Pipeline name")}
           maxLength={PIPELINE_LIMITS.name}
           className="h-8 w-48"
         />
@@ -767,14 +769,14 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
           data-testid="pipeline-description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Description (optional)"
+          placeholder={agtText("Description (optional)")}
           maxLength={PIPELINE_LIMITS.description}
           className="h-8"
           wrapperClassName="min-w-[160px] flex-1"
           dictate={present ? "title" : null}
         />
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          Max steps
+          {agtText("Max steps")}
           <Input
             type="number"
             min={1}
@@ -796,7 +798,7 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
         </label>
         <Button type="button" variant="outline" size="sm" data-testid="pipeline-add-step" onClick={addStep} className="gap-1.5">
           <Plus className="size-4" aria-hidden />
-          Add step
+          {agtText("Add step")}
         </Button>
         <Button
           type="button"
@@ -807,7 +809,7 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
           className="gap-1.5"
         >
           <UserCheck className="size-4" aria-hidden />
-          Add human step
+          {agtText("Add human step")}
         </Button>
         <Button
           type="button"
@@ -818,11 +820,11 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
           className="gap-1.5"
         >
           <LayoutGrid className="size-4" aria-hidden />
-          Auto-arrange
+          {agtText("Auto-arrange")}
         </Button>
         <Button type="button" variant="outline" size="sm" data-testid="pipeline-fit-view" onClick={handleFitView} className="gap-1.5">
           <Maximize2 className="size-4" aria-hidden />
-          Fit view
+          {agtText("Fit view")}
         </Button>
         <div className="ml-auto flex items-center gap-2">
           {displayedError && (
@@ -839,7 +841,7 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
             className="gap-1.5"
           >
             <Save className="size-4" aria-hidden />
-            {saving ? "Saving…" : "Save"}
+            {saving ? agtText("Saving…") : agtText("Save")}
           </Button>
         </div>
       </div>
@@ -849,7 +851,7 @@ function PipelineEditorInner({ pipelineId, onBack, onSaved, onDirtyChange, onOpe
           {nodes.length === 0 && (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
               <p className="rounded-md border border-dashed border-border bg-card/80 px-4 py-2 text-sm text-muted-foreground">
-                Add a step to get started.
+                {agtText("Add a step to get started.")}
               </p>
             </div>
           )}

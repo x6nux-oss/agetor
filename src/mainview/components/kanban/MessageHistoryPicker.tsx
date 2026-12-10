@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useRef, useState } from "react";
 import { History } from "lucide-react";
 import { api, type SentMessageItem } from "@/lib/api";
@@ -51,6 +52,7 @@ function formatTime(ts: number): string {
  * cleaned text (first occurrence wins — items arrive newest-first).
  */
 export function MessageHistoryPicker({ taskId, disabled, onPick, className }: Props) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<CleanedItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -133,8 +135,8 @@ export function MessageHistoryPicker({ taskId, disabled, onPick, className }: Pr
         data-testid="message-history-trigger"
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
-        title="Insert a past message"
-        aria-label="Insert a past message"
+        title={agtText("Insert a past message")}
+        aria-label={agtText("Insert a past message")}
         aria-haspopup="listbox"
         aria-expanded={open}
         className={cn(
@@ -160,14 +162,14 @@ export function MessageHistoryPicker({ taskId, disabled, onPick, className }: Pr
           className="absolute bottom-full right-0 z-50 mb-1 w-80 max-h-64 overflow-y-auto rounded-md border border-border bg-card text-card-foreground shadow-xl"
         >
           {loading && (
-            <p className="px-3 py-2 text-xs text-muted-foreground">Loading…</p>
+            <p className="px-3 py-2 text-xs text-muted-foreground">{agtText("Loading…")}</p>
           )}
           {!loading && error && (
             <p className="px-3 py-2 text-xs text-destructive">{error}</p>
           )}
           {!loading && !error && items !== null && items.length === 0 && (
             <p className="px-3 py-2 text-xs text-muted-foreground">
-              No past messages yet.
+              {agtText("No past messages yet.")}
             </p>
           )}
           {!loading && !error && items !== null && items.length > 0 && (

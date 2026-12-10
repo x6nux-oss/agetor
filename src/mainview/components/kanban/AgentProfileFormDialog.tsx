@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -97,6 +98,7 @@ export function AgentProfileForm({
   variant = "card",
   onDuplicate,
 }: AgentProfileFormProps) {
+  const agtText = useTranslations();
   const { profiles, loaded, refresh } = useAgentProfiles();
 
   const duplicating = profileId === null && typeof duplicateFromId === "string" && duplicateFromId !== "";
@@ -167,16 +169,16 @@ export function AgentProfileForm({
           data-testid="agent-profile-form-error"
           className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-foreground"
         >
-          This agent no longer exists — it may have been deleted elsewhere.
+          {agtText("This agent no longer exists — it may have been deleted elsewhere.")}
         </div>
       ) : (
         <div data-testid="agent-profile-form-loading" className="text-xs text-muted-foreground">
-          Loading…
+          {agtText("Loading…")}
         </div>
       )}
       <div className={cn("flex justify-end gap-2", variant === "page" && PAGE_FOOTER_CLASS)}>
         <Button variant="outline" size="sm" data-testid="agent-profile-cancel" onClick={onCancel}>
-          Cancel
+          {agtText("Cancel")}
         </Button>
       </div>
     </div>
@@ -206,6 +208,7 @@ function AgentProfileFormBody({
   onDuplicate,
   refreshProfiles,
 }: AgentProfileFormBodyProps) {
+  const agtText = useTranslations();
   const [copyTasks, setCopyTasks] = useState(false);
   const [form, setForm] = useState<FormState>(() =>
     editingProfile
@@ -333,7 +336,7 @@ function AgentProfileFormBody({
           fieldset reaches its selects/buttons/switches natively. */}
       <fieldset disabled={saving} className="m-0 min-w-0 space-y-3 border-0 p-0">
       <Field controlId="agent-profile-name-input">
-        <FieldLabel>Name</FieldLabel>
+        <FieldLabel>{agtText("Name")}</FieldLabel>
         <Input
           {...IDENTIFIER_INPUT_PROPS}
           id="agent-profile-name-input"
@@ -341,7 +344,7 @@ function AgentProfileFormBody({
           value={form.name}
           maxLength={AGENT_PROFILE_LIMITS.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          placeholder="Bug fixer"
+          placeholder={agtText("Bug fixer")}
           autoFocus={autoFocus}
         />
       </Field>
@@ -349,7 +352,7 @@ function AgentProfileFormBody({
       <TaskLaunchPickers launch={trackedLaunch} layout="flat" hideProfilePicker />
 
       <Field controlId="agent-profile-instructions-input">
-        <FieldLabel>Instructions</FieldLabel>
+        <FieldLabel>{agtText("Instructions")}</FieldLabel>
         <Textarea
           id="agent-profile-instructions-input"
           data-testid="agent-profile-instructions"
@@ -357,13 +360,13 @@ function AgentProfileFormBody({
           maxLength={AGENT_PROFILE_LIMITS.instructions}
           onChange={(e) => setForm({ ...form, instructions: e.target.value })}
           rows={5}
-          placeholder="General instructions this agent should always follow…"
+          placeholder={agtText("General instructions this agent should always follow…")}
           dictate="prose"
         />
       </Field>
 
       <div className="space-y-1.5">
-        <span className="block text-xs font-medium text-muted-foreground">Skills</span>
+        <span className="block text-xs font-medium text-muted-foreground">{agtText("Skills")}</span>
         <SkillsPicker
           value={form.skills}
           onChange={(skills) => setForm({ ...form, skills })}
@@ -382,9 +385,9 @@ function AgentProfileFormBody({
             onChange={(e) => setCopyTasks(e.target.checked)}
           />
           <span className="space-y-0.5">
-            <span className="block text-sm">Also copy tasks that use this agent</span>
+            <span className="block text-sm">{agtText("Also copy tasks that use this agent")}</span>
             <span className="block text-2xs text-muted-foreground">
-              New backlog cards. Runs, pipeline steps, and tasks on an existing branch stay on the original.
+              {agtText("New backlog cards. Runs, pipeline steps, and tasks on an existing branch stay on the original.")}
             </span>
           </span>
         </label>
@@ -405,14 +408,14 @@ function AgentProfileFormBody({
             onClick={() => onDuplicate?.()}
             disabled={saving}
           >
-            Duplicate
+            {agtText("Duplicate")}
           </Button>
         )}
         <Button variant="outline" data-testid="agent-profile-cancel" onClick={onCancel} disabled={saving}>
-          Cancel
+          {agtText("Cancel")}
         </Button>
         <Button data-testid="agent-profile-save" onClick={() => void save()} disabled={disabled}>
-          {saving ? "Saving…" : "Save"}
+          {saving ? agtText("Saving…") : agtText("Save")}
         </Button>
       </div>
     </div>
@@ -438,6 +441,7 @@ interface AgentProfileFormDialogProps {
  * reports dirty; the form's own Cancel and a successful Save close at once.
  */
 export function AgentProfileFormDialog({ open, profileId, onClose, onSaved }: AgentProfileFormDialogProps) {
+  const agtText = useTranslations();
   const title = profileId ? "Edit agent" : "New agent";
   const confirm = useConfirm();
   const dirtyRef = useRef(false);
@@ -474,7 +478,7 @@ export function AgentProfileFormDialog({ open, profileId, onClose, onSaved }: Ag
       <div data-testid="agent-profile-form-dialog" className="contents">
         <DialogHeader className="items-center">
           <DialogTitle id="agent-profile-form-dialog-title">{title}</DialogTitle>
-          <DialogClose title="Close" onClick={() => void requestClose()} />
+          <DialogClose title={agtText("Close")} onClick={() => void requestClose()} />
         </DialogHeader>
 
         <DialogBody>

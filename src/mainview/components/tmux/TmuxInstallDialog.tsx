@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { Check, ChevronLeft, Copy, Download, Package, RefreshCw, Terminal, X } from "lucide-react";
 import { api } from "@/lib/api";
@@ -40,6 +41,7 @@ const INSTALL_COMMANDS: InstallCommand[] = [
  * within the next polling cycle.
  */
 export function TmuxInstallDialog({ open, onClose, onResolved }: Props) {
+  const agtText = useTranslations();
   const [view, setView] = useState<View>("choice");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export function TmuxInstallDialog({ open, onClose, onResolved }: Props) {
               variant="ghost"
               size="icon"
               onClick={showChoice}
-              aria-label="Back"
+              aria-label={agtText("Back")}
             >
               <ChevronLeft className="size-4" />
             </Button>
@@ -113,10 +115,10 @@ export function TmuxInstallDialog({ open, onClose, onResolved }: Props) {
             <Terminal className="size-4" />
           </div>
           <h2 id="tmux-install-title" className="text-base font-semibold">
-            {view === "choice" ? "tmux is required for Claude Code" : "Install tmux"}
+            {view === "choice" ? agtText("tmux is required for Claude Code") : agtText("Install tmux")}
           </h2>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={agtText("Close")}>
           <X className="size-4" />
         </Button>
       </div>
@@ -152,6 +154,7 @@ function ChoiceView({
   onUseBundled: () => void;
   onShowInstructions: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="space-y-4 pt-4 text-sm">
       <p id="tmux-install-desc" className="text-muted-foreground">
@@ -166,11 +169,11 @@ function ChoiceView({
         <Option
           ref={useBundledRef}
           icon={<Package className="size-5" />}
-          title="Use Agetor's bundled tmux"
+          title={agtText("Use Agetor's bundled tmux")}
           description={
             bundledAvailable === false
-              ? "Not available in this build. Use the manual install option instead."
-              : "Runs the copy of tmux that ships inside Agetor. No extra installation, works offline."
+              ? agtText("Not available in this build. Use the manual install option instead.")
+              : agtText("Runs the copy of tmux that ships inside Agetor. No extra installation, works offline.")
           }
           recommended
           disabled={bundledAvailable === false || busy}
@@ -178,8 +181,8 @@ function ChoiceView({
         />
         <Option
           icon={<Download className="size-5" />}
-          title="I'll install tmux myself"
-          description="Show install commands for Homebrew or MacPorts."
+          title={agtText("I'll install tmux myself")}
+          description={agtText("Show install commands for Homebrew or MacPorts.")}
           disabled={busy}
           onClick={onShowInstructions}
         />
@@ -207,6 +210,7 @@ const Option = forwardRef<HTMLButtonElement, OptionProps>(function Option(
   { icon, title, description, recommended, disabled, onClick },
   ref,
 ) {
+  const agtText = useTranslations();
   return (
     <button
       ref={ref}
@@ -228,7 +232,7 @@ const Option = forwardRef<HTMLButtonElement, OptionProps>(function Option(
           <span className="font-medium">{title}</span>
           {recommended && (
             <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] uppercase text-primary">
-              recommended
+              {agtText("recommended")}
             </span>
           )}
         </span>
@@ -247,10 +251,11 @@ function InstructionsView({
   busy: boolean;
   onRecheck: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="space-y-4 pt-4 text-sm">
       <p className="text-muted-foreground">
-        Run one of these in your terminal, then click <strong>Re-check</strong>{" "}
+        Run one of these in your terminal, then click <strong>{agtText("Re-check")}</strong>{" "}
         below.
       </p>
       <div className="space-y-2">
@@ -261,7 +266,7 @@ function InstructionsView({
       <div className="flex justify-end pt-2">
         <Button onClick={onRecheck} disabled={busy}>
           <RefreshCw className={cn("mr-2 size-3.5", busy && "animate-spin")} />
-          Re-check
+          {agtText("Re-check")}
         </Button>
       </div>
     </div>
@@ -269,6 +274,7 @@ function InstructionsView({
 }
 
 function CommandRow({ command }: { command: InstallCommand }) {
+  const agtText = useTranslations();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -290,11 +296,11 @@ function CommandRow({ command }: { command: InstallCommand }) {
         >
           {copied ? (
             <>
-              <Check className="size-3" /> Copied
+              <Check className="size-3" />{" " + agtText("Copied")}
             </>
           ) : (
             <>
-              <Copy className="size-3" /> Copy
+              <Copy className="size-3" />{" " + agtText("Copy")}
             </>
           )}
         </button>

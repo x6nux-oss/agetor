@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
@@ -32,6 +33,7 @@ import { Column } from "@/components/kanban/Column";
 import { ContextMenu, type ContextMenuItem, type ContextMenuLeafItem } from "@/components/ui/context-menu";
 import { DiffDialog } from "@/components/kanban/DiffDialog";
 import { GitHubDialog, type GitHubItemDetailPrefill, type GitHubPullPrefill } from "@/components/kanban/GitHubDialog";
+import { SshWorkspace } from "@/components/ssh-remote/SshWorkspace";
 import { AppBar } from "@/components/app-bar/AppBar";
 import { isAppMenuAction, isSettingsShortcut, MENU_ACTION_BLOCKING_LAYERS } from "@/lib/app-menu";
 import { KanbanFilters } from "@/components/kanban/KanbanFilters";
@@ -130,6 +132,7 @@ function stepSubtitle(step: Task | undefined, parent: Task | undefined): string 
  * rapid succession of errors doesn't snap-jitter the layout.
  */
 function ErrorToast({ error, onDismiss }: { error: string | null; onDismiss: () => void }) {
+  const agtText = useTranslations();
   // Hold the last non-null message so the exit animation has something to
   // render after the parent clears the error.
   const [shown, setShown] = useState<string | null>(error);
@@ -161,7 +164,7 @@ function ErrorToast({ error, onDismiss }: { error: string | null; onDismiss: () 
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss error"
+        aria-label={agtText("Dismiss error")}
         className="shrink-0 rounded-md p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <X className="size-3.5" />
@@ -259,6 +262,8 @@ function viewMountKey(view: AppView): string {
  * wrap this component, not be called from within it.
  */
 function AppInner() {
+  const agtText = useTranslations();
+  const locale = useLocale();
   const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const { setPercent: setFontSizePercent, percentRef: fontSizePercentRef, hasUserAdjustedRef: fontSizeUserAdjustedRef } = useFontSize();
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -441,9 +446,9 @@ function AppInner() {
     const current = viewRef.current;
     if (current.kind === "pipelines" && current.editing && pipelineEditorDirtyRef.current) {
       void confirm({
-        title: "Discard unsaved pipeline changes?",
-        confirmLabel: "Discard",
-        cancelLabel: "Keep editing",
+        title: agtText("Discard unsaved pipeline changes?"),
+        confirmLabel: agtText("Discard"),
+        cancelLabel: agtText("Keep editing"),
         variant: "destructive",
       }).then((ok) => {
         if (!ok) return;
@@ -477,7 +482,7 @@ function AppInner() {
       void confirm({
         title: guard.title,
         description: guard.description,
-        confirmLabel: "Discard",
+        confirmLabel: agtText("Discard"),
         variant: "destructive",
       }).then((ok) => {
         if (!ok) return;
@@ -1075,7 +1080,7 @@ function AppInner() {
     }
     const v = viewRef.current;
     if (v.kind === "pipeline-run" && vanished(v.taskId)) {
-      toast("That pipeline task no longer exists — back to the board.");
+      toast(agtText("That pipeline task no longer exists — back to the board."));
       navigate({ kind: "board" });
     }
   }, [tasks, selected, navigate]);
@@ -1209,7 +1214,7 @@ function AppInner() {
     const parent = tasksRef.current.find((t) => t.id === parentId);
     toastPending({
       taskId: parentId,
-      title: parent?.title || `Pipeline ${parentId.slice(0, 7)}`,
+      title: parent?.title || agtText("Pipeline {arg1}", { arg1: String(parentId.slice(0, 7)) }),
       subtitle: "Pipeline needs you",
       isSelected:
         parentId === selectedIdRef.current
@@ -1228,7 +1233,7 @@ function AppInner() {
     const parent = tasksRef.current.find((t) => t.id === parentId);
     toastPipelineReview({
       taskId: parentId,
-      title: parent?.title || `Pipeline ${parentId.slice(0, 7)}`,
+      title: parent?.title || agtText("Pipeline {arg1}", { arg1: String(parentId.slice(0, 7)) }),
       subtitle: humanReviewSubtitle(pendingGates),
       isSelected:
         parentId === selectedIdRef.current
@@ -1388,13 +1393,13 @@ function AppInner() {
       if (ev.type === "claude_sessions_found") {
         const n = ev.count;
         toast(`${n} Claude Code session${n === 1 ? "" : "s"} found outside Agetor — Review`, {
-          action: { label: "Review", onClick: () => setImportSessionsOpen(true) },
+          action: { label: agtText("Review"), onClick: () => setImportSessionsOpen(true) },
         });
         return;
       }
       if (ev.type === "opencode_sessions_found") {
         toast(opencodeSessionsFoundText(ev.count), {
-          action: { label: "Review", onClick: () => setImportSessionsOpen(true) },
+          action: { label: agtText("Review"), onClick: () => setImportSessionsOpen(true) },
         });
         return;
       }
@@ -1406,7 +1411,7 @@ function AppInner() {
         if (text) {
           toast(text, {
             action: {
-              label: "Settings",
+              label: agtText("Settings"),
               onClick: () => {
                 setSettingsInitialSection("harnesses");
                 setSettingsInitialAgentId(null);
@@ -1644,7 +1649,7 @@ function AppInner() {
             const parent = tasksRef.current.find((t) => t.id === stepParentId);
             return {
               taskId: stepParentId,
-              title: parent?.title || stepParentTitleOf(ev) || `Pipeline ${stepParentId.slice(0, 7)}`,
+              title: parent?.title || stepParentTitleOf(ev) || agtText("Pipeline {arg1}", { arg1: String(stepParentId.slice(0, 7)) }),
               subtitle: stepSubtitle(task, parent),
               isSelected: viewingTask(stepParentId),
               isFocused,
@@ -2205,7 +2210,7 @@ function AppInner() {
   const onOpenOnboardingTerminal = useCallback((harnessId: string) => {
     void api.openHarnessTerminal(harnessId).catch((e: unknown) => {
       const message = e instanceof Error ? e.message : String(e);
-      toast.error("Couldn't open terminal", { description: message });
+      toast.error(agtText("Couldn't open terminal"), { description: message });
     });
   }, []);
 
@@ -2260,7 +2265,7 @@ function AppInner() {
     // Done buttons perform. Every other drop stays refused — an optimistic
     // flip would 409 and snap back (L-A4).
     if (t.pipelineId && !(col === "done" && t.pipelineRun?.status === "done")) {
-      toast("This pipeline task's column is managed by its run.");
+      toast(agtText("This pipeline task's column is managed by its run."));
       return;
     }
     setTasks((cur) => cur.map((x) => (x.id === id ? { ...x, column: col } : x)));
@@ -2297,7 +2302,7 @@ function AppInner() {
     if (!branchBefore || !list) return;
     const after = list.find((t) => t.id === taskId);
     if (after?.branch && after.branch !== branchBefore) {
-      toast(`Branch changed to “${after.branch}” — “${branchBefore}” was already taken.`);
+      toast(agtText("Branch changed to “{arg1}” — “{arg2}” was already taken.", { arg1: String(after.branch), arg2: String(branchBefore) }));
     }
   }, [refresh]);
 
@@ -2352,9 +2357,9 @@ function AppInner() {
       return;
     }
     void confirm({
-      title: "Stop this pipeline?",
-      description: "Live steps will be cancelled and the pending review dismissed. History is kept.",
-      confirmLabel: "Stop",
+      title: agtText("Stop this pipeline?"),
+      description: agtText("Live steps will be cancelled and the pending review dismissed. History is kept."),
+      confirmLabel: agtText("Stop"),
       variant: "destructive",
     }).then((ok) => {
       if (ok) void cancel(t);
@@ -2389,10 +2394,10 @@ function AppInner() {
     const active = t.column === "running" || t.column === "blocked";
     if (active) {
       const ok = await confirm({
-        title: `Archive "${t.title}"?`,
+        title: agtText("Archive \"{arg1}\"?", { arg1: String(t.title) }),
         description:
-          "An agent is still working on this task. Archiving will stop it.",
-        confirmLabel: "Stop & archive",
+          agtText("An agent is still working on this task. Archiving will stop it."),
+        confirmLabel: agtText("Stop & archive"),
         variant: "destructive",
       });
       if (!ok) return;
@@ -2413,9 +2418,9 @@ function AppInner() {
         if (!(e instanceof ApiError && e.status === 409 && isArchiveUncommittedChanges(e.body))) throw e;
         setArchivedAt(t.archivedAt);
         const ok = await confirm({
-          title: `Discard uncommitted changes in "${t.title}"?`,
+          title: agtText("Discard uncommitted changes in \"{arg1}\"?", { arg1: String(t.title) }),
           description: describeArchiveUncommittedChanges(e.body.repositories),
-          confirmLabel: "Discard & archive",
+          confirmLabel: agtText("Discard & archive"),
           variant: "destructive",
         });
         if (!ok) {
@@ -2459,13 +2464,13 @@ function AppInner() {
     // repository's own branch (and drifted checkout) instead of an empty `()`.
     const multiFallback = isMultiRepoTask(t) ? multiRepoDeleteFallback(t.repositories ?? []) : null;
     const ok = await confirm({
-      title: `Delete "${t.title}"?`,
+      title: agtText("Delete \"{arg1}\"?", { arg1: String(t.title) }),
       description: (
         <>
-          The task and its run history will be removed.
+          {agtText("The task and its run history will be removed.")}
           {t.worktreePath && preview && preview.branches.length > 0 && (
             <>
-              {" "}Its git worktree and {preview.branches.length === 1 ? "branch" : "branches"}{" "}
+              {" "}{agtText("Its git worktree and") + " "}{preview.branches.length === 1 ? agtText("branch") : agtText("branches")}{" "}
               <span data-testid="delete-confirm-branches">
                 {preview.branches.map((b, i) => (
                   <span key={b}>
@@ -2474,25 +2479,25 @@ function AppInner() {
                   </span>
                 ))}
               </span>{" "}
-              will be torn down.
+              {agtText("will be torn down.")}
             </>
           )}
           {t.worktreePath && preview && preview.branches.length === 0 && (
-            <> Its git worktree will be torn down; no branches will be deleted.</>
+            <>{" " + agtText("Its git worktree will be torn down; no branches will be deleted.")}</>
           )}
           {t.worktreePath && !preview && multiFallback && (
             <>
-              {" "}Its git worktrees
+              {" "}{agtText("Its git worktrees")}
               {multiFallback.branches && (
                 <>
                   {" "}(
                   <span data-testid="delete-confirm-repo-branches" className="font-mono text-foreground/80">{multiFallback.branches}</span>
                   )
                 </>
-              )}{" "}will also be torn down
+              )}{" "}{agtText("will also be torn down")}
               {multiFallback.maybeDrifted ? (
                 <>
-                  , and possibly the branches they were last on (
+                  {agtText(", and possibly the branches they were last on (")}
                   <span data-testid="delete-confirm-maybe-branch" className="font-mono text-foreground/80">{multiFallback.maybeDrifted}</span>
                   ).
                 </>
@@ -2501,12 +2506,12 @@ function AppInner() {
           )}
           {t.worktreePath && !preview && !multiFallback && (
             <>
-              {" "}Its git worktree (
+              {" "}{agtText("Its git worktree (")}
               <span className="font-mono text-foreground/80">{t.branch}</span>
-              ) will also be torn down
+              {agtText(") will also be torn down")}
               {maybeDrifted ? (
                 <>
-                  , and possibly the branch it was last on (
+                  {agtText(", and possibly the branch it was last on (")}
                   <span data-testid="delete-confirm-maybe-branch" className="font-mono text-foreground/80">{maybeDrifted}</span>
                   ).
                 </>
@@ -2515,7 +2520,7 @@ function AppInner() {
           )}
         </>
       ),
-      confirmLabel: "Delete",
+      confirmLabel: agtText("Delete"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -2644,9 +2649,9 @@ function AppInner() {
   const copyToClipboard = useCallback(async (text: string, what: "branch name" | "worktree path") => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(`Copied ${what}`);
+      toast.success(agtText("Copied {arg1}", { arg1: String(what) }));
     } catch {
-      toast.error("Couldn't copy to clipboard");
+      toast.error(agtText("Couldn't copy to clipboard"));
     }
   }, []);
 
@@ -2740,13 +2745,13 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
       case "resume-recovery":
         void api.resumeFxRecovery(t.id).catch((e: unknown) => {
           const message = e instanceof Error ? e.message : String(e);
-          toast.error("Couldn't resume", { description: message });
+          toast.error(agtText("Couldn't resume"), { description: message });
         });
         break;
       case "cancel-auto-resume":
         void api.cancelFxAutoResume(t.id).catch((e: unknown) => {
           const message = e instanceof Error ? e.message : String(e);
-          toast.error("Couldn't cancel auto-resume", { description: message });
+          toast.error(agtText("Couldn't cancel auto-resume"), { description: message });
         });
         break;
       case "mark-done":
@@ -2853,7 +2858,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
   // the menu is open (see `taskMenu`'s doc comment above).
   const taskMenuItems = useMemo<ContextMenuItem[]>(() => {
     if (!taskMenu) return [];
-    const entries = buildTaskContextMenu(taskMenu.task, { isOpen: taskMenu.isOpen });
+    const entries = buildTaskContextMenu(taskMenu.task, { isOpen: taskMenu.isOpen, locale });
     const items: ContextMenuItem[] = [];
     let prevGroup: TaskMenuGroup | null = null;
     for (const entry of entries) {
@@ -2882,7 +2887,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
       prevGroup = entry.group;
     }
     return items;
-  }, [taskMenu, runTaskMenuAction]);
+  }, [taskMenu, runTaskMenuAction, locale]);
 
   // Shared by GitHubDialog's `onClose` and `onOpenSettings` (the latter also
   // opens SettingsDialog) so the three-setter teardown can't drift out of
@@ -2965,7 +2970,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
               // same-name task already exists). Surface the final name rather
               // than let the user assume the one they saw.
               if (input.branch && created.branch && created.branch !== input.branch) {
-                toast(`Branch set to “${created.branch}” to keep it unique.`);
+                toast(agtText("Branch set to “{arg1}” to keep it unique.", { arg1: String(created.branch) }));
               }
               // nit8: keep the picker's per-pipeline `taskCount` fresh right
               // away rather than waiting on Settings/the editor's own
@@ -3024,6 +3029,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
                     />
                   </div>
                 )}
+                <div className="flex justify-end px-4 pt-2"><SshWorkspace /></div>
                 <KanbanFilters
                   searchInputRef={boardSearchRef}
                   textQuery={textQuery}
@@ -3066,7 +3072,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
                           <Column
                             key={c.id}
                             id={c.id}
-                            label={c.label}
+                            label={agtText(c.label)}
                             tasks={visibleTasks.filter((t) => t.column === c.id)}
                             homeDir={homeDir}
                             stacks={harnessStacks}
@@ -3077,7 +3083,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
                             onOpenAttention={openAttention}
                             onReviewPipeline={reviewPipelineFromBoard}
                             onMarkDone={markDone}
-                            emptyHint={onboardingVisibility.showChecklist ? EMPTY_COLUMN_HINT[c.id] : undefined}
+                            emptyHint={onboardingVisibility.showChecklist && EMPTY_COLUMN_HINT[c.id] ? agtText(EMPTY_COLUMN_HINT[c.id]!) : undefined}
                             selectedTaskId={selected?.id ?? null}
                             onContextMenu={openTaskMenu}
                             menuTaskId={taskMenu?.task.id ?? null}
@@ -3242,7 +3248,7 @@ const runTaskMenuAction = useCallback((action: TaskMenuAction, snapshot: Task, r
         y={taskMenu?.y ?? 0}
         items={taskMenuItems}
         onClose={closeTaskMenu}
-        label="Task actions"
+        label={agtText("Task actions")}
         testId="task-context-menu"
       />
       <GitHubDialog

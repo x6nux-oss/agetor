@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, AlertTriangle, Bot, Info, Loader2 } from "lucide-react";
 import { Dialog, DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -66,6 +67,7 @@ interface Props {
  * file).
  */
 export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, onManagePipelines, onManageAgents }: Props) {
+  const agtText = useTranslations();
   const launch = useTaskLaunch(open, { withPipelines: true });
   const confirm = useConfirm();
 
@@ -351,7 +353,7 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
           <div className="min-w-0">
             <DialogTitle id="create-task-from-issue-dialog-title" className="flex items-center gap-2">
               <Bot className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              Work on this with Agetor
+              {agtText("Work on this with Agetor")}
             </DialogTitle>
             {context && (
               <DialogDescription className="truncate">
@@ -359,13 +361,13 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
               </DialogDescription>
             )}
           </div>
-          <DialogClose disabled={submitting} onClick={onClose} title="Close" />
+          <DialogClose disabled={submitting} onClick={onClose} title={agtText("Close")} />
         </DialogHeader>
 
         <DialogBody className="p-0 md:overflow-hidden">
           {loading && (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Loading…
+              <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading…")}
             </div>
           )}
 
@@ -377,7 +379,7 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
 
           {!loading && !error && !context && (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-              <AlertCircle className="size-4" /> The issue's state changed — close and reopen this dialog.
+              <AlertCircle className="size-4" />{" " + agtText("The issue's state changed — close and reopen this dialog.")}
             </div>
           )}
 
@@ -389,33 +391,32 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
                 <Notice tone="info" icon={<Info className="size-3.5" />}>
                   <p>
                     {wt.effectiveIsolate
-                      ? "Creates a task on a fresh branch in its own worktree."
-                      : "Runs the agent directly in the project checkout — it commits onto your current branch, in your working tree."}{" "}
+                      ? agtText("Creates a task on a fresh branch in its own worktree.")
+                      : agtText("Runs the agent directly in the project checkout — it commits onto your current branch, in your working tree.")}{" "}
                     {thread.commentsError ? (
-                      "The issue is embedded in the prompt (comments couldn't be fetched) and saved as a referenced snapshot file."
+                      agtText("The issue is embedded in the prompt (comments couldn't be fetched) and saved as a referenced snapshot file.")
                     ) : (
                       <>
-                        The issue and its {thread.comments.length} comment
+                        {agtText("The issue and its") + " "}{thread.comments.length}{" " + agtText("comment")}
                         {thread.comments.length === 1 ? "" : "s"}{" "}
-                        {thread.comments.length === 1 ? "is" : "are"} embedded in the prompt and saved as a
-                        referenced snapshot file.
+                        {thread.comments.length === 1 ? "is" : "are"}{" " + agtText("embedded in the prompt and saved as a referenced snapshot file.")}
                       </>
                     )}
-                    {wt.effectiveIsolate && " The agent commits locally; it never pushes."}
-                    {thread.truncated && " Thread truncated at the fetch cap."}
+                    {wt.effectiveIsolate && agtText(" The agent commits locally; it never pushes.")}
+                    {thread.truncated && agtText(" Thread truncated at the fetch cap.")}
                   </p>
                   {thread.refetchCommand && (
                     <p>
-                      Re-fetch: <code className="font-mono">{thread.refetchCommand}</code>
+                      {agtText("Re-fetch:") + " "}<code className="font-mono">{thread.refetchCommand}</code>
                     </p>
                   )}
                 </Notice>
 
                 {thread.commentsError && (
                   <Notice tone="warning" icon={<AlertTriangle className="size-3.5" />}>
-                    <div>Comments weren't fetched — {thread.commentsError}</div>
+                    <div>{agtText("Comments weren't fetched —") + " "}{thread.commentsError}</div>
                     {thread.refetchCommand && (
-                      <div>The agent can fetch them itself with the re-fetch command in the prompt.</div>
+                      <div>{agtText("The agent can fetch them itself with the re-fetch command in the prompt.")}</div>
                     )}
                   </Notice>
                 )}
@@ -440,9 +441,7 @@ export function CreateTaskFromIssueDialog({ open, onClose, context, onCreated, o
                   rows={12}
                   footer={overage && (
                     <Notice tone="warning">
-                      This prompt is {Math.ceil(overage.bytes / 1024)} KB — {launch.overageLabel}'s one-shot
-                      launch caps prompts at {Math.floor(overage.limit / 1024)} KB. Pick another harness or
-                      trim the prompt.
+                      {agtText("This prompt is {size} KB \u2014 {harness}'s one-shot launch caps prompts at {limit} KB. Pick another harness or trim the prompt.", { size: Math.ceil(overage.bytes / 1024), harness: launch.overageLabel, limit: Math.floor(overage.limit / 1024) })}
                     </Notice>
                   )}
                 />

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useState } from "react";
 import { BarChart3, RotateCcw, Terminal, Trash2 } from "lucide-react";
 import { api, type AccountUsageDay, type HarnessesPayload } from "@/lib/api";
@@ -32,10 +33,11 @@ const SIGN_IN_LABEL: Record<AntigravitySignInClass, string> = {
 
 /** The Antigravity row's sign-in class and the link to Google's terms. */
 export function AntigravitySignInLine({ harness }: { harness: Harness }) {
+  const agtText = useTranslations();
   const cls = antigravityClassOf(harness) ?? "google-account";
   return (
     <div data-testid="antigravity-sign-in-line" className="text-2xs leading-snug text-muted-foreground">
-      <span className="font-medium">Sign-in: {SIGN_IN_LABEL[cls]}.</span> <AntigravityTermsLink />
+      <span className="font-medium">{agtText("Sign-in:") + " "}{SIGN_IN_LABEL[cls]}.</span> <AntigravityTermsLink />
     </div>
   );
 }
@@ -53,11 +55,12 @@ const FILL_CLASS: Record<"success" | "warning" | "danger", string> = {
  * "stale" (the failover ignores it too); no snapshot reads "no quota data".
  */
 export function StackQuotaMeter({ quota, now }: { quota: HarnessQuota | undefined; now: number }) {
+  const agtText = useTranslations();
   const summary = quotaSummary(quota, now);
   if (summary.status === "missing") {
     return (
       <span data-testid="harness-quota-meter" className="text-[11px] text-muted-foreground">
-        no quota data
+        {agtText("no quota data")}
       </span>
     );
   }
@@ -68,7 +71,7 @@ export function StackQuotaMeter({ quota, now }: { quota: HarnessQuota | undefine
         className="text-[11px] text-muted-foreground"
         title={quota?.reason ?? undefined}
       >
-        quota unavailable{summary.stale ? " · stale" : ""}
+        {agtText("quota unavailable")}{summary.stale ? agtText(" · stale") : ""}
       </span>
     );
   }
@@ -78,8 +81,8 @@ export function StackQuotaMeter({ quota, now }: { quota: HarnessQuota | undefine
     <span
       data-testid="harness-quota-meter"
       role="img"
-      aria-label={summary.stale ? `${label}, stale` : label}
-      title={ageMin === null ? undefined : `Snapshot ${ageMin} min old`}
+      aria-label={summary.stale ? agtText("{arg1}, stale", { arg1: String(label) }) : label}
+      title={ageMin === null ? undefined : agtText("Snapshot {arg1} min old", { arg1: String(ageMin) })}
       className={cn("flex flex-wrap items-center gap-x-3 gap-y-0.5", summary.stale && "opacity-60")}
     >
       {summary.meters.map((m) => {
@@ -97,7 +100,7 @@ export function StackQuotaMeter({ quota, now }: { quota: HarnessQuota | undefine
           </span>
         );
       })}
-      {summary.stale && <span aria-hidden className="text-[11px] text-muted-foreground">stale</span>}
+      {summary.stale && <span aria-hidden className="text-[11px] text-muted-foreground">{agtText("stale")}</span>}
     </span>
   );
 }
@@ -129,6 +132,7 @@ export interface AccountRowProps {
 
 /** One account row — the same in a stack card and under "Other accounts". */
 export function AccountRow(props: AccountRowProps) {
+  const agtText = useTranslations();
   const {
     harness: h, status, homeDir, position, showQuota, quota, now, chips,
     pendingEnabled, pendingProfileMcp,
@@ -149,9 +153,9 @@ export function AccountRow(props: AccountRowProps) {
           <span
             data-testid="harness-stack-position"
             className="w-14 shrink-0 text-[11px] font-medium text-info"
-            title={position.index === 0 ? "Primary — mirrored onto every backup" : "Backup"}
+            title={position.index === 0 ? agtText("Primary — mirrored onto every backup") : agtText("Backup")}
           >
-            {position.index === 0 ? "1 Primary" : `${position.index + 1} Backup`}
+            {position.index === 0 ? agtText("1 Primary") : agtText("{arg1} Backup", { arg1: String(position.index + 1) })}
           </span>
         )}
         <AgentIcon kind={h.kind} className="size-4 shrink-0" />
@@ -165,27 +169,27 @@ export function AccountRow(props: AccountRowProps) {
             )}
             {!h.enabled && (
               <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground">
-                disabled
+                {agtText("disabled")}
               </span>
             )}
             {isExperimentalKind(h.kind) && (
               <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-warning">
-                experimental
+                {agtText("experimental")}
               </span>
             )}
             {status?.loggedIn === false && (
               <span
                 className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-warning"
-                title={status.authHelp ?? "Not logged in"}
+                title={status.authHelp ?? agtText("Not logged in")}
               >
-                not logged in
+                {agtText("not logged in")}
               </span>
             )}
             {position && (
               <span
                 data-testid="harness-stack-chip"
                 className="rounded border border-info/40 px-1.5 py-0.5 text-[10px] font-medium text-info"
-                title="Harness account stack — fails over to the next account at its limit"
+                title={agtText("Harness account stack — fails over to the next account at its limit")}
               >
                 {position.text}
               </span>
@@ -200,7 +204,7 @@ export function AccountRow(props: AccountRowProps) {
           </div>
           <div className="truncate text-[11px] text-muted-foreground">
             {h.id} · {h.kind}
-            {h.home && <> · HOME={abbreviateHome(h.home, homeDir)}</>}
+            {h.home && <>{" " + agtText("· HOME=")}{abbreviateHome(h.home, homeDir)}</>}
             {status?.version && <> · {status.version}</>}
           </div>
           {status?.loggedIn === false && status.authHelp && (
@@ -224,7 +228,7 @@ export function AccountRow(props: AccountRowProps) {
         <Switch
           checked={pendingEnabled ?? h.enabled}
           onCheckedChange={() => props.onToggleEnabled(h)}
-          aria-label={h.enabled ? `Disable ${h.label}` : `Enable ${h.label}`}
+          aria-label={h.enabled ? agtText("Disable {arg1}", { arg1: String(h.label) }) : agtText("Enable {arg1}", { arg1: String(h.label) })}
         />
         {/* claude-code only: no other kind has a local usage source
             wired yet, and the route 400s for them. */}
@@ -233,9 +237,9 @@ export function AccountRow(props: AccountRowProps) {
             size="icon"
             variant="ghost"
             onClick={() => setUsageOpen((v) => !v)}
-            aria-label={`${usageOpen ? "Hide" : "Show"} token usage for ${h.label}`}
+            aria-label={agtText("{arg1} token usage for {arg2}", { arg1: String(usageOpen ? "Hide" : "Show"), arg2: String(h.label) })}
             aria-expanded={usageOpen}
-            title="Token usage — this account's local 30-day rollup"
+            title={agtText("Token usage — this account's local 30-day rollup")}
           >
             <BarChart3 className="size-4" />
           </Button>
@@ -246,8 +250,8 @@ export function AccountRow(props: AccountRowProps) {
             variant="ghost"
             data-testid="harness-mirror-restore"
             onClick={() => props.onRestore(h)}
-            aria-label={`Restore pre-stack config for ${h.label}`}
-            title="Restore pre-stack config — put back what a stack mirror replaced"
+            aria-label={agtText("Restore pre-stack config for {arg1}", { arg1: String(h.label) })}
+            title={agtText("Restore pre-stack config — put back what a stack mirror replaced")}
           >
             <RotateCcw className="size-4" />
           </Button>
@@ -256,21 +260,21 @@ export function AccountRow(props: AccountRowProps) {
           size="icon"
           variant="ghost"
           onClick={() => props.onOpenTerminal(h)}
-          aria-label={`Open ${h.label} in Terminal`}
-          title="Open in Terminal — load this harness's env to log in or inspect it"
+          aria-label={agtText("Open {arg1} in Terminal", { arg1: String(h.label) })}
+          title={agtText("Open in Terminal — load this harness's env to log in or inspect it")}
         >
           <Terminal className="size-4" />
         </Button>
         {!h.isBuiltin && (
           <>
-            <Button size="sm" variant="ghost" onClick={() => props.onEdit(h)} aria-label={`Edit ${h.label}`}>
-              Edit
+            <Button size="sm" variant="ghost" onClick={() => props.onEdit(h)} aria-label={agtText("Edit {arg1}", { arg1: String(h.label) })}>
+              {agtText("Edit")}
             </Button>
             <Button
               size="icon"
               variant="ghost"
               onClick={() => props.onDelete(h)}
-              aria-label={`Delete ${h.label}`}
+              aria-label={agtText("Delete {arg1}", { arg1: String(h.label) })}
             >
               <Trash2 className="size-4" />
             </Button>
@@ -305,10 +309,10 @@ export function AccountRow(props: AccountRowProps) {
                 size="sm"
                 variant="ghost"
                 data-testid="harness-cooldown-clear"
-                aria-label={`Clear cooldown on ${h.label}${c.model ? ` for ${modelDisplayName(null, c.model)}` : ""}`}
+                aria-label={agtText("Clear cooldown on {arg1}{arg2}", { arg1: String(h.label), arg2: String(c.model ? ` for ${modelDisplayName(null, c.model)}` : "") })}
                 onClick={() => props.onClearCooldown(h, c.model)}
               >
-                Clear
+                {agtText("Clear")}
               </Button>
             </div>
           ))}
@@ -317,17 +321,16 @@ export function AccountRow(props: AccountRowProps) {
       {h.kind === "fx" && (
         <div className="flex items-start gap-2 pl-6">
           <div className="min-w-0 flex-1">
-            <div className="text-xs">Load profile MCP servers</div>
+            <div className="text-xs">{agtText("Load profile MCP servers")}</div>
             <div className="text-[11px] text-muted-foreground">
-              Loads the MCP servers from your own fx profile into each
-              task's session (fx 0.0.13 or later).
+              {agtText("Loads the MCP servers from your own fx profile into each task's session (fx 0.0.13 or later).")}
             </div>
           </div>
           <Switch
             data-testid="harness-profile-mcp-toggle"
             checked={pendingProfileMcp ?? h.profileMcpServers !== false}
             onCheckedChange={(next) => props.onToggleProfileMcp(h, next)}
-            aria-label={`Load profile MCP servers for ${h.label}`}
+            aria-label={agtText("Load profile MCP servers for {arg1}", { arg1: String(h.label) })}
           />
         </div>
       )}
@@ -336,9 +339,8 @@ export function AccountRow(props: AccountRowProps) {
           data-testid="harness-fx-ask-hint"
           className="pl-6 text-[11px] text-muted-foreground"
         >
-          fx's own profile starts in Ask mode. Agetor sets each task's
-          mode itself; to change fx's default, run{" "}
-          <code className="rounded bg-muted px-1">/permissions</code> inside fx.
+          {agtText("fx's own profile starts in Ask mode. Agetor sets each task's mode itself; to change fx's default, run")}{" "}
+          <code className="rounded bg-muted px-1">/permissions</code>{" " + agtText("inside fx.")}
         </div>
       )}
       {usageOpen && <AccountUsageTable harnessId={h.id} />}
@@ -353,6 +355,7 @@ export function AccountRow(props: AccountRowProps) {
  * CLI sessions outside agetor (the budget shown is the account's).
  */
 function AccountUsageTable({ harnessId }: { harnessId: string }) {
+  const agtText = useTranslations();
   const [days, setDays] = useState<AccountUsageDay[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -369,12 +372,12 @@ function AccountUsageTable({ harnessId }: { harnessId: string }) {
     return <p className="px-1 text-[11px] text-danger">{error}</p>;
   }
   if (days === null) {
-    return <p className="px-1 text-[11px] text-muted-foreground">Loading usage…</p>;
+    return <p className="px-1 text-[11px] text-muted-foreground">{agtText("Loading usage…")}</p>;
   }
   if (days.length === 0) {
     return (
       <p className="px-1 text-[11px] text-muted-foreground">
-        No local usage history for this account (last 30 days).
+        {agtText("No local usage history for this account (last 30 days).")}
       </p>
     );
   }
@@ -383,12 +386,12 @@ function AccountUsageTable({ harnessId }: { harnessId: string }) {
       <table className="w-full text-[11px]">
         <thead className="sticky top-0 bg-muted/80 text-muted-foreground">
           <tr>
-            <th className="px-2 py-1 text-left font-medium">Day</th>
-            <th className="px-2 py-1 text-left font-medium">Model</th>
-            <th className="px-2 py-1 text-right font-medium">In</th>
-            <th className="px-2 py-1 text-right font-medium">Out</th>
-            <th className="px-2 py-1 text-right font-medium">Cache w/r</th>
-            <th className="px-2 py-1 text-right font-medium">Msgs</th>
+            <th className="px-2 py-1 text-left font-medium">{agtText("Day")}</th>
+            <th className="px-2 py-1 text-left font-medium">{agtText("Model")}</th>
+            <th className="px-2 py-1 text-right font-medium">{agtText("In")}</th>
+            <th className="px-2 py-1 text-right font-medium">{agtText("Out")}</th>
+            <th className="px-2 py-1 text-right font-medium">{agtText("Cache w/r")}</th>
+            <th className="px-2 py-1 text-right font-medium">{agtText("Msgs")}</th>
           </tr>
         </thead>
         <tbody>

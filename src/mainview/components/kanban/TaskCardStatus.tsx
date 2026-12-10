@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Bot, ListTodo, Paperclip, PauseCircle, Terminal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCountdown, fxPausedBadgeText, fxPausedBadgeTitle } from "@/lib/fx-auto-resume";
@@ -57,6 +58,7 @@ export function TaskCardIdentity({ task }: { task: Task }) {
  * no gap, when the task has none of them.
  */
 export function TaskCardStatus({ task, stacks, limitStates }: { task: Task; stacks: HarnessStack[]; limitStates: HarnessLimitState[] }) {
+  const agtText = useTranslations();
   // Called unconditionally so hook order is stable whether or not this task is
   // paused right now; it ticks only while an auto-resume time is set.
   const fxAutoResumeCountdown = useCountdown(task.fxRecovery?.autoResume?.at ?? null);
@@ -87,7 +89,7 @@ export function TaskCardStatus({ task, stacks, limitStates }: { task: Task; stac
         <CardStat
           icon={ListTodo}
           className={cn(todo.completed === todo.total && "text-success")}
-          title={`${todo.completed} of ${todo.total} tasks done`}
+          title={agtText("{arg1} of {arg2} tasks done", { arg1: String(todo.completed), arg2: String(todo.total) })}
         >
           {todo.completed}/{todo.total}
         </CardStat>

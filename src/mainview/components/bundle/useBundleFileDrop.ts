@@ -1,3 +1,4 @@
+import { uiText } from "@/lib/i18n/locale";
 import { useCallback, useRef, useState } from "react";
 import type React from "react";
 import { toast } from "sonner";
@@ -71,7 +72,7 @@ export function useBundleFileDrop(
     // Read the list synchronously — the DataTransfer is dead after a yield.
     const picked = pickBundleDropFile(Array.from(e.dataTransfer.files));
     if ("error" in picked) {
-      toast.error("Can't import that file", { description: picked.error });
+      toast.error(uiText("Can't import that file"), { description: picked.error });
       return;
     }
     const file = picked.file;
@@ -81,20 +82,20 @@ export function useBundleFileDrop(
         // Confirm click starting an import). The drop was taken, so say why
         // nothing happened rather than loading text into a locked preview.
         if (disabledRef.current) {
-          toast.error("Can't import that file now", {
+          toast.error(uiText("Can't import that file now"), {
             description: "Wait for the import to finish, then drop the file again.",
           });
           return;
         }
         const tooLarge = bundleTextTooLarge(text, `"${file.name}"`);
         if (tooLarge) {
-          toast.error("Can't import that file", { description: tooLarge });
+          toast.error(uiText("Can't import that file"), { description: tooLarge });
           return;
         }
         onTextRef.current(text);
       },
       (err: unknown) =>
-        toast.error("Couldn't read the dropped file", {
+        toast.error(uiText("Couldn't read the dropped file"), {
           description: err instanceof Error ? err.message : String(err),
         }),
     );

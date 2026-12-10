@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useId } from "react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Label } from "@/components/ui/field";
@@ -22,11 +23,12 @@ export function TaskTypePicker({
   className?: string;
   disabled?: boolean;
 }) {
+  const agtText = useTranslations();
   // Per-instance: the panel is always mounted beside an open issue dialog.
   const labelId = `${useId()}-type-label`;
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label id={labelId}>Type</Label>
+      <Label id={labelId}>{agtText("Type")}</Label>
       <div data-testid="task-type-picker">
         <SegmentedControl
           aria-labelledby={labelId}

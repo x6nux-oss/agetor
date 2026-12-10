@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -19,6 +20,7 @@ import { HarnessesPage } from "@/components/settings/HarnessesPage";
 import { isExperimentalKind } from "@/components/settings/HarnessAccountRow";
 import { AntigravitySignInField } from "@/components/settings/AntigravitySignInField";
 import { StackHistory } from "@/components/settings/StackHistory";
+import { LanguageSetting } from "@/components/settings/LanguageSetting";
 import { BackgroundSection } from "@/components/settings/BackgroundSection";
 import { RemoteAccessSection } from "@/components/settings/RemoteAccessSection";
 import { GitHubTokensSection } from "@/components/settings/GitHubTokensSection";
@@ -328,6 +330,7 @@ export function entryView(
 }
 
 export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUserMessagesChange, fxAutoResume, onFxAutoResumeChange, onChange, homeDir, dataDir, initialSection, initialAgentProfileId, initialStackHistoryId, onOpenPipelines, usage = NO_USAGE }: Props) {
+  const agtText = useTranslations();
   const [version, setVersion] = useState<string>("");
   const [payload, setPayload] = useState<HarnessesPayload>({ harnesses: [], statuses: [] });
   const [defaultHarness, setDefaultHarness] = useState<string>("claude-code");
@@ -487,11 +490,11 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
   const onDeleteHarness = async (h: Harness) => {
     const stack = (payload.stacks ?? []).find((st) => st.members.some((m) => m.harnessId === h.id));
     const ok = await confirm({
-      title: `Delete "${h.label}"?`,
+      title: agtText("Delete \"{arg1}\"?", { arg1: String(h.label) }),
       description: stack
-        ? `It is in the stack "${stack.label}"; deleting it removes it from that stack and stops its failover. Tasks already using it will fail to start until reassigned.`
-        : "The alias will be removed. Tasks already using it will fail to start until reassigned.",
-      confirmLabel: "Delete",
+        ? agtText("It is in the stack \"{arg1}\"; deleting it removes it from that stack and stops its failover. Tasks already using it will fail to start until reassigned.", { arg1: String(stack.label) })
+        : agtText("The alias will be removed. Tasks already using it will fail to start until reassigned."),
+      confirmLabel: agtText("Delete"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -504,7 +507,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
       // so a failed delete would otherwise be invisible. Surface it as a toast.
       const message = e instanceof Error ? e.message : String(e);
       const description = await describeHarnessInUse(e) ?? message;
-      toast.error(`Couldn't delete "${h.label}"`, {
+      toast.error(agtText("Couldn't delete \"{arg1}\"", { arg1: String(h.label) }), {
         description,
         duration: Infinity,
       });
@@ -515,21 +518,21 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
 
   const onDeleteStack = async (stack: HarnessStack) => {
     const ok = await confirm({
-      title: `Delete stack "${stack.label}"?`,
+      title: agtText("Delete stack \"{arg1}\"?", { arg1: String(stack.label) }),
       description:
-        "Tasks keep their current account; automatic failover stops immediately. Copied session files stay with their accounts until retention removes them. Its account-switch history is deleted too.",
-      confirmLabel: "Delete",
+        agtText("Tasks keep their current account; automatic failover stops immediately. Copied session files stay with their accounts until retention removes them. Its account-switch history is deleted too."),
+      confirmLabel: agtText("Delete"),
       variant: "destructive",
     });
     if (!ok) return;
     setDeletingStackId(stack.id);
     try {
       await api.deleteHarnessStack(stack.id);
-      toast.success("Stack deleted");
+      toast.success(agtText("Stack deleted"));
       await refresh();
       onChange?.();
     } catch (e) {
-      toast.error("Couldn't delete the stack", {
+      toast.error(agtText("Couldn't delete the stack"), {
         description: e instanceof Error ? e.message : String(e),
         duration: Infinity,
       });
@@ -541,22 +544,22 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
   const onClearCooldown = async (h: Harness, model: string | null) => {
     const ok = await confirm({
       title: model
-        ? `Clear the ${modelDisplayName(null, model)} cooldown on ${h.label}?`
-        : `Clear the account-wide cooldown on ${h.label}?`,
-      description: "The provider may still refuse until its own reset.",
-      confirmLabel: "Clear",
+        ? agtText("Clear the {arg1} cooldown on {arg2}?", { arg1: String(modelDisplayName(null, model)), arg2: String(h.label) })
+        : agtText("Clear the account-wide cooldown on {arg1}?", { arg1: String(h.label) }),
+      description: agtText("The provider may still refuse until its own reset."),
+      confirmLabel: agtText("Clear"),
     });
     if (!ok) return;
     try {
       // The account-wide chip clears only the account-wide row; a per-model
       // chip clears only that model's row.
       const result = await api.clearHarnessCooldown(h.id, model ? { model } : { accountWideOnly: true });
-      toast.success(`Cleared the cooldown on ${h.label}`);
-      if ((result.rearmed ?? 0) > 0) toast.info("Retrying the waiting task(s) soon");
+      toast.success(agtText("Cleared the cooldown on {arg1}", { arg1: String(h.label) }));
+      if ((result.rearmed ?? 0) > 0) toast.info(agtText("Retrying the waiting task(s) soon"));
       await refresh();
       onChange?.();
     } catch (e) {
-      toast.error(`Couldn't clear the cooldown on "${h.label}"`, {
+      toast.error(agtText("Couldn't clear the cooldown on \"{arg1}\"", { arg1: String(h.label) }), {
         description: e instanceof Error ? e.message : String(e),
         duration: Infinity,
       });
@@ -570,11 +573,11 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
       (st) => st.members.length >= 2 && st.members.some((m, i) => i > 0 && m.harnessId === h.id),
     );
     const ok = await confirm({
-      title: `Restore pre-stack config on ${h.label}?`,
+      title: agtText("Restore pre-stack config on {arg1}?", { arg1: String(h.label) }),
       description: asBackup
-        ? "Puts back the files and settings the stack mirror replaced on this account, and removes what it added. This account is a backup in a stack, so the next mirror will re-apply the primary's config."
-        : "Puts back the files and settings the stack mirror replaced on this account, and removes what it added.",
-      confirmLabel: "Restore",
+        ? agtText("Puts back the files and settings the stack mirror replaced on this account, and removes what it added. This account is a backup in a stack, so the next mirror will re-apply the primary's config.")
+        : agtText("Puts back the files and settings the stack mirror replaced on this account, and removes what it added."),
+      confirmLabel: agtText("Restore"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -591,7 +594,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
       await refresh();
       onChange?.();
     } catch (e) {
-      toast.error(`Couldn't restore "${h.label}"`, {
+      toast.error(agtText("Couldn't restore \"{arg1}\"", { arg1: String(h.label) }), {
         description: e instanceof Error ? e.message : String(e),
         duration: Infinity,
       });
@@ -603,7 +606,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
       await api.openHarnessTerminal(h.id);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
-      toast.error(`Couldn't open a terminal for "${h.label}"`, {
+      toast.error(agtText("Couldn't open a terminal for \"{arg1}\"", { arg1: String(h.label) }), {
         description: message,
         duration: Infinity,
       });
@@ -641,9 +644,9 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
           ? `${runningCount} task${runningCount === 1 ? "" : "s"} currently running will keep using this harness until they finish. It will be hidden from the New Task picker, but historical tasks keep their reference.`
           : "It will be hidden from the New Task picker. Historical tasks keep their reference, and you can re-enable it anytime.";
       const ok = await confirm({
-        title: `Disable "${h.label}"?`,
+        title: agtText("Disable \"{arg1}\"?", { arg1: String(h.label) }),
         description,
-        confirmLabel: "Disable",
+        confirmLabel: agtText("Disable"),
         variant: "destructive",
       });
       if (!ok) {
@@ -727,14 +730,14 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
       let ok = false;
       try {
         ok = await confirm({
-          title: "Discard unsaved changes?",
+          title: agtText("Discard unsaved changes?"),
           description:
             current.kind === "agent-editor"
-              ? "Your edits to this agent will be lost."
+              ? agtText("Your edits to this agent will be lost.")
               : current.kind === "stack-editor"
-                ? "Your edits to this stack will be lost."
-                : "Your edits to this harness will be lost.",
-          confirmLabel: "Discard",
+                ? agtText("Your edits to this stack will be lost.")
+                : agtText("Your edits to this harness will be lost."),
+          confirmLabel: agtText("Discard"),
           variant: "destructive",
         });
       } finally {
@@ -770,18 +773,18 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
               variant="ghost"
               size="icon"
               onClick={() => void leaveSubpage(() => setView(backFromSubview(viewRef.current)))}
-              aria-label="Back"
+              aria-label={agtText("Back")}
             >
               <ChevronLeft className="size-4" />
             </Button>
           )}
           <h2 id="settings-dialog-title" className="text-base font-semibold">
-            {view.kind === "section" && "Settings"}
-            {view.kind === "templates" && "Add harness"}
-            {view.kind === "editor" && (view.harnessId ? "Edit harness" : "Add harness")}
-            {view.kind === "agent-editor" && (view.profileId ? "Edit agent" : view.duplicateFromId ? "Duplicate agent" : "Add agent")}
-            {view.kind === "stack-editor" && (view.stackId ? "Edit stack" : "New stack")}
-            {view.kind === "stack-history" && "Stack history"}
+            {view.kind === "section" && agtText("Settings")}
+            {view.kind === "templates" && agtText("Add harness")}
+            {view.kind === "editor" && (view.harnessId ? agtText("Edit harness") : agtText("Add harness"))}
+            {view.kind === "agent-editor" && (view.profileId ? agtText("Edit agent") : view.duplicateFromId ? agtText("Duplicate agent") : agtText("Add agent"))}
+            {view.kind === "stack-editor" && (view.stackId ? agtText("Edit stack") : agtText("New stack"))}
+            {view.kind === "stack-history" && agtText("Stack history")}
           </h2>
         </div>
         <div className="flex items-center gap-2">
@@ -790,7 +793,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
             variant="ghost"
             size="icon"
             onClick={() => void leaveSubpage(closeModal)}
-            aria-label="Close"
+            aria-label={agtText("Close")}
           >
             <X className="size-4" />
           </Button>
@@ -799,7 +802,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
 
       <div className="flex min-h-0 flex-1">
         <nav
-          aria-label="Settings sections"
+          aria-label={agtText("Settings sections")}
           className="flex w-44 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border/60 p-2"
         >
           {SETTINGS_SECTIONS.map((s) => {
@@ -813,7 +816,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
                 aria-current={active ? "page" : undefined}
                 onClick={() => void leaveSubpage(() => setView(openSection(s.id)))}
               >
-                {s.label}
+                {agtText(s.label)}
               </Button>
             );
           })}
@@ -1055,9 +1058,9 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
                         }),
                       (refusal) =>
                         confirm({
-                          title: "Drop this account's mirror records?",
+                          title: agtText("Drop this account's mirror records?"),
                           description: refusal.error,
-                          confirmLabel: "Save anyway",
+                          confirmLabel: agtText("Save anyway"),
                           variant: "destructive",
                         }),
                     );
@@ -1079,7 +1082,7 @@ export function SettingsDialog({ open, onClose, stickyUserMessages, onStickyUser
                     // Editor is unmounted — setFormError would target nothing
                     // and the failure would be silent. Surface it as a toast
                     // instead, mirroring the delete-failure toast above.
-                    toast.error("Couldn't save harness", {
+                    toast.error(agtText("Couldn't save harness"), {
                       description: message,
                       duration: Infinity,
                     });
@@ -1119,6 +1122,7 @@ function compactRefusal(e: unknown): string | null {
  * banner for the duration, since this modal already explains the pause.
  */
 function ArchivedHistorySection() {
+  const agtText = useTranslations();
   const confirm = useConfirm();
   const [days, setDays] = useState<number | null>(() => parseArchivedHistoryRetentionDays(undefined));
   const [loaded, setLoaded] = useState(false);
@@ -1184,15 +1188,14 @@ function ArchivedHistorySection() {
     if (!mountedRef.current) return;
     const estimateSec = Math.max(1, Math.round(fresh?.compactEstimateSec ?? 0));
     const ok = await confirm({
-      title: "Compact the database?",
+      title: agtText("Compact the database?"),
       description: (
         <>
-          Rewrites the database file to give back unused space
-          {fresh ? ` (about ${formatBytes(fresh.reclaimableBytes)} reclaimable)` : ""}. This takes about {estimateSec} s,
-          and Agetor won't respond while it runs. Compacting is refused while any task is running.
+          {agtText("Rewrites the database file to give back unused space")}
+          {fresh ? agtText(" (about {arg1} reclaimable)", { arg1: String(formatBytes(fresh.reclaimableBytes)) }) : ""}{agtText(". This takes about") + " "}{estimateSec}{" " + agtText("s, and Agetor won't respond while it runs. Compacting is refused while any task is running.")}
         </>
       ),
-      confirmLabel: "Compact",
+      confirmLabel: agtText("Compact"),
     });
     if (!ok || !mountedRef.current) return;
     setCompacting({ estimateSec });
@@ -1214,7 +1217,7 @@ function ArchivedHistorySection() {
   return (
     <section className="space-y-1" data-testid="settings-archived-history">
       <label htmlFor="archived-history-retention" className="text-xs text-muted-foreground">
-        Archived task history
+        {agtText("Archived task history")}
       </label>
       <Select
         id="archived-history-retention"
@@ -1225,14 +1228,12 @@ function ArchivedHistorySection() {
       >
         {retentionSelectOptions(days).map((d) => (
           <option key={d === null ? "off" : d} value={d === null ? "off" : String(d)}>
-            {d === null ? "Off — keep everything" : `Trim after ${retentionOptionLabel(d)}`}
+            {d === null ? agtText("Off — keep everything") : agtText("Trim after {arg1}", { arg1: String(retentionOptionLabel(d)) })}
           </option>
         ))}
       </Select>
       <p className="text-[11px] text-muted-foreground">
-        Large tool outputs (over 4 KB) in tasks archived longer than this are trimmed to their first 4 KB. This is
-        one-way: "Rebuild from session JSONL" can only restore them while Claude's own transcript still exists.
-        Runs automatically after launch and daily.
+        {agtText("Large tool outputs (over 4 KB) in tasks archived longer than this are trimmed to their first 4 KB. This is one-way: \"Rebuild from session JSONL\" can only restore them while Claude's own transcript still exists. Runs automatically after launch and daily.")}
       </p>
       {prefError && <p className="text-[11px] text-danger" data-testid="settings-archived-history-error">{prefError}</p>}
       {stats && (
@@ -1248,13 +1249,13 @@ function ArchivedHistorySection() {
           disabled={compacting !== null}
           onClick={() => { void onCompact(); }}
         >
-          Compact database
+          {agtText("Compact database")}
         </Button>
-        <span className="text-[11px] text-muted-foreground">Reclaims unused space; pauses Agetor briefly.</span>
+        <span className="text-[11px] text-muted-foreground">{agtText("Reclaims unused space; pauses Agetor briefly.")}</span>
       </div>
       {compactResult && (
         <p className="text-[11px] text-success" data-testid="settings-db-compact-result">
-          Compacted: {formatBytes(compactResult.beforeBytes)} → {formatBytes(compactResult.afterBytes)}
+          {agtText("Compacted:") + " "}{formatBytes(compactResult.beforeBytes)} → {formatBytes(compactResult.afterBytes)}
         </p>
       )}
       {compactRefused && (
@@ -1271,10 +1272,10 @@ function ArchivedHistorySection() {
             <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden />
             <div className="space-y-1">
               <h2 id="db-compacting-title" className="text-sm font-medium">
-                Compacting… ~{compacting?.estimateSec ?? 0} s
+                {agtText("Compacting… ~")}{compacting?.estimateSec ?? 0} s
               </h2>
               <p className="text-xs text-muted-foreground">
-                Agetor won't respond until this finishes. Please don't quit.
+                {agtText("Agetor won't respond until this finishes. Please don't quit.")}
               </p>
             </div>
           </div>
@@ -1318,6 +1319,7 @@ function GeneralSection({
    *  onboarding checklist underneath is visible after replaying it. */
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   // Disabled harnesses are excluded from the default-harness picker so a
   // soft-deleted harness can't silently become the default for new tasks.
   const enabledHarnesses = payload.harnesses.filter((h) => h.enabled);
@@ -1329,9 +1331,10 @@ function GeneralSection({
   const [replayingOnboarding, setReplayingOnboarding] = useState(false);
   return (
     <div className="space-y-6 pt-3 text-sm">
-      <SettingsGroup title="Appearance">
+      <SettingsGroup title={agtText("Appearance")}>
+        <LanguageSetting />
         <section className="space-y-1">
-          <label className="text-xs text-muted-foreground">Theme</label>
+          <label className="text-xs text-muted-foreground">{agtText("Theme")}</label>
           <div className="grid grid-cols-3 gap-1">
             {THEME_PREFERENCES.map((t) => {
               const Icon = THEME_PREFERENCE_ICON[t.id];
@@ -1350,18 +1353,18 @@ function GeneralSection({
             })}
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Auto follows your system's appearance and switches live if it changes.
+            {agtText("Auto follows your system's appearance and switches live if it changes.")}
           </p>
         </section>
 
         <section className="space-y-1">
-          <label className="text-xs text-muted-foreground">Font size</label>
-          <div role="group" aria-label="Font size" className="flex items-center gap-1.5">
+          <label className="text-xs text-muted-foreground">{agtText("Font size")}</label>
+          <div role="group" aria-label={agtText("Font size")} className="flex items-center gap-1.5">
             <Button
               size="sm"
               variant="outline"
               className="w-8 px-0 aria-disabled:cursor-default aria-disabled:opacity-50"
-              aria-label="Decrease font size"
+              aria-label={agtText("Decrease font size")}
               aria-disabled={!canDecreaseFontSize}
               onClick={() => {
                 if (!canDecreaseFontSize) return;
@@ -1377,7 +1380,7 @@ function GeneralSection({
               size="sm"
               variant="outline"
               className="w-8 px-0 aria-disabled:cursor-default aria-disabled:opacity-50"
-              aria-label="Increase font size"
+              aria-label={agtText("Increase font size")}
               aria-disabled={!canIncreaseFontSize}
               onClick={() => {
                 if (!canIncreaseFontSize) return;
@@ -1390,14 +1393,14 @@ function GeneralSection({
               size="sm"
               variant="ghost"
               className="aria-disabled:cursor-default aria-disabled:opacity-50"
-              aria-label="Reset font size"
+              aria-label={agtText("Reset font size")}
               aria-disabled={!canResetFontSize}
               onClick={() => {
                 if (!canResetFontSize) return;
                 resetFontSize({ silent: true });
               }}
             >
-              Reset
+              {agtText("Reset")}
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">{FONT_SIZE_HINT}</p>
@@ -1406,24 +1409,24 @@ function GeneralSection({
         <section className="space-y-1">
           <div className="flex items-center justify-between gap-4">
             <label htmlFor="sticky-user-messages" className="text-xs text-muted-foreground">
-              Sticky user messages
+              {agtText("Sticky user messages")}
             </label>
             <Switch
               id="sticky-user-messages"
               checked={stickyUserMessages}
               onCheckedChange={onStickyUserMessagesChange}
-              aria-label="Sticky user messages"
+              aria-label={agtText("Sticky user messages")}
             />
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Keep your latest sent message visible while its response scrolls. Turn this off for a standard chat list.
+            {agtText("Keep your latest sent message visible while its response scrolls. Turn this off for a standard chat list.")}
           </p>
         </section>
       </SettingsGroup>
 
-      <SettingsGroup title="Tasks">
+      <SettingsGroup title={agtText("Tasks")}>
         <section className="space-y-1">
-          <label className="text-xs text-muted-foreground">Default harness for new tasks</label>
+          <label className="text-xs text-muted-foreground">{agtText("Default harness for new tasks")}</label>
           <Select value={defaultHarness} onChange={(e) => onPickDefault(e.target.value)}>
             {enabledHarnesses.map((h) => (
               <option key={h.id} value={h.id}>
@@ -1437,37 +1440,34 @@ function GeneralSection({
         <ArchivedHistorySection />
       </SettingsGroup>
 
-      <SettingsGroup title="Privacy & security">
+      <SettingsGroup title={agtText("Privacy & security")}>
         <section className="space-y-1">
           <div className="flex items-center justify-between gap-4">
             <label htmlFor="disclaim-spawned-agents" className="text-xs text-muted-foreground">
-              Keep Agetor's macOS permissions away from agents (macOS)
+              {agtText("Keep Agetor's macOS permissions away from agents (macOS)")}
             </label>
             <Switch
               id="disclaim-spawned-agents"
               checked={disclaimSpawnedAgents}
               // keep in sync with DISCLAIM_PREF_KEY in src/bun/disclaim.ts
               onCheckedChange={onDisclaimSpawnedAgentsChange}
-              aria-label="Keep Agetor's macOS permissions away from agents (macOS)"
+              aria-label={agtText("Keep Agetor's macOS permissions away from agents (macOS)")}
             />
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Agents and the programs Agetor runs in the background, such as git and harness checks, ask for macOS
-            permissions under their own name instead of Agetor's, so a grant sticks after you allow it once. Turned off,
-            they run with Agetor's macOS permissions, including the microphone if you allowed it. Only this switch can
-            turn it off, and Agetor asks again at the next launch.
+            {agtText("Agents and the programs Agetor runs in the background, such as git and harness checks, ask for macOS permissions under their own name instead of Agetor's, so a grant sticks after you allow it once. Turned off, they run with Agetor's macOS permissions, including the microphone if you allowed it. Only this switch can turn it off, and Agetor asks again at the next launch.")}
           </p>
         </section>
       </SettingsGroup>
 
-      <SettingsGroup title="Background">
+      <SettingsGroup title={agtText("Background")}>
         <BackgroundSection />
       </SettingsGroup>
 
       {/* Renders nothing in a build that ships without the Companion. */}
       <RemoteAccessSection />
 
-      <SettingsGroup title="Getting started">
+      <SettingsGroup title={agtText("Getting started")}>
         <section className="space-y-1">
           <div>
             <Button
@@ -1491,11 +1491,11 @@ function GeneralSection({
                 onClose();
               }}
             >
-              Show getting started guide
+              {agtText("Show getting started guide")}
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Bring back the onboarding checklist.
+            {agtText("Bring back the onboarding checklist.")}
           </p>
         </section>
       </SettingsGroup>
@@ -1520,6 +1520,7 @@ function discoveredToTemplate(a: DiscoveredAccount): HarnessTemplate {
 }
 
 function TemplatePicker({ onPick }: { onPick: (t: HarnessTemplate) => void }) {
+  const agtText = useTranslations();
   // Existing logged-in Claude config dirs no harness points at yet. Loaded
   // on open; a failed probe degrades to the static templates only.
   const [discovered, setDiscovered] = useState<DiscoveredAccount[]>([]);
@@ -1533,12 +1534,12 @@ function TemplatePicker({ onPick }: { onPick: (t: HarnessTemplate) => void }) {
   return (
     <div className="space-y-2 pt-3">
       <p className="text-xs text-muted-foreground">
-        Pick a starting point. You can edit every field before saving.
+        {agtText("Pick a starting point. You can edit every field before saving.")}
       </p>
       {discovered.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            Detected accounts
+            {agtText("Detected accounts")}
           </p>
           {discovered.map((a) => (
             <button
@@ -1553,12 +1554,12 @@ function TemplatePicker({ onPick }: { onPick: (t: HarnessTemplate) => void }) {
               <AgentIcon kind="claude-code" className="mt-0.5 size-4 shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium">
-                  Existing Claude account · {a.email}
+                  {agtText("Existing Claude account ·") + " "}{a.email}
                 </div>
                 <div className="truncate text-[11px] text-muted-foreground">
                   {a.configDir}
                   {a.billingType && <> · {a.billingType}</>}
-                  {" "}· already logged in, no setup needed
+                  {" "}{agtText("· already logged in, no setup needed")}
                 </div>
               </div>
             </button>
@@ -1580,7 +1581,7 @@ function TemplatePicker({ onPick }: { onPick: (t: HarnessTemplate) => void }) {
             >
               {experimental && (
                 <span className="mt-0.5 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-warning">
-                  Experimental
+                  {agtText("Experimental")}
                 </span>
               )}
               <AgentIcon kind={t.kind} className="mt-0.5 size-4 shrink-0" />
@@ -1621,6 +1622,7 @@ function Editor({
   onCancel: () => void;
   onSubmit: (input: HarnessInput) => void;
 }) {
+  const agtText = useTranslations();
   // When creating from a template, pre-bump the suggested id past any
   // already-taken slug (claude-2 → claude-3 …) so two clicks of "Additional
   // Claude Code" don't both default to the same id. If `home` ends with the
@@ -1712,7 +1714,7 @@ function Editor({
     <div className="space-y-3 pt-3 text-sm">
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="text-xs text-muted-foreground">Id (slug)</label>
+          <label className="text-xs text-muted-foreground">{agtText("Id (slug)")}</label>
           <Input
             {...IDENTIFIER_INPUT_PROPS}
             value={id}
@@ -1722,7 +1724,7 @@ function Editor({
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-muted-foreground">Label</label>
+          <label className="text-xs text-muted-foreground">{agtText("Label")}</label>
           <Input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
@@ -1732,7 +1734,7 @@ function Editor({
         </div>
       </div>
       <div className="space-y-1">
-        <label className="text-xs text-muted-foreground">Harness type</label>
+        <label className="text-xs text-muted-foreground">{agtText("Harness type")}</label>
         <div className="grid grid-cols-3 gap-1 sm:grid-cols-8">
           {(["claude-code", "codex", "cursor", "gemini", "antigravity", "fx", "opencode", "copilot"] as AgentKind[]).map((k) => {
             const experimental = isExperimentalKind(k);
@@ -1774,11 +1776,11 @@ function Editor({
         />
         <p className="text-[11px] leading-snug text-muted-foreground">
           {HARNESS_HOME_COPY[kind].help}
-          {" "}Leave empty to share the default account.
+          {" "}{agtText("Leave empty to share the default account.")}
         </p>
       </div>
       <div className="space-y-1">
-        <label className="text-xs text-muted-foreground">Bin override (absolute path; optional)</label>
+        <label className="text-xs text-muted-foreground">{agtText("Bin override (absolute path; optional)")}</label>
         <Input
           {...IDENTIFIER_INPUT_PROPS}
           value={bin}
@@ -1796,7 +1798,7 @@ function Editor({
         />
       )}
       <div className="space-y-1">
-        <label className="text-xs text-muted-foreground">Env vars (one KEY=value per line)</label>
+        <label className="text-xs text-muted-foreground">{agtText("Env vars (one KEY=value per line)")}</label>
         <Textarea
           value={envText}
           onChange={(e) => setEnvText(e.target.value)}
@@ -1806,7 +1808,7 @@ function Editor({
         />
         {parsedEnv.ignored > 0 && (
           <p className="text-[11px] leading-snug text-warning">
-            {parsedEnv.ignored} line{parsedEnv.ignored === 1 ? "" : "s"} ignored — each entry needs <code className="font-mono">KEY=value</code>.
+            {parsedEnv.ignored}{" " + agtText("line")}{parsedEnv.ignored === 1 ? "" : "s"}{" " + agtText("ignored — each entry needs") + " "}<code className="font-mono">KEY=value</code>.
           </p>
         )}
       </div>
@@ -1819,10 +1821,10 @@ function Editor({
 
       <div className="flex justify-end gap-2 border-t border-border/60 pt-3">
         <Button variant="outline" onClick={onCancel} disabled={busy}>
-          Cancel
+          {agtText("Cancel")}
         </Button>
         <Button onClick={submit} disabled={busy}>
-          {isEdit ? "Save" : "Add harness"}
+          {isEdit ? agtText("Save") : agtText("Add harness")}
         </Button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { api, ApiError, type ClaudeSessionList, type ClaudeSessionListItem } from "@/lib/api";
@@ -84,6 +85,7 @@ const omitKeys = (prev: Record<string, string>, keys: Iterable<string>): Record<
 };
 
 export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
+  const agtText = useTranslations();
   const [claudeSessions, setClaudeSessions] = useState<ClaudeSessionListItem[]>([]);
   const [opencodeSessions, setOpencodeSessions] = useState<OpencodeSessionListItem[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -402,32 +404,32 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
         <header className="flex items-center justify-between border-b border-border/60 px-4 py-3">
           <div className="min-w-0">
             <h2 id="import-claude-sessions-title" className="text-sm font-semibold">
-              Import sessions
+              {agtText("Import sessions")}
             </h2>
             <p className="text-[11px] text-muted-foreground">
-              Claude Code and OpenCode sessions started outside Agetor
+              {agtText("Claude Code and OpenCode sessions started outside Agetor")}
             </p>
           </div>
-          <Button size="icon" variant="ghost" onClick={onClose} aria-label="Close">
+          <Button size="icon" variant="ghost" onClick={onClose} aria-label={agtText("Close")}>
             <X className="size-4" />
           </Button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
           {claudeError && (
             <p className="mb-2 text-xs text-destructive" data-testid="import-sessions-error" data-kind="claude-code">
-              Claude Code: {claudeError}
+              {agtText("Claude Code:") + " "}{claudeError}
             </p>
           )}
           {opencodeError && (
             <p className="mb-2 text-xs text-destructive" data-testid="import-sessions-error" data-kind="opencode">
-              OpenCode: {opencodeError}
+              {agtText("OpenCode:") + " "}{opencodeError}
             </p>
           )}
           {loading && rows.length === 0 && (
-            <p className="text-xs text-muted-foreground">Looking for sessions…</p>
+            <p className="text-xs text-muted-foreground">{agtText("Looking for sessions…")}</p>
           )}
           {!loading && rows.length === 0 && !claudeError && !opencodeError && (
-            <p className="text-xs text-muted-foreground">No sessions to import.</p>
+            <p className="text-xs text-muted-foreground">{agtText("No sessions to import.")}</p>
           )}
           {importableKeys.length > 0 && (
             <label className="mb-2 flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -439,7 +441,7 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
                 data-testid="import-claude-sessions-select-all"
                 onChange={toggleAll}
               />
-              Select importable
+              {agtText("Select importable")}
             </label>
           )}
           <ul className="space-y-2">
@@ -462,7 +464,7 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
                     checked={selected.has(row.key)}
                     disabled={!row.session.importable || busy}
                     data-testid="import-claude-session-select"
-                    aria-label={`Select ${title}`}
+                    aria-label={agtText("Select {arg1}", { arg1: String(title) })}
                     onChange={() => toggle(row.key)}
                   />
                   <div className="min-w-0 flex-1">
@@ -473,7 +475,7 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
                           data-testid="import-claude-session-live"
                           className="shrink-0 rounded bg-warning/15 px-1 py-px text-[10px] font-medium text-warning"
                         >
-                          Live
+                          {agtText("Live")}
                         </span>
                       )}
                       <span
@@ -488,14 +490,14 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
                       <div className="mt-0.5 text-[11px] text-muted-foreground">
                         <span className="truncate">{basename(row.session.cwd)}</span>
                         {row.session.gitBranch ? ` · ${row.session.gitBranch}` : ""}
-                        {row.session.branchMismatch && row.session.liveBranch ? ` (folder is on ${row.session.liveBranch})` : ""}
+                        {row.session.branchMismatch && row.session.liveBranch ? agtText(" (folder is on {arg1})", { arg1: String(row.session.liveBranch) }) : ""}
                         {row.session.model ? (
                           <span data-testid="import-claude-session-model">{` · ${modelDisplayName("claude-code", (claudeIdFromCliModel(row.session.model) ?? row.session.model))}`}</span>
                         ) : null}
                         {activity ? (
                           <span data-testid="import-claude-session-activity">{` · ${activity}`}</span>
                         ) : null}
-                        {` · ${row.session.messageCount} messages`}
+                        {agtText(" · {arg1} messages", { arg1: String(row.session.messageCount) })}
                       </div>
                     ) : (
                       <div className="mt-0.5 text-[11px] text-muted-foreground" title={row.session.directory}>
@@ -522,7 +524,7 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
                         title={blocked ?? undefined}
                         onClick={() => void importOne(row)}
                       >
-                        Import
+                        {agtText("Import")}
                       </Button>
                       {row.kind === "claude-code" && row.session.branchMismatch && row.session.gitBranch && (
                         <Button
@@ -531,11 +533,11 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
                           data-testid="import-claude-session-switch"
                           disabled={busy || row.session.liveness === "live" || row.session.blockedReason === "live"}
                           title={row.session.liveness === "live" || row.session.blockedReason === "live"
-                            ? (row.session.liveHint ?? "Close it in your terminal first")
+                            ? (row.session.liveHint ?? agtText("Close it in your terminal first"))
                             : undefined}
                           onClick={() => void checkout(row.session)}
                         >
-                          Switch to {row.session.gitBranch}
+                          {agtText("Switch to") + " "}{row.session.gitBranch}
                         </Button>
                       )}
                       {row.kind === "claude-code" && row.session.blockedReason === "no-harness" && accountFor(row.session) && (
@@ -546,7 +548,7 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
                           disabled={busy}
                           onClick={() => void addAccount(row.session)}
                         >
-                          Add
+                          {agtText("Add")}
                         </Button>
                       )}
                     </div>
@@ -563,10 +565,10 @@ export function ImportSessionsDialog({ open, onClose, onImported }: Props) {
             disabled={busy || selectedCount === 0}
             onClick={() => void importSelected()}
           >
-            {selectedCount > 0 ? `Import selected (${selectedCount})` : "Import selected"}
+            {selectedCount > 0 ? agtText("Import selected ({arg1})", { arg1: String(selectedCount) }) : agtText("Import selected")}
           </Button>
           <Button size="sm" variant="outline" disabled={loading || busy} onClick={() => void recheckAll()}>
-            Re-check
+            {agtText("Re-check")}
           </Button>
         </footer>
       </div>

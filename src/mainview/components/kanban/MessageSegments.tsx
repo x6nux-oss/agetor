@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // Renderers for the `MessageSegment[]` model produced by
 // `src/shared/user-message.ts`'s `parseMessageSegments` — the general
 // "beautify any tag" mechanism described in
@@ -58,12 +59,13 @@ export function MachineLabel({ children }: { children: React.ReactNode }) {
  *  the rendered body and shows this instead, display-only, so the raw
  *  persisted event is untouched. */
 export function HandoffReminderBadge() {
+  const agtText = useTranslations();
   return (
     <div
       data-testid="handoff-reminder-badge"
       className="mb-1 inline-flex w-fit items-center gap-1 rounded-md bg-muted/60 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
     >
-      Automatic handoff reminder
+      {agtText("Automatic handoff reminder")}
     </div>
   );
 }
@@ -87,13 +89,14 @@ export function CommandOutputBody({ output }: { output: string }) {
  *  present, the first 8 chars of the forked agent's id) rather than the raw
  *  JSON body. */
 export function ForkedSkillCard({ launch }: { launch: ForkedSkillLaunch }) {
+  const agtText = useTranslations();
   return (
     <div
       data-testid="forked-skill-card"
       className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-1 text-[11px]"
     >
       <GitFork className="size-3 text-primary" />
-      <span>Skill launched in background</span>
+      <span>{agtText("Skill launched in background")}</span>
       <span className="rounded-md border border-primary/40 bg-primary/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-primary">
         {forkedSkillLabel(launch)}
       </span>
@@ -102,7 +105,7 @@ export function ForkedSkillCard({ launch }: { launch: ForkedSkillLaunch }) {
           className="font-mono text-[10px] text-muted-foreground"
           title={launch.agentId}
         >
-          agent {launch.agentId.slice(0, 8)}
+          {agtText("agent") + " "}{launch.agentId.slice(0, 8)}
         </span>
       )}
     </div>
@@ -111,9 +114,10 @@ export function ForkedSkillCard({ launch }: { launch: ForkedSkillLaunch }) {
 
 /** A `<bash-input>` tag — the command line of a `!`-prefixed shell escape. */
 export function ShellInputBlock({ command }: { command: string }) {
+  const agtText = useTranslations();
   return (
     <div data-testid="shell-input-block">
-      <MachineLabel>shell</MachineLabel>
+      <MachineLabel>{agtText("shell")}</MachineLabel>
       <div className="flex items-start gap-1">
         <Terminal className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
         <span className="whitespace-pre-wrap font-mono text-[11px] text-foreground">
@@ -137,12 +141,13 @@ export function ShellOutputBlock({
   kind: "stdout" | "stderr";
   body: string;
 }) {
+  const agtText = useTranslations();
   const trimmed = body.trim();
   if (!trimmed) return null;
   const isError = kind === "stderr";
   return (
     <div data-testid="shell-output-block" data-kind={kind}>
-      <MachineLabel>{isError ? "shell error" : "shell output"}</MachineLabel>
+      <MachineLabel>{isError ? agtText("shell error") : agtText("shell output")}</MachineLabel>
       <div
         className={cn(
           "whitespace-pre-wrap font-mono text-[11px]",
@@ -163,6 +168,7 @@ export function ShellOutputBlock({
  *  user text via the normal segment flow right below this block, same as
  *  any other tag — this component only owns the instructions body itself. */
 export function AgentInstructionsBlock({ body }: { body: string }) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   const trimmed = body.trim();
   return (
@@ -181,7 +187,7 @@ export function AgentInstructionsBlock({ body }: { body: string }) {
           className={cn("size-3 shrink-0 transition-transform", open && "rotate-90")}
           aria-hidden
         />
-        Agent instructions
+        {agtText("Agent instructions")}
       </button>
       {open && trimmed && (
         <div className="agetor-md px-2 pb-1.5 pt-0.5">
@@ -311,12 +317,13 @@ export function MessageSegments({
   segments: MessageSegment[];
   depth?: number;
 }) {
+  const agtText = useTranslations();
   const visibleSegments = segments.filter((seg) => !rendersNothing(seg));
 
   if (segments.length > 0 && visibleSegments.length === 0) {
     return (
       <div data-testid="message-segments">
-        <MachineLabel>shell output</MachineLabel>
+        <MachineLabel>{agtText("shell output")}</MachineLabel>
         <CommandOutputBody output="" />
       </div>
     );
@@ -338,7 +345,7 @@ export function MessageSegments({
         if (seg.name === "local-command-stdout") {
           return (
             <div key={i}>
-              <MachineLabel>command output</MachineLabel>
+              <MachineLabel>{agtText("command output")}</MachineLabel>
               <CommandOutputBody output={stripAnsiSgr(seg.body).trim()} />
             </div>
           );

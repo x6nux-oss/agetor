@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // The handoff-file reference chip on a step's prompt bubble
 // (`docs/plans/formatted-handoff.md` D18). The runner attaches every previous
 // handoff it hands to a step as a path-only reference to
@@ -89,6 +90,7 @@ export function RecordHandoffDialog({
   graph: PipelineGraph | null;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   if (record.handoff === null) return null;
   const stepName = stepNameFor(graph, record.stepId) ?? record.stepId;
   return (
@@ -96,7 +98,7 @@ export function RecordHandoffDialog({
       open
       onClose={onClose}
       handoff={record.handoff}
-      title={`Handoff from "${stepName}"`}
+      title={agtText("Handoff from \"{arg1}\"", { arg1: String(stepName) })}
       untrusted
       stepName={stepName}
       next={handoffNextLabel(record.handoff, graph, record.stepId)}
@@ -105,6 +107,7 @@ export function RecordHandoffDialog({
 }
 
 export function HandoffFileChip({ path, taskId }: { path: string; taskId?: string }) {
+  const agtText = useTranslations();
   const ctx = useHandoffView();
   const record = useMemo(() => handoffRecordForFile(path, ctx.parentId, ctx.run), [path, ctx.parentId, ctx.run]);
   const stepName = record ? (stepNameFor(ctx.graph, record.stepId) ?? record.stepId) : null;
@@ -141,7 +144,7 @@ export function HandoffFileChip({ path, taskId }: { path: string; taskId?: strin
         y={menu?.y ?? 0}
         items={items}
         onClose={() => setMenu(null)}
-        label="Handoff file actions"
+        label={agtText("Handoff file actions")}
         testId="handoff-file-menu"
       />
       {modalOpen && record && (

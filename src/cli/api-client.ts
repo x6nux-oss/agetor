@@ -439,6 +439,9 @@ export class AgetorClient {
   cancelRun(runId: string): Promise<{ ok?: boolean; cancelled?: boolean }> {
     return this.req("POST", `/runs/${encodeURIComponent(runId)}/cancel`);
   }
+  latestSshWorkspaceEvents(taskId: string): Promise<{ events: RunEvent[]; hasMore: boolean }> {
+    return this.req("GET", `/tasks/${encodeURIComponent(taskId)}/events/page?beforeId=${Number.MAX_SAFE_INTEGER}&limit=100`);
+  }
   rebuildEvents(runId: string): Promise<{ events: RunEvent[]; reason?: string }> {
     return this.req("GET", `/runs/${encodeURIComponent(runId)}/rebuild-events`);
   }

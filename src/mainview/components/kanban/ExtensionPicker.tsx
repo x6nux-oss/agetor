@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Blocks, BookText, Bot, ChevronDown, Plug, Puzzle, Sparkles } from "lucide-react";
@@ -79,6 +80,7 @@ export function ExtensionPicker({
   onPromptsOpen,
   variant = "toolbar",
 }: Props) {
+  const agtText = useTranslations();
   const launch = variant === "launch";
   const kinds = launch ? LAUNCH_KINDS : KINDS;
   const [open, setOpen] = useState(false);
@@ -193,8 +195,8 @@ export function ExtensionPicker({
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         title={launch
-          ? "Insert an MCP server, skill or plugin reference, or a saved prompt"
-          : "Insert an MCP server, skill, plugin, or agent reference, or a saved prompt"}
+          ? agtText("Insert an MCP server, skill or plugin reference, or a saved prompt")
+          : agtText("Insert an MCP server, skill, plugin, or agent reference, or a saved prompt")}
         className={cn(
           "inline-flex h-8 max-w-full items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs text-muted-foreground",
           launch && "w-full",
@@ -204,7 +206,7 @@ export function ExtensionPicker({
       >
         <Blocks className="size-3.5 shrink-0" aria-hidden />
         <span className={cn("min-w-0 truncate", launch && "flex-1 text-left")}>
-          {launch ? "MCP · Skills · Plugins · Prompts" : "MCP · Skills · Plugins · Agents · Prompts"}
+          {launch ? agtText("MCP · Skills · Plugins · Prompts") : agtText("MCP · Skills · Plugins · Agents · Prompts")}
         </span>
         <ChevronDown aria-hidden className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")} />
       </button>
@@ -246,7 +248,7 @@ export function ExtensionPicker({
                   if (choice) insert(choice);
                 }
               }}
-              placeholder="Search…"
+              placeholder={agtText("Search…")}
               className="w-full rounded bg-muted/40 px-2 py-1 text-2xs outline-none placeholder:text-muted-foreground"
             />
           </div>
@@ -255,9 +257,9 @@ export function ExtensionPicker({
               <p className="px-3 py-2 text-2xs text-muted-foreground">
                 {!extensions.some((e) => kinds.some((k) => k.kind === e.kind)) && (savedPrompts?.length ?? 0) === 0
                   ? launch
-                    ? "No MCP servers, skills or plugins found for this project, and no saved prompts."
-                    : "No MCP servers, skills, plugins, or agents found for this project, and no saved prompts."
-                  : "No matches."}
+                    ? agtText("No MCP servers, skills or plugins found for this project, and no saved prompts.")
+                    : agtText("No MCP servers, skills, plugins, or agents found for this project, and no saved prompts.")
+                  : agtText("No matches.")}
               </p>
             ) : (
               grouped.map((g, gi) => {

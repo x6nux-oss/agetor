@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { GitBranch, GitFork } from "lucide-react";
 import { abbreviateHome } from "@/lib/utils";
 import { driftOf, driftTitle } from "@/lib/branch-drift";
@@ -20,6 +21,7 @@ function repoNameOf(workdir: string): string {
  * a repository).
  */
 export function TaskCardMeta({ task, homeDir }: { task: Task; homeDir: string }) {
+  const agtText = useTranslations();
   if (isMultiRepoTask(task)) {
     const repos = task.repositories ?? [];
     return (
@@ -65,7 +67,7 @@ export function TaskCardMeta({ task, homeDir }: { task: Task; homeDir: string })
           data-testid="task-card-branch-drift"
           title={driftTitle(task.branch)}
         >
-          {task.branchSource === "existing" ? "not on PR head" : "drifted"}
+          {task.branchSource === "existing" ? agtText("not on PR head") : agtText("drifted")}
         </CardChip>
       )}
     </div>

@@ -8,6 +8,7 @@
 import { mkdirSync } from "node:fs";
 import { buildFlagDefines } from "../src/shared/build-flags.ts";
 import { ARTIFACTS_DIR } from "./artifacts-dir.ts";
+import { renderWindowsInstallScript } from "./windows-distribution.ts";
 
 /**
  * Target resolution: `AGETOR_CLI_TARGET` (a bun `--target` value, e.g.
@@ -184,7 +185,7 @@ if (!IS_WINDOWS) {
 }
 if (IS_WINDOWS) {
   console.log("[build:cli] staging install.ps1…");
-  await Bun.write(`${ARTIFACTS_DIR}/install.ps1`, Bun.file("scripts/install.ps1"));
+  await Bun.write(`${ARTIFACTS_DIR}/install.ps1`, renderWindowsInstallScript(await Bun.file("scripts/install.ps1").text()));
 }
 
 console.log(`[build:cli] done → ${OUT}`);

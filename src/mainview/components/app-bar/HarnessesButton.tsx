@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { ArrowLeftRight } from "lucide-react";
 import type { Ref } from "react";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -50,6 +51,7 @@ const BASE_CLASS =
  * only draws it. Contract: docs/architecture/app-bar.md.
  */
 export function HarnessesButton({ button, hide, open, panelId, onToggle, buttonRef, measure = false, now }: Props) {
+  const agtText = useTranslations();
   const clock = now ?? Date.now();
   const fit = (part: "harness-text" | "until") => (measure ? { "data-fit-part": part } : {});
   const id = (testId: string) => (measure ? {} : { "data-testid": testId });
@@ -65,7 +67,7 @@ export function HarnessesButton({ button, hide, open, panelId, onToggle, buttonR
       />
       {showName && (
         <span className="min-w-0 truncate" {...fit("harness-text")}>
-          Harnesses
+          {agtText("Harnesses")}
         </span>
       )}
       {showName && (
@@ -113,7 +115,7 @@ export function HarnessesButton({ button, hide, open, panelId, onToggle, buttonR
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Harnesses"
+        aria-label={agtText("Harnesses")}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}

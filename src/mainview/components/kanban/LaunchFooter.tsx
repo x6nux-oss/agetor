@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useId } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export function LaunchFooter({
   error?: string | null;
   className?: string;
 }) {
+  const agtText = useTranslations();
   const mac = isMacPlatform();
   // Unique per instance: the always-mounted panel and an open dialog both render a footer, and a
   // shared id would make a dialog's Run `aria-describedby` resolve to the panel's reason.
@@ -88,7 +90,7 @@ export function LaunchFooter({
           {primary.busy ? (
             <>
               <Loader2 aria-hidden className="size-4 animate-spin" />
-              Running…
+              {agtText("Running…")}
             </>
           ) : (
             <>

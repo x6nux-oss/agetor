@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useMemo } from "react";
 import { ClipboardList, Code2 } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -30,11 +31,12 @@ export function ModeControl({
   disabled?: boolean;
   "aria-labelledby"?: string;
 }) {
+  const agtText = useTranslations();
   return (
     <div data-testid="launch-mode" data-value={primary} data-mode={mode} data-kind={kind}>
       <SegmentedControl
         aria-labelledby={labelledBy}
-        aria-label={labelledBy ? undefined : "Mode"}
+        aria-label={labelledBy ? undefined : agtText("Mode")}
         value={primary}
         disabled={disabled}
         onChange={(v) => {
@@ -69,6 +71,7 @@ export function ModeVariantPicker({
   labelId?: string;
   "aria-describedby"?: string;
 }) {
+  const agtText = useTranslations();
   const items = useMemo<PickerItem[]>(
     () => variants.map((v) => ({ value: v.id, label: v.label, hint: v.hint })),
     [variants],
@@ -78,13 +81,13 @@ export function ModeVariantPicker({
       testId="launch-mode-variant-picker"
       id={id}
       aria-describedby={describedBy}
-      aria-label="Approvals"
+      aria-label={agtText("Approvals")}
       labelId={labelId}
       value={variants.some((v) => v.id === mode) ? mode : null}
       onChange={onModeChange}
       items={items}
       disabled={disabled}
-      placeholder="Plan"
+      placeholder={agtText("Plan")}
     />
   );
 }

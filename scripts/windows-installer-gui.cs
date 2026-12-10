@@ -136,7 +136,7 @@ internal static class Installer
             return;
         }
         // Test seam: lets CI verify the install without opening a window.
-        if (Environment.GetEnvironmentVariable("AGETOR_SETUP_NO_LAUNCH") == "1") return;
+        if (IsNonInteractive()) return;
         var run = new ProcessStartInfo(launcher);
         run.WorkingDirectory = Path.GetDirectoryName(launcher);
         run.UseShellExecute = true;
@@ -220,6 +220,11 @@ internal static class Installer
         return "..." + text.Substring(text.Length - max);
     }
 
+    private static bool IsNonInteractive()
+    {
+        return Environment.GetEnvironmentVariable("AGETOR_SETUP_NO_LAUNCH") == "1";
+    }
+
     private static void Fail(string message)
     {
         Fail(message, "");
@@ -233,7 +238,7 @@ internal static class Installer
             string body = message;
             if (!string.IsNullOrEmpty(details)) body += "\n\n--- extractor output ---\n" + details;
             File.WriteAllText(log, body, Encoding.UTF8);
-            MessageBox.Show(message + "\n\nDetails: " + log, "Agetor setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!IsNonInteractive()) MessageBox.Show(message + "\n\nDetails: " + log, "Agetor setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         catch { }
         Environment.Exit(1);

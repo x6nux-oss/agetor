@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { AgentIcon } from "@/components/kanban/AgentIcon";
@@ -50,6 +51,7 @@ export interface AccountUsageRowProps {
  * is always spelled out: color is never the only signal.
  */
 export function AccountUsageRow(p: AccountUsageRowProps) {
+  const agtText = useTranslations();
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => {
     setRefreshing(true);
@@ -84,7 +86,7 @@ export function AccountUsageRow(p: AccountUsageRowProps) {
       </div>
       {p.runningTasks > 0 && (
         <div className="mt-1 text-muted-foreground">
-          {p.runningTasks} running task{p.runningTasks === 1 ? "" : "s"}
+          {p.runningTasks}{" " + agtText("running task")}{p.runningTasks === 1 ? "" : "s"}
         </div>
       )}
       {p.detail && <div className="mt-1 break-words text-muted-foreground">{p.detail}</div>}
@@ -108,11 +110,11 @@ export function AccountUsageRow(p: AccountUsageRowProps) {
       {q === null ? (
         <div className="mt-2 text-muted-foreground">
           {p.usageSupported
-            ? "No usage data yet — the first poll runs shortly, or refresh now."
-            : "Usage tracking isn't supported for this harness yet."}
+            ? agtText("No usage data yet — the first poll runs shortly, or refresh now.")
+            : agtText("Usage tracking isn't supported for this harness yet.")}
         </div>
       ) : q.meters.length === 0 ? (
-        <div className="mt-2 break-words text-muted-foreground">{q.reason ?? "No usage data"}</div>
+        <div className="mt-2 break-words text-muted-foreground">{q.reason ?? agtText("No usage data")}</div>
       ) : (
         <div className="mt-2 space-y-2">
           {q.meters.map((m) => {
@@ -152,7 +154,7 @@ export function AccountUsageRow(p: AccountUsageRowProps) {
               size="icon"
               className="size-6"
               disabled={refreshing}
-              aria-label="Refresh usage"
+              aria-label={agtText("Refresh usage")}
               onClick={() => void refresh()}
             >
               <RefreshCw className={cn("size-3", refreshing && "animate-spin")} />

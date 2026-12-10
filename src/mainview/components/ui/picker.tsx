@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -127,6 +128,7 @@ export function Picker({
   title,
   tone = "default",
 }: PickerProps) {
+  const agtText = useTranslations();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(-1);
@@ -376,11 +378,11 @@ export function Picker({
             aria-expanded
             aria-controls={listboxId}
             aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-            aria-label={ariaLabel ? `Search ${ariaLabel}` : "Search"}
+            aria-label={ariaLabel ? `Search ${ariaLabel}` : agtText("Search")}
             data-testid={parts ? `${parts}-search` : undefined}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search…"
+            placeholder={agtText("Search…")}
             {...IDENTIFIER_INPUT_PROPS}
             className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />

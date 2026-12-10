@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { iconForRef } from "@/lib/file-icons";
@@ -106,6 +107,7 @@ function landCaret(el: HTMLTextAreaElement, caret: number, next: string) {
  * or unavailable.
  */
 export function AtFileAutocomplete({ entries, truncated, value, onChange, textareaRef, placement = "below", fileScope, fileScopes, error }: Props) {
+  const agtText = useTranslations();
   const [caret, setCaret] = useState<number>(0);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
@@ -418,12 +420,12 @@ export function AtFileAutocomplete({ entries, truncated, value, onChange, textar
     >
       {errorOpen && (
         <p role="status" data-testid="at-file-error" className="px-3 py-2 text-[11px] text-warning">
-          Couldn't list this project's files — @ suggestions unavailable
+          {agtText("Couldn't list this project's files — @ suggestions unavailable")}
           {error ? <span className="block truncate text-[10px] text-muted-foreground">{error}</span> : null}
         </p>
       )}
       {open && (
-      <ul ref={listRef} role="listbox" id={listboxId} aria-label="Project file suggestions" className="py-1">
+      <ul ref={listRef} role="listbox" id={listboxId} aria-label={agtText("Project file suggestions")} className="py-1">
         {rows.map((entry, i) => {
           const Icon = iconForRef(entry);
           const match = slice ? fuzzyPathMatch(slice.query, entry.path) : null;
@@ -462,11 +464,11 @@ export function AtFileAutocomplete({ entries, truncated, value, onChange, textar
                   response isn't plumbed up here; this copy is worded to stay
                   true whether or not it was hit, rather than overclaiming
                   coverage. */}
-              Large repo — matches searched server-side
+              {agtText("Large repo — matches searched server-side")}
             </li>
           ) : (
             <li className="px-3 py-1.5 text-[10px] text-muted-foreground">
-              Showing the first {MAX_PROJECT_FILES.toLocaleString()} files — keep typing to narrow
+              {agtText("Showing the first") + " "}{MAX_PROJECT_FILES.toLocaleString()}{" " + agtText("files — keep typing to narrow")}
             </li>
           )
         )}

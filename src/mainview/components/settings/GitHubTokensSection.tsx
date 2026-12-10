@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useState } from "react";
 import { BookOpen, Trash2 } from "lucide-react";
 import { api, type GitHubTokensResult } from "@/lib/api";
@@ -26,6 +27,7 @@ const EMPTY: GitHubTokensResult = { tokens: [], detectedHosts: [] };
  * successful save.
  */
 export function GitHubTokensSection() {
+  const agtText = useTranslations();
   const [data, setData] = useState<GitHubTokensResult>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -109,10 +111,7 @@ export function GitHubTokensSection() {
         <div>
           <label className="text-xs text-muted-foreground">{GIT_HOST_TOKENS_SECTION}</label>
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Repos reached through an ssh host alias (git@github-work.com:…, git@gitlab-work.com:…,
-            git@bitbucket-work.com:…) authenticate with the token stored for that alias; github.com,
-            gitlab.com, and bitbucket.org act as the per-provider defaults. Bitbucket credentials are
-            entered as <code className="font-mono">email:api_token</code>.
+            {agtText("Repos reached through an ssh host alias (git@github-work.com:…, git@gitlab-work.com:…, git@bitbucket-work.com:…) authenticate with the token stored for that alias; github.com, gitlab.com, and bitbucket.org act as the per-provider defaults. Bitbucket credentials are entered as") + " "}<code className="font-mono">email:api_token</code>.
           </p>
         </div>
         <Button
@@ -121,7 +120,7 @@ export function GitHubTokensSection() {
           onClick={() => setGuideOpen(true)}
           className="shrink-0"
         >
-          <BookOpen className="mr-1 size-3.5" /> Setup guide
+          <BookOpen className="mr-1 size-3.5" />{" " + agtText("Setup guide")}
         </Button>
       </div>
 
@@ -154,7 +153,7 @@ export function GitHubTokensSection() {
                 variant="ghost"
                 onClick={() => void remove(t.host)}
                 disabled={deletingHost === t.host}
-                aria-label={`Delete token for ${t.host}`}
+                aria-label={agtText("Delete token for {arg1}", { arg1: String(t.host) })}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -162,13 +161,13 @@ export function GitHubTokensSection() {
           ))}
           {data.tokens.length === 0 && (
             <p className="text-xs text-muted-foreground">
-              No tokens stored yet.{" "}
+              {agtText("No tokens stored yet.")}{" "}
               <button
                 type="button"
                 onClick={() => setGuideOpen(true)}
                 className="text-primary underline-offset-4 hover:underline"
               >
-                How to create one →
+                {agtText("How to create one →")}
               </button>
             </p>
           )}
@@ -178,7 +177,7 @@ export function GitHubTokensSection() {
               className="flex items-center gap-2 rounded-md border border-dashed border-border/40 px-3 py-2 opacity-60"
             >
               <div className="min-w-0 flex-1 truncate">{h}</div>
-              <span className="text-[10px] uppercase text-muted-foreground">no token yet</span>
+              <span className="text-[10px] uppercase text-muted-foreground">{agtText("no token yet")}</span>
             </div>
           ))}
         </div>
@@ -192,7 +191,7 @@ export function GitHubTokensSection() {
 
       <div className="grid grid-cols-2 gap-2 pt-1">
         <div className="space-y-1">
-          <label className="text-xs text-muted-foreground">Host</label>
+          <label className="text-xs text-muted-foreground">{agtText("Host")}</label>
           <Input
             {...IDENTIFIER_INPUT_PROPS}
             // Keeps the detected-hosts <datalist> working — see identifier-input.ts.
@@ -209,16 +208,16 @@ export function GitHubTokensSection() {
           </datalist>
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-muted-foreground">Label (optional)</label>
+          <label className="text-xs text-muted-foreground">{agtText("Label (optional)")}</label>
           <Input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="Work account"
+            placeholder={agtText("Work account")}
           />
         </div>
       </div>
       <div className="space-y-1">
-        <label className="text-xs text-muted-foreground">Token</label>
+        <label className="text-xs text-muted-foreground">{agtText("Token")}</label>
         <Input
           type="password"
           value={token}
@@ -236,7 +235,7 @@ export function GitHubTokensSection() {
 
       <div className="flex justify-end">
         <Button size="sm" onClick={() => void save()} disabled={saving}>
-          {saving ? "Saving…" : "Save token"}
+          {saving ? agtText("Saving…") : agtText("Save token")}
         </Button>
       </div>
 

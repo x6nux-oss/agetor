@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // The compact handoff card (`docs/plans/formatted-handoff.md` D3/D8/D13–D15,
 // D20/D21, K5/K9): a status chip, where `next` leads, an Open button, a
 // 4-line summary preview, up to six artifact chips then `+N`, and the
@@ -46,6 +47,7 @@ function StatusChip({ handoff }: { handoff: Handoff }) {
 }
 
 function OpenButton({ onClick, testId = "handoff-card-open" }: { onClick: () => void; testId?: string }) {
+  const agtText = useTranslations();
   return (
     <button
       type="button"
@@ -54,13 +56,14 @@ function OpenButton({ onClick, testId = "handoff-card-open" }: { onClick: () => 
       className="ml-auto inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border/60 px-2 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground"
     >
       <Maximize2 className="size-3" aria-hidden />
-      Open
+      {agtText("Open")}
     </button>
   );
 }
 
 /** `Handoff from "<step>" · untrusted` (prompt) or plain `Handoff`. */
 function CardLabel({ fromStepName, untrusted }: { fromStepName?: string | null; untrusted?: boolean }) {
+  const agtText = useTranslations();
   return (
     <span className="inline-flex min-w-0 items-center gap-1 text-xs font-medium">
       {untrusted ? (
@@ -69,8 +72,8 @@ function CardLabel({ fromStepName, untrusted }: { fromStepName?: string | null; 
         <Handshake className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       )}
       <span className="truncate">
-        {fromStepName ? `Handoff from "${fromStepName}"` : "Handoff"}
-        {untrusted && <span className="text-warning"> · untrusted</span>}
+        {fromStepName ? agtText("Handoff from \"{arg1}\"", { arg1: String(fromStepName) }) : agtText("Handoff")}
+        {untrusted && <span className="text-warning">{" " + agtText("· untrusted")}</span>}
       </span>
     </span>
   );
@@ -100,6 +103,7 @@ export const HandoffCard = memo(function HandoffCard({
   untrusted = false,
   stepId,
 }: HandoffCardProps) {
+  const agtText = useTranslations();
   const ctx = useHandoffView();
   const [open, setOpen] = useState(false);
   // The query a search jump matched only inside the modal (null: no hint).
@@ -182,10 +186,10 @@ export const HandoffCard = memo(function HandoffCard({
         {usage === "not-used" && (
           <span
             data-testid="handoff-card-not-used"
-            title="The pipeline read a different handoff from this step"
+            title={agtText("The pipeline read a different handoff from this step")}
             className="rounded border border-border/60 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"
           >
-            Not used
+            {agtText("Not used")}
           </span>
         )}
         <OpenButton onClick={openModal} />
@@ -220,7 +224,7 @@ export const HandoffCard = memo(function HandoffCard({
           className="mt-2 inline-flex items-center gap-1 rounded border border-info/40 bg-info/10 px-1.5 py-0.5 text-[11px] text-info hover:bg-info/15"
         >
           <Search className="size-3" aria-hidden />
-          Match in handoff — Open to see it
+          {agtText("Match in handoff — Open to see it")}
         </button>
       )}
 
@@ -251,6 +255,7 @@ export const InvalidHandoffCard = memo(function InvalidHandoffCard({
   error: string;
   raw: string | null;
 }) {
+  const agtText = useTranslations();
   const rootRef = useRef<HTMLDivElement>(null);
   const [rawOpen, setRawOpen] = useState(false);
   const onJump = useCallback(
@@ -269,7 +274,7 @@ export const InvalidHandoffCard = memo(function InvalidHandoffCard({
     >
       <div className="flex items-center gap-1.5 text-xs font-medium text-danger">
         <CircleAlert className="size-3.5 shrink-0" aria-hidden />
-        Invalid handoff
+        {agtText("Invalid handoff")}
       </div>
       <p className="mt-1 whitespace-pre-wrap break-words text-xs text-danger">{error}</p>
       {raw !== null && raw !== "" && (
@@ -279,7 +284,7 @@ export const InvalidHandoffCard = memo(function InvalidHandoffCard({
           onToggle={(e) => setRawOpen(e.currentTarget.open)}
           className="mt-2 text-xs"
         >
-          <summary className="cursor-pointer select-none text-muted-foreground hover:text-foreground">Raw handoff</summary>
+          <summary className="cursor-pointer select-none text-muted-foreground hover:text-foreground">{agtText("Raw handoff")}</summary>
           <pre className="mt-1 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded border border-border/40 bg-muted/40 p-2 font-mono text-[11px]">
             {raw}
           </pre>

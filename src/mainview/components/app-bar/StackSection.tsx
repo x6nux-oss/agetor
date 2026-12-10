@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useState } from "react";
 import { ArrowLeftRight, History, Layers, RefreshCw, Settings2 } from "lucide-react";
 import { AgentIcon } from "@/components/kanban/AgentIcon";
@@ -45,6 +46,7 @@ export function FailoverTaskRow({ task, onOpen }: { task: FailoverTask; onOpen: 
  * stack actions. Rendered only for stacks `buildHarnessBarModel` kept live.
  */
 export function StackSection({ unit, now, onRefreshUsage, onOpenHarnessSettings, onOpenStackHistory, onOpenFailoverTask }: Props) {
+  const agtText = useTranslations();
   const [refreshing, setRefreshing] = useState(false);
   const { stack } = unit;
   const refreshable = unit.members.filter((m) => m.state !== "disabled" && m.usageSupported);
@@ -57,14 +59,14 @@ export function StackSection({ unit, now, onRefreshUsage, onOpenHarnessSettings,
     }
   };
   return (
-    <section data-testid={`harnesses-panel-stack-${stack.id}`} aria-label={`${stack.label} stack`} className="py-1">
+    <section data-testid={`harnesses-panel-stack-${stack.id}`} aria-label={agtText("{arg1} stack", { arg1: String(stack.label) })} className="py-1">
       <div className="px-3 pb-1 pt-2">
         <div className="flex min-w-0 items-center gap-2">
           <AgentIcon kind={stack.kind} className="size-3.5 shrink-0" />
           <h3 className="min-w-0 truncate text-sm font-semibold">{stack.label}</h3>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-info/40 bg-info/10 px-1.5 py-0.5 text-[11px] leading-none text-info">
             <Layers className="size-3" aria-hidden="true" />
-            Stack
+            {agtText("Stack")}
           </span>
           <span className="ml-auto flex shrink-0 items-center gap-1">
             {unit.members.map((m) => (
@@ -76,14 +78,14 @@ export function StackSection({ unit, now, onRefreshUsage, onOpenHarnessSettings,
           <span>{unit.kindLabel}</span>
           {unit.usableCount === 0 ? (
             <span className="text-warning">
-              all out{unit.blockedUntil !== null ? ` · resets ${formatResetClock(unit.blockedUntil, now)}` : ""}
+              {agtText("all out")}{unit.blockedUntil !== null ? agtText(" · resets {arg1}", { arg1: String(formatResetClock(unit.blockedUntil, now)) }) : ""}
             </span>
           ) : (
             unit.headroomPercent !== null && (
-              <span className="inline-flex items-center gap-1.5" title={unit.headroomSource ? `Best account: ${unit.headroomSource}` : undefined}>
+              <span className="inline-flex items-center gap-1.5" title={unit.headroomSource ? agtText("Best account: {arg1}", { arg1: String(unit.headroomSource) }) : undefined}>
                 <BarMeter usedPercent={unit.headroomPercent} stale={unit.stale} />
                 <span className="tabular-nums">{Math.round(unit.headroomPercent)}%</span>
-                {unit.stale && <span>stale</span>}
+                {unit.stale && <span>{agtText("stale")}</span>}
               </span>
             )
           )}
@@ -105,16 +107,16 @@ export function StackSection({ unit, now, onRefreshUsage, onOpenHarnessSettings,
         {refreshable.length > 0 && (
           <Button type="button" variant="ghost" size="sm" className="h-7 gap-1 px-2" disabled={refreshing} onClick={() => void refreshAll()}>
             <RefreshCw className={cn("size-3", refreshing && "animate-spin")} aria-hidden="true" />
-            Refresh usage
+            {agtText("Refresh usage")}
           </Button>
         )}
         <Button type="button" variant="ghost" size="sm" className="h-7 gap-1 px-2" onClick={onOpenHarnessSettings}>
           <Settings2 className="size-3" aria-hidden="true" />
-          Manage stack…
+          {agtText("Manage stack…")}
         </Button>
         <Button type="button" variant="ghost" size="sm" className="h-7 gap-1 px-2" onClick={() => onOpenStackHistory(stack.id)}>
           <History className="size-3" aria-hidden="true" />
-          Swap history
+          {agtText("Swap history")}
         </Button>
       </div>
     </section>

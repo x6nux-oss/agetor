@@ -572,6 +572,7 @@ export const ROUTE_POLICY: Record<string, PolicyEntry> = {
   "/background/open-settings": { POST: app({ headless501: true }) },
   // Read the switch and the gateway's state, turn the switch OFF, list or revoke devices, read the audit log. Never on, never pair, never a
   // level change: only GET (read) and DELETE (revoke, off) exist under /remote-access (route-policy.test.ts TT3(c)).
+  "/ssh-workspace": { POST: APP },
   "/remote-access": { GET: CLI, DELETE: CLI },
   "/remote-access/devices": { GET: CLI, DELETE: CLI },
   "/remote-access/devices/:id": { DELETE: CLI },

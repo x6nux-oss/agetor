@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // Shared `react-markdown` `img` override that renders a markdown
 // `![alt](src)` reference as a real inline image when `src` resolves to a
 // local file, and degrades to a labeled chip otherwise (missing file,
@@ -109,6 +110,7 @@ function isActivationKey(e: KeyboardEvent): boolean {
 }
 
 export const MdImage: NonNullable<MdComponents["img"]> = ({ src, alt, title, node: _node }) => {
+  const agtText = useTranslations();
   const { taskId, roots, allowLocal } = useContext(MdImageScopeContext);
   const source = useMemo(() => classifyMdImageSrc(src, roots), [src, roots]);
 
@@ -167,7 +169,7 @@ export const MdImage: NonNullable<MdComponents["img"]> = ({ src, alt, title, nod
     content = (
       <span data-testid="md-image-empty" className={EMPTY_CHIP_CLASS}>
         <ImageOff className="size-3" aria-hidden />
-        {alt || "image"}
+        {alt || agtText("image")}
       </span>
     );
   } else if (source.kind === "remote") {
@@ -177,7 +179,7 @@ export const MdImage: NonNullable<MdComponents["img"]> = ({ src, alt, title, nod
         <button
           type="button"
           data-testid="md-image-fallback"
-          title={`Image not found: ${source.url}`}
+          title={agtText("Image not found: {arg1}", { arg1: String(source.url) })}
           onClick={(e) => stopAnd(e, () => openRemote(source.url))}
           className={FALLBACK_CHIP_CLASS}
         >
@@ -194,7 +196,7 @@ export const MdImage: NonNullable<MdComponents["img"]> = ({ src, alt, title, nod
             src={source.url}
             alt={alt ?? ""}
             title={title ?? source.url}
-            aria-label={alt || `Open ${refBasename(source.url)}`}
+            aria-label={alt || agtText("Open {arg1}", { arg1: String(refBasename(source.url)) })}
             loading="lazy"
             decoding="async"
             role="button"
@@ -226,7 +228,7 @@ export const MdImage: NonNullable<MdComponents["img"]> = ({ src, alt, title, nod
     content = (
       <span
         data-testid="md-image-file"
-        title={`Local file (not rendered here): ${source.path}`}
+        title={agtText("Local file (not rendered here): {arg1}", { arg1: String(source.path) })}
         className={FILE_CHIP_CLASS}
       >
         <Icon className="size-3 shrink-0" aria-hidden />
@@ -306,7 +308,7 @@ export const MdImage: NonNullable<MdComponents["img"]> = ({ src, alt, title, nod
             data-path={currentPath}
             alt={alt ?? ""}
             title={title ?? currentPath}
-            aria-label={alt || `Open ${refBasename(currentPath)}`}
+            aria-label={alt || agtText("Open {arg1}", { arg1: String(refBasename(currentPath)) })}
             decoding="async"
             role="button"
             tabIndex={0}

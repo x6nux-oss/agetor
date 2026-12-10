@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -56,12 +57,13 @@ export function MoreOptions({
   tone?: "default" | "danger";
   children: ReactNode;
 }) {
+  const agtText = useTranslations();
   const [open, setOpen] = usePersistedFlag(launchMoreKey(surface, section));
   return (
     <Disclosure
       open={open}
       onOpenChange={setOpen}
-      label="More options"
+      label={agtText("More options")}
       note={notes.length ? notes.join(" · ") : undefined}
       noteTone={tone}
       testId={`launch-more-${section}`}

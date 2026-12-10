@@ -1,3 +1,5 @@
+import { uiPlural } from "@/lib/i18n/locale";
+import { useTranslations } from "@/lib/i18n/react";
 import { isImeKey } from "@/lib/ime-key";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
@@ -398,6 +400,7 @@ function LabelAssigneeMilestoneFields({
   onAssigneeDraftChange: (body: string) => void;
   onMilestoneDraftChange: (body: string) => void;
 }) {
+  const agtText = useTranslations();
   const selectedLabels = useMemo(() => new Set(splitLabels(labelDraft)), [labelDraft]);
   const selectedAssignees = useMemo(() => new Set(splitLabels(assigneeDraft)), [assigneeDraft]);
 
@@ -445,7 +448,7 @@ function LabelAssigneeMilestoneFields({
       {showLabels && (repoLabels.length > 0 ? (
         <div
           className="flex h-8 flex-wrap items-center gap-1 overflow-y-auto rounded-md border border-input bg-transparent px-1.5 py-1"
-          title="Labels"
+          title={agtText("Labels")}
         >
           {labelNames.map((name) => (
             <button
@@ -464,7 +467,7 @@ function LabelAssigneeMilestoneFields({
           {...IDENTIFIER_INPUT_PROPS}
           value={labelDraft}
           onChange={(e) => onLabelDraftChange(e.target.value)}
-          placeholder="Labels, comma separated"
+          placeholder={agtText("Labels, comma separated")}
           className="h-8 text-xs"
           disabled={disabled}
         />
@@ -472,7 +475,7 @@ function LabelAssigneeMilestoneFields({
       {repoAssignees.length > 0 ? (
         <div
           className="flex h-8 flex-wrap items-center gap-1 overflow-y-auto rounded-md border border-input bg-transparent px-1.5 py-1"
-          title="Assignees"
+          title={agtText("Assignees")}
         >
           {assigneeLogins.map((login) => (
             <button
@@ -491,7 +494,7 @@ function LabelAssigneeMilestoneFields({
           {...IDENTIFIER_INPUT_PROPS}
           value={assigneeDraft}
           onChange={(e) => onAssigneeDraftChange(e.target.value)}
-          placeholder="Assignees, comma separated"
+          placeholder={agtText("Assignees, comma separated")}
           className="h-8 text-xs"
           disabled={disabled}
         />
@@ -502,9 +505,9 @@ function LabelAssigneeMilestoneFields({
           onChange={(e) => onMilestoneDraftChange(e.target.value)}
           className="h-8 text-xs"
           disabled={disabled}
-          aria-label="Milestone"
+          aria-label={agtText("Milestone")}
         >
-          <option value="">— none —</option>
+          <option value="">{agtText("— none —")}</option>
           {milestoneOptions.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -516,7 +519,7 @@ function LabelAssigneeMilestoneFields({
           {...IDENTIFIER_INPUT_PROPS}
           value={milestoneDraft}
           onChange={(e) => onMilestoneDraftChange(e.target.value)}
-          placeholder="Milestone number"
+          placeholder={agtText("Milestone number")}
           className="h-8 text-xs"
           disabled={disabled}
         />
@@ -583,11 +586,12 @@ const PANEL_TITLES: Record<GitHubPanelKind, string> = {
  *  the Search API's ~30/min ceiling is small enough that this can trip during
  *  normal use, which is the point of surfacing it at all. */
 function RateLimitBadge({ rateLimit }: { rateLimit: GitHubRateLimit }) {
+  const agtText = useTranslations();
   const low = rateLimit.limit > 0 && rateLimit.remaining / rateLimit.limit < 0.1;
   return (
     <span
       className={cn("shrink-0 text-[11px]", low ? "font-medium text-warning" : "text-muted-foreground")}
-      title={`GitHub API rate limit (${rateLimit.resource}): ${rateLimit.remaining} of ${rateLimit.limit} requests remaining`}
+      title={agtText("GitHub API rate limit ({arg1}): {arg2} of {arg3} requests remaining", { arg1: String(rateLimit.resource), arg2: String(rateLimit.remaining), arg3: String(rateLimit.limit) })}
     >
       {rateLimit.resource}: {rateLimit.remaining}/{rateLimit.limit}
     </span>
@@ -616,6 +620,7 @@ function credentialSetupStep1(provider: GitProvider | "mixed" | null): string {
 }
 
 export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, itemDetailPrefill, onClose, onOpenSettings, onOpenPipelines, onOpenSettingsAgents }: Props) {
+  const agtText = useTranslations();
   // Every submit below that clears or closes a form with a dictated field after its
   // request is wrapped in `dialogScope.track` (R-M2): the words a transcript brings
   // meanwhile wait for it, then land in the form (it failed) or behind a Copy
@@ -1403,7 +1408,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
     }
     // "All repositories" (G8/F15) always leads the list — the backend filters
     // the candidate paths down to the ones with a GitHub remote.
-    opts.unshift({ path: AGGREGATE_PROJECT_PATH, label: "All repositories" });
+    opts.unshift({ path: AGGREGATE_PROJECT_PATH, label: agtText("All repositories") });
     return opts;
   }, [projects, projectPath]);
 
@@ -3464,19 +3469,19 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant="ghost"
-              aria-label="Back"
-              title="Back to list"
+              aria-label={agtText("Back")}
+              title={agtText("Back to list")}
               onClick={closeDetail}
             >
               <ChevronLeft className="size-4" />
             </Button>
             <div className="min-w-0">
               <div id="github-dialog-title" className="flex items-center gap-2 text-sm font-semibold">
-                {expandedItem.kind === "pulls" ? caps.pullNoun : "Issue"} #{expandedItem.number}
+                {expandedItem.kind === "pulls" ? caps.pullNoun : agtText("Issue")} #{expandedItem.number}
                 {isAggregate && repoLabelFor(expandedItem) && (
                   <span
                     className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"
-                    title="Repository this item belongs to"
+                    title={agtText("Repository this item belongs to")}
                   >
                     {repoLabelFor(expandedItem)}
                   </span>
@@ -3490,8 +3495,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant="ghost"
-              aria-label="Back"
-              title="Back to list"
+              aria-label={agtText("Back")}
+              title={agtText("Back to list")}
               onClick={closeDetail}
             >
               <ChevronLeft className="size-4" />
@@ -3510,8 +3515,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant="ghost"
-              aria-label="Back"
-              title="Back to list"
+              aria-label={agtText("Back")}
+              title={agtText("Back to list")}
               onClick={exitCompose}
             >
               <ChevronLeft className="size-4" />
@@ -3522,7 +3527,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
                   trigger and this header can never drift to different nouns
                   for the same provider. */}
               <div id="github-dialog-title" className="text-sm font-semibold">
-                {kind === "pulls" ? `New ${caps.pullAbbrev}` : "New issue"}
+                {kind === "pulls" ? agtText("New {arg1}", { arg1: String(caps.pullAbbrev) }) : agtText("New issue")}
               </div>
               <div className="mt-0.5 truncate text-xs text-muted-foreground">
                 {result ? result.repo : caps.providerName}
@@ -3533,21 +3538,21 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
           <div className="min-w-0">
             <div id="github-dialog-title" className="flex items-center gap-2 text-sm font-semibold">
               <GitPullRequest className="size-4 shrink-0 text-muted-foreground" />
-              {provider === "mixed" ? "Git" : caps.providerName}
+              {provider === "mixed" ? agtText("Git") : caps.providerName}
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 truncate text-xs text-muted-foreground">
               {result ? (
                 <>
                   <span className="truncate">
                     {result.repo}
-                    {result.auth === "none" && " · unauthenticated"}
+                    {result.auth === "none" && agtText(" · unauthenticated")}
                   </span>
                   {/* Rate-limit badge is GitHub API-specific (F17) — gate it so a
                       GitLab/Bitbucket repo never renders a "GitHub API" tooltip. */}
                   {result.rateLimit && provider === "github" && <RateLimitBadge rateLimit={result.rateLimit} />}
                 </>
               ) : (
-                `${caps.pullNounPlural} and issues`
+                agtText("{arg1} and issues", { arg1: String(caps.pullNounPlural) })
               )}
             </div>
           </div>
@@ -3557,8 +3562,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant="ghost"
-              title={`Open on ${caps.providerName}`}
-              aria-label={`Open on ${caps.providerName}`}
+              title={agtText("Open on {arg1}", { arg1: String(caps.providerName) })}
+              aria-label={agtText("Open on {arg1}", { arg1: String(caps.providerName) })}
               onClick={() => { void api.openExternal(expandedItem.htmlUrl); }}
             >
               <ExternalLink className="size-4" />
@@ -3574,8 +3579,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant={labelManagerOpen ? "secondary" : "ghost"}
-              title={isAggregate ? AGGREGATE_DISABLED_TITLE : "Manage labels"}
-              aria-label="Manage labels"
+              title={isAggregate ? AGGREGATE_DISABLED_TITLE : agtText("Manage labels")}
+              aria-label={agtText("Manage labels")}
               disabled={!projectPath || isAggregate}
               onClick={() => setView((cur) => togglePanel(cur, "labels"))}
             >
@@ -3586,8 +3591,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant={milestoneManagerOpen ? "secondary" : "ghost"}
-              title={isAggregate ? AGGREGATE_DISABLED_TITLE : "Manage milestones"}
-              aria-label="Manage milestones"
+              title={isAggregate ? AGGREGATE_DISABLED_TITLE : agtText("Manage milestones")}
+              aria-label={agtText("Manage milestones")}
               disabled={!projectPath || isAggregate}
               onClick={() => setView((cur) => togglePanel(cur, "milestones"))}
             >
@@ -3598,8 +3603,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant={releaseManagerOpen ? "secondary" : "ghost"}
-              title={isAggregate ? AGGREGATE_DISABLED_TITLE : "Manage releases"}
-              aria-label="Manage releases"
+              title={isAggregate ? AGGREGATE_DISABLED_TITLE : agtText("Manage releases")}
+              aria-label={agtText("Manage releases")}
               disabled={!projectPath || isAggregate}
               onClick={() => setView((cur) => togglePanel(cur, "releases"))}
             >
@@ -3610,8 +3615,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant={notificationsOpen ? "secondary" : "ghost"}
-              title={isAggregate ? AGGREGATE_DISABLED_TITLE : "Notifications"}
-              aria-label="Notifications"
+              title={isAggregate ? AGGREGATE_DISABLED_TITLE : agtText("Notifications")}
+              aria-label={agtText("Notifications")}
               disabled={!projectPath || isAggregate}
               onClick={() => setView((cur) => togglePanel(cur, "notifications"))}
             >
@@ -3622,8 +3627,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant={actionsManagerOpen ? "secondary" : "ghost"}
-              title={isAggregate ? AGGREGATE_DISABLED_TITLE : "Actions"}
-              aria-label="Actions"
+              title={isAggregate ? AGGREGATE_DISABLED_TITLE : agtText("Actions")}
+              aria-label={agtText("Actions")}
               disabled={!projectPath || isAggregate}
               onClick={() => setView((cur) => togglePanel(cur, "actions"))}
             >
@@ -3634,8 +3639,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant={projectsManagerOpen ? "secondary" : "ghost"}
-              title={isAggregate ? AGGREGATE_DISABLED_TITLE : "Projects"}
-              aria-label="Projects"
+              title={isAggregate ? AGGREGATE_DISABLED_TITLE : agtText("Projects")}
+              aria-label={agtText("Projects")}
               disabled={!projectPath || isAggregate}
               onClick={() => setView((cur) => togglePanel(cur, "projects"))}
             >
@@ -3646,8 +3651,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant={discussionsManagerOpen ? "secondary" : "ghost"}
-              title={isAggregate ? AGGREGATE_DISABLED_TITLE : "Discussions"}
-              aria-label="Discussions"
+              title={isAggregate ? AGGREGATE_DISABLED_TITLE : agtText("Discussions")}
+              aria-label={agtText("Discussions")}
               disabled={!projectPath || isAggregate}
               onClick={() => setView((cur) => togglePanel(cur, "discussions"))}
             >
@@ -3658,8 +3663,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             <Button
               size="icon"
               variant="ghost"
-              title={`Open repository on ${caps.providerName}`}
-              aria-label={`Open repository on ${caps.providerName}`}
+              title={agtText("Open repository on {arg1}", { arg1: String(caps.providerName) })}
+              aria-label={agtText("Open repository on {arg1}", { arg1: String(caps.providerName) })}
               onClick={() => { void api.openExternal(result.webUrl!); }}
             >
               <ExternalLink className="size-4" />
@@ -3674,8 +3679,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
           <Button
             size="icon"
             variant="ghost"
-            title="Refresh"
-            aria-label="Refresh GitHub items"
+            title={agtText("Refresh")}
+            aria-label={agtText("Refresh GitHub items")}
             disabled={!projectPath || loading}
             onClick={() => { void load(); }}
           >
@@ -3685,8 +3690,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
           <Button
             variant="ghost"
             size="icon"
-            title="Close"
-            aria-label="Close"
+            title={agtText("Close")}
+            aria-label={agtText("Close")}
             disabled={isComposeView && (newPullSubmitting || newIssueSubmitting)}
             onClick={onClose}
           >
@@ -3703,10 +3708,10 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
         <Select
           value={projectPath}
           onChange={(e) => setProjectPath(e.target.value)}
-          title="Project"
-          aria-label="Project"
+          title={agtText("Project")}
+          aria-label={agtText("Project")}
         >
-          {projectOptions.length === 0 && <option value="">No projects</option>}
+          {projectOptions.length === 0 && <option value="">{agtText("No projects")}</option>}
           {projectOptions.map((p) => (
             <option key={p.path} value={p.path}>
               {p.label}
@@ -3728,19 +3733,19 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             className="h-7"
             onClick={() => setKind("issues")}
           >
-            Issues
+            {agtText("Issues")}
           </Button>
         </div>
         <Select
           value={state}
           onChange={(e) => setState(e.target.value as GitHubItemState)}
-          title="State"
-          aria-label="State"
+          title={agtText("State")}
+          aria-label={agtText("State")}
           className="h-8 text-xs"
         >
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
-          <option value="all">All</option>
+          <option value="open">{agtText("Open")}</option>
+          <option value="closed">{agtText("Closed")}</option>
+          <option value="all">{agtText("All")}</option>
         </Select>
         <div className="relative md:col-span-2">
           <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -3757,7 +3762,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
                 setSearchSubmitted(query);
               }
             }}
-            placeholder={searchSyntax ? "GitHub search — press Enter (is:open label:bug sort:updated…)" : "Search title, body, number, author…"}
+            placeholder={searchSyntax ? agtText("GitHub search — press Enter (is:open label:bug sort:updated…)") : agtText("Search title, body, number, author…")}
             className="h-8 pl-8 pr-14 text-xs"
           />
           {caps.searchSyntax && (
@@ -3768,8 +3773,8 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
               disabled={result?.auth === "none"}
               title={
                 result?.auth === "none"
-                  ? "Sign in to GitHub to use search syntax"
-                  : "Toggle GitHub search syntax (is:open author:me label:bug sort:updated…) — runs server-side via the Search API on Enter"
+                  ? agtText("Sign in to GitHub to use search syntax")
+                  : agtText("Toggle GitHub search syntax (is:open author:me label:bug sort:updated…) — runs server-side via the Search API on Enter")
               }
               onClick={() => {
                 const next = !searchSyntax;
@@ -3788,7 +3793,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             autoComplete={undefined}
             value={labels}
             onChange={(e) => setLabels(e.target.value)}
-            placeholder="Labels, comma separated"
+            placeholder={agtText("Labels, comma separated")}
             className="h-8 text-xs"
             list="github-dialog-labels"
           />
@@ -3797,29 +3802,29 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
           {...IDENTIFIER_INPUT_PROPS}
           value={assignee}
           onChange={(e) => setAssignee(e.target.value)}
-          placeholder="Assignee"
+          placeholder={agtText("Assignee")}
           className="h-8 text-xs"
         />
         <div className="flex items-center gap-1.5 md:col-span-2">
-          <span className="text-[11px] text-muted-foreground">Sort:</span>
+          <span className="text-[11px] text-muted-foreground">{agtText("Sort:")}</span>
           <Select
             value={sortField}
             onChange={(e) => setSortField(e.target.value as "best-match" | "created" | "updated" | "comments")}
-            title="Sort by"
-            aria-label="Sort by"
+            title={agtText("Sort by")}
+            aria-label={agtText("Sort by")}
             className="h-8 w-32 text-xs"
           >
-            <option value="best-match">Best match</option>
-            <option value="created">Created</option>
-            <option value="updated">Updated</option>
-            {caps.commentSort && <option value="comments">Comments</option>}
+            <option value="best-match">{agtText("Best match")}</option>
+            <option value="created">{agtText("Created")}</option>
+            <option value="updated">{agtText("Updated")}</option>
+            {caps.commentSort && <option value="comments">{agtText("Comments")}</option>}
           </Select>
           <Button
             size="icon"
             variant="ghost"
             className="size-8"
-            title={sortDirection === "desc" ? "Descending — click for ascending" : "Ascending — click for descending"}
-            aria-label="Toggle sort direction"
+            title={sortDirection === "desc" ? agtText("Descending — click for ascending") : agtText("Ascending — click for descending")}
+            aria-label={agtText("Toggle sort direction")}
             onClick={() => setSortDirection((d) => (d === "desc" ? "asc" : "desc"))}
           >
             {sortDirection === "desc" ? <ArrowDownWideNarrow className="size-3.5" /> : <ArrowUpWideNarrow className="size-3.5" />}
@@ -3829,7 +3834,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
           {availableLabels.map((label) => <option key={label} value={label} />)}
         </datalist>
         <div className="col-span-full flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-muted-foreground">Mine:</span>
+          <span className="text-[11px] text-muted-foreground">{agtText("Mine:")}</span>
           {(() => {
             const unauth = result?.auth === "none";
             const hint = unauth ? "Sign in to GitHub to filter by your own involvement" : undefined;
@@ -3843,7 +3848,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
                   title={hint}
                   onClick={() => setCreatedByMe((v) => !v)}
                 >
-                  Created
+                  {agtText("Created")}
                 </Button>
                 <Button
                   size="sm"
@@ -3853,7 +3858,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
                   title={hint}
                   onClick={() => setAssignedToMe((v) => !v)}
                 >
-                  Assigned
+                  {agtText("Assigned")}
                 </Button>
                 {kind === "pulls" && (
                   <Button
@@ -3864,7 +3869,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
                     title={hint}
                     onClick={() => setReviewRequested((v) => !v)}
                   >
-                    Review requested
+                    {agtText("Review requested")}
                   </Button>
                 )}
               </>
@@ -4253,7 +4258,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
           <div className="mb-3 flex justify-end">
             <Button size="sm" onClick={() => setView(openCompose())}>
               <Plus className="mr-2 size-3.5" />
-              New {caps.pullAbbrev}
+              {agtText("New") + " "}{caps.pullAbbrev}
             </Button>
           </div>
         )}
@@ -4262,7 +4267,7 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
           <div className="mb-3 flex justify-end">
             <Button size="sm" onClick={() => setView(openCompose())}>
               <Plus className="mr-2 size-3.5" />
-              New issue
+              {agtText("New issue")}
             </Button>
           </div>
         )}
@@ -4275,10 +4280,10 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             </span>
             <div className="flex shrink-0 items-center gap-2">
               <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => { void api.openExternal(transferNotice.url); }}>
-                Open
+                {agtText("Open")}
               </Button>
               <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => setTransferNotice(null)}>
-                Dismiss
+                {agtText("Dismiss")}
               </Button>
             </div>
           </div>
@@ -4300,23 +4305,23 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
             >
               <div className="flex items-center gap-2 text-sm font-medium text-foreground">
                 <KeyRound className="size-4 text-warning" />
-                Can&apos;t reach this repository
+                {agtText("Can't reach this repository")}
               </div>
-              <p className="text-xs text-muted-foreground">This is usually a missing or invalid credential.</p>
+              <p className="text-xs text-muted-foreground">{agtText("This is usually a missing or invalid credential.")}</p>
               <p className="text-xs text-muted-foreground">{error}</p>
               <div className="rounded-md border border-border/50 bg-background/40 p-3">
-                <div className="mb-1.5 text-[11px] font-medium text-muted-foreground">If the repository is private:</div>
+                <div className="mb-1.5 text-[11px] font-medium text-muted-foreground">{agtText("If the repository is private:")}</div>
                 <ol className="list-decimal space-y-1 pl-4 text-xs text-muted-foreground">
                   <li>{credentialSetupStep1(provider)}</li>
-                  <li>In Settings → {GIT_HOST_TOKENS_SECTION}, save it for the host named above.</li>
-                  <li>Reopen this dialog. The Setup guide button inside the Settings section walks through each provider step by step.</li>
+                  <li>{agtText("In Settings →") + " "}{GIT_HOST_TOKENS_SECTION}{agtText(", save it for the host named above.")}</li>
+                  <li>{agtText("Reopen this dialog. The Setup guide button inside the Settings section walks through each provider step by step.")}</li>
                 </ol>
               </div>
               {onOpenSettings && (
                 <div className="flex justify-end">
                   <Button size="sm" onClick={onOpenSettings}>
                     <Settings className="mr-2 size-3.5" />
-                    Open Settings
+                    {agtText("Open Settings")}
                   </Button>
                 </div>
               )}
@@ -4330,21 +4335,21 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
 
         {loading && !result && (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Loading GitHub…
+            <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading GitHub…")}
           </div>
         )}
 
         {!loading && !error && result && result.items.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-muted-foreground">
             <GitPullRequest className="size-6 opacity-40" />
-            No {kind === "pulls" ? caps.pullNounPlural.toLowerCase() : "issues"} match these filters.
+            {agtText("No") + " "}{kind === "pulls" ? caps.pullNounPlural.toLowerCase() : agtText("issues")}{" " + agtText("match these filters.")}
           </div>
         )}
 
         {result && result.items.length > 0 && (
           <div className="flex flex-col gap-2">
             <div className="px-1 text-xs text-muted-foreground">
-              {result.items.length} {kind === "pulls" ? caps.pullNounPlural.toLowerCase() : "issues"}
+              {result.items.length} {kind === "pulls" ? caps.pullNounPlural.toLowerCase() : agtText("issues")}
             </div>
             {result.items.map((item) => (
               <GitHubItemRow
@@ -4363,13 +4368,13 @@ export function GitHubDialog({ open, projects, initialProjectPath, pullPrefill, 
               <div className="flex justify-center py-1">
                 <Button size="sm" variant="outline" disabled={loadingMore || loading || reloadPending} onClick={loadMore}>
                   {loadingMore ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : null}
-                  Load more
+                  {agtText("Load more")}
                 </Button>
               </div>
             )}
             {result.hasMore && isAggregate && (
               <div className="px-1 text-[11px] text-muted-foreground">
-                Some repositories have more results than shown here — switch to a single project to see them all.
+                {agtText("Some repositories have more results than shown here — switch to a single project to see them all.")}
               </div>
             )}
           </div>
@@ -4431,12 +4436,13 @@ function PullComposer({
   onCancel: () => void;
   onSubmit: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="mb-3 rounded-md border border-border/60 bg-card p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <GitPullRequest className="size-3.5" />
-          New {caps.pullNoun.toLowerCase()}
+          {agtText("New") + " "}{caps.pullNoun.toLowerCase()}
         </div>
         {error && (
           <span className="inline-flex items-center gap-1 text-[11px] text-danger">
@@ -4450,7 +4456,7 @@ function PullComposer({
           dictate="title"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="Title"
+          placeholder={agtText("Title")}
           className="h-8 text-sm"
           disabled={submitting}
         />
@@ -4459,7 +4465,7 @@ function PullComposer({
             {...IDENTIFIER_INPUT_PROPS}
             value={head}
             onChange={(e) => onHeadChange(e.target.value)}
-            placeholder="Head branch"
+            placeholder={agtText("Head branch")}
             className="h-8 text-xs"
             disabled={submitting}
           />
@@ -4467,7 +4473,7 @@ function PullComposer({
             {...IDENTIFIER_INPUT_PROPS}
             value={base}
             onChange={(e) => onBaseChange(e.target.value)}
-            placeholder="Base branch"
+            placeholder={agtText("Base branch")}
             className="h-8 text-xs"
             disabled={submitting}
           />
@@ -4476,7 +4482,7 @@ function PullComposer({
           dictate="prose"
           value={body}
           onChange={(e) => onBodyChange(e.target.value)}
-          placeholder="Markdown body..."
+          placeholder={agtText("Markdown body...")}
           className="min-h-24 resize-y text-sm"
           disabled={submitting}
         />
@@ -4484,7 +4490,7 @@ function PullComposer({
           {...IDENTIFIER_INPUT_PROPS}
           value={reviewers}
           onChange={(e) => onReviewersChange(e.target.value)}
-          placeholder="Reviewers, comma separated"
+          placeholder={agtText("Reviewers, comma separated")}
           className="h-8 text-xs"
           disabled={submitting}
         />
@@ -4494,10 +4500,10 @@ function PullComposer({
             variant="outline"
             disabled={submitting || pushing || !head.trim()}
             onClick={onPushHead}
-            title={`Push the head branch to its remote so ${caps.providerName} can open the ${caps.pullNoun.toLowerCase()}`}
+            title={agtText("Push the head branch to its remote so {arg1} can open the {arg2}", { arg1: String(caps.providerName), arg2: String(caps.pullNoun.toLowerCase()) })}
           >
             {pushing ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <ArrowUpFromLine className="mr-2 size-3.5" />}
-            Push head
+            {agtText("Push head")}
           </Button>
           {pushMessage && (
             <span className="inline-flex items-center gap-1 text-[11px] text-success">
@@ -4513,7 +4519,7 @@ function PullComposer({
           )}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          The head branch must exist on the remote before {caps.providerName} can open the {caps.pullNoun.toLowerCase()} — push it first if it's a new local branch.
+          {agtText("The head branch must exist on the remote before") + " "}{caps.providerName}{" " + agtText("can open the") + " "}{caps.pullNoun.toLowerCase()}{" " + agtText("— push it first if it's a new local branch.")}
         </p>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -4524,15 +4530,15 @@ function PullComposer({
             disabled={submitting}
             onChange={(e) => onDraftChange(e.target.checked)}
           />
-          Draft
+          {agtText("Draft")}
         </label>
         <div className="flex justify-end gap-2">
           <Button size="sm" variant="ghost" disabled={submitting} onClick={onCancel}>
-            Cancel
+            {agtText("Cancel")}
           </Button>
           <Button size="sm" disabled={submitting || !title.trim() || !head.trim() || !base.trim()} onClick={onSubmit}>
             {submitting ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-            Create {caps.pullAbbrev}
+            {agtText("Create") + " "}{caps.pullAbbrev}
           </Button>
         </div>
       </div>
@@ -4577,12 +4583,13 @@ function IssueComposer({
   onCancel: () => void;
   onSubmit: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="mb-3 rounded-md border border-border/60 bg-card p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Plus className="size-3.5" />
-          New issue
+          {agtText("New issue")}
         </div>
         {error && (
           <span className="inline-flex items-center gap-1 text-[11px] text-danger">
@@ -4596,7 +4603,7 @@ function IssueComposer({
           dictate="title"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="Title"
+          placeholder={agtText("Title")}
           className="h-8 text-sm"
           disabled={submitting}
         />
@@ -4604,7 +4611,7 @@ function IssueComposer({
           dictate="prose"
           value={body}
           onChange={(e) => onBodyChange(e.target.value)}
-          placeholder="Markdown body..."
+          placeholder={agtText("Markdown body...")}
           className="min-h-24 resize-y text-sm"
           disabled={submitting}
         />
@@ -4613,7 +4620,7 @@ function IssueComposer({
             {...IDENTIFIER_INPUT_PROPS}
             value={labels}
             onChange={(e) => onLabelsChange(e.target.value)}
-            placeholder="Labels, comma separated"
+            placeholder={agtText("Labels, comma separated")}
             className="h-8 text-xs"
             disabled={submitting}
           />
@@ -4623,7 +4630,7 @@ function IssueComposer({
             {...IDENTIFIER_INPUT_PROPS}
             value={assignees}
             onChange={(e) => onAssigneesChange(e.target.value)}
-            placeholder="Assignees, comma separated"
+            placeholder={agtText("Assignees, comma separated")}
             className="h-8 text-xs"
             disabled={submitting}
           />
@@ -4632,7 +4639,7 @@ function IssueComposer({
               {...IDENTIFIER_INPUT_PROPS}
               value={milestone}
               onChange={(e) => onMilestoneChange(e.target.value)}
-              placeholder="Milestone number"
+              placeholder={agtText("Milestone number")}
               className="h-8 text-xs"
               disabled={submitting}
             />
@@ -4641,11 +4648,11 @@ function IssueComposer({
       </div>
       <div className="mt-3 flex justify-end gap-2">
         <Button size="sm" variant="ghost" disabled={submitting} onClick={onCancel}>
-          Cancel
+          {agtText("Cancel")}
         </Button>
         <Button size="sm" disabled={submitting || !title.trim()} onClick={onSubmit}>
           {submitting ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-          Create issue
+          {agtText("Create issue")}
         </Button>
       </div>
     </div>
@@ -4676,6 +4683,7 @@ function LabelManager({
   onRefresh: () => void;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const [name, setName] = useState("");
   const [color, setColor] = useState("");
   const [description, setDescription] = useState("");
@@ -4705,24 +4713,24 @@ function LabelManager({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Tag className="size-3.5" />
-          Labels ({labels.length})
+          {agtText("Labels (")}{labels.length})
         </div>
         <div className="flex items-center gap-1">
-          <Button size="icon" variant="ghost" className="size-6" title="Refresh labels" aria-label="Refresh labels" onClick={onRefresh}>
+          <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh labels")} aria-label={agtText("Refresh labels")} onClick={onRefresh}>
             <RefreshCw className="size-3.5" />
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>
       <div className="mb-2 grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)_auto]">
-        <Input {...IDENTIFIER_INPUT_PROPS} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="h-8 text-xs" disabled={creating || !authenticated} />
+        <Input {...IDENTIFIER_INPUT_PROPS} value={name} onChange={(e) => setName(e.target.value)} placeholder={agtText("Name")} className="h-8 text-xs" disabled={creating || !authenticated} />
         <div className="flex items-center gap-1">
           <span className="size-4 shrink-0 rounded-full border border-border/60" style={{ backgroundColor: labelSwatch(color) }} />
-          <Input {...IDENTIFIER_INPUT_PROPS} value={color} onChange={(e) => setColor(e.target.value)} placeholder="hex" className="h-8 w-20 text-xs" disabled={creating || !authenticated} />
+          <Input {...IDENTIFIER_INPUT_PROPS} value={color} onChange={(e) => setColor(e.target.value)} placeholder={agtText("hex")} className="h-8 w-20 text-xs" disabled={creating || !authenticated} />
         </div>
-        <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" className="h-8 text-xs" disabled={creating || !authenticated} />
+        <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={agtText("Description (optional)")} className="h-8 text-xs" disabled={creating || !authenticated} />
         <Button
           size="sm"
           disabled={creating || !name.trim() || !authenticated}
@@ -4730,7 +4738,7 @@ function LabelManager({
           onClick={() => { void create(); }}
         >
           {creating ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-          Add
+          {agtText("Add")}
         </Button>
       </div>
       {error && (
@@ -4741,7 +4749,7 @@ function LabelManager({
       )}
       <div className="max-h-56 space-y-1 overflow-y-auto">
         {labels.length === 0 ? (
-          <div className="px-1 py-2 text-[11px] text-muted-foreground">No labels in this repository.</div>
+          <div className="px-1 py-2 text-[11px] text-muted-foreground">{agtText("No labels in this repository.")}</div>
         ) : (
           labels.map((l) => <LabelRow key={l.name} label={l} authenticated={authenticated} onEdit={onEdit} onDelete={onDelete} />)
         )}
@@ -4761,6 +4769,7 @@ function LabelRow({
   onEdit: (name: string, patch: { newName?: string; color?: string; description?: string }) => Promise<void>;
   onDelete: (name: string) => Promise<void>;
 }) {
+  const agtText = useTranslations();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(label.name);
   const [color, setColor] = useState(label.color);
@@ -4806,9 +4815,9 @@ function LabelRow({
           <Input {...IDENTIFIER_INPUT_PROPS} value={name} onChange={(e) => setName(e.target.value)} className="h-7 text-xs" disabled={busy === "save"} />
           <div className="flex items-center gap-1">
             <span className="size-4 shrink-0 rounded-full border border-border/60" style={{ backgroundColor: labelSwatch(color) }} />
-            <Input {...IDENTIFIER_INPUT_PROPS} value={color} onChange={(e) => setColor(e.target.value)} placeholder="hex" className="h-7 w-20 text-xs" disabled={busy === "save"} />
+            <Input {...IDENTIFIER_INPUT_PROPS} value={color} onChange={(e) => setColor(e.target.value)} placeholder={agtText("hex")} className="h-7 w-20 text-xs" disabled={busy === "save"} />
           </div>
-          <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="h-7 text-xs" disabled={busy === "save"} />
+          <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={agtText("Description")} className="h-7 text-xs" disabled={busy === "save"} />
         </div>
         {error && (
           <div className="mt-1 flex items-center gap-1 text-[11px] text-danger">
@@ -4818,11 +4827,11 @@ function LabelRow({
         )}
         <div className="mt-1 flex justify-end gap-2">
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={busy === "save"} onClick={() => { setEditing(false); reset(); }}>
-            Cancel
+            {agtText("Cancel")}
           </Button>
           <Button size="sm" className="h-6 px-2 text-[11px]" disabled={busy === "save" || !name.trim()} onClick={() => { void save(); }}>
             {busy === "save" ? <Loader2 className="mr-1 size-3 animate-spin" /> : <FilePen className="mr-1 size-3" />}
-            Save
+            {agtText("Save")}
           </Button>
         </div>
       </div>
@@ -4844,8 +4853,8 @@ function LabelRow({
           size="icon"
           variant="ghost"
           className="size-6"
-          title={authenticated ? "Edit label" : PUSH_ONLY_TITLE}
-          aria-label={`Edit ${label.name}`}
+          title={authenticated ? agtText("Edit label") : PUSH_ONLY_TITLE}
+          aria-label={agtText("Edit {arg1}", { arg1: String(label.name) })}
           disabled={!!busy || !authenticated}
           onClick={() => { reset(); setEditing(true); }}
         >
@@ -4854,10 +4863,10 @@ function LabelRow({
         {confirm ? (
           <>
             <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[11px] text-danger" disabled={busy === "delete"} onClick={() => { void del(); }}>
-              {busy === "delete" ? <Loader2 className="size-3 animate-spin" /> : "Confirm"}
+              {busy === "delete" ? <Loader2 className="size-3 animate-spin" /> : agtText("Confirm")}
             </Button>
             <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[11px]" disabled={busy === "delete"} onClick={() => setConfirm(false)}>
-              Cancel
+              {agtText("Cancel")}
             </Button>
           </>
         ) : (
@@ -4865,8 +4874,8 @@ function LabelRow({
             size="icon"
             variant="ghost"
             className="size-6 text-muted-foreground hover:text-danger"
-            title={authenticated ? "Delete label" : PUSH_ONLY_TITLE}
-            aria-label={`Delete ${label.name}`}
+            title={authenticated ? agtText("Delete label") : PUSH_ONLY_TITLE}
+            aria-label={agtText("Delete {arg1}", { arg1: String(label.name) })}
             disabled={!!busy || !authenticated}
             onClick={() => setConfirm(true)}
           >
@@ -4905,6 +4914,7 @@ function MilestoneManager({
   onRefresh: () => void;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const [title, setTitle] = useState("");
   const [dueOn, setDueOn] = useState("");
   const [description, setDescription] = useState("");
@@ -4934,21 +4944,21 @@ function MilestoneManager({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Milestone className="size-3.5" />
-          Milestones ({milestones.length})
+          {agtText("Milestones (")}{milestones.length})
         </div>
         <div className="flex items-center gap-1">
-          <Button size="icon" variant="ghost" className="size-6" title="Refresh milestones" aria-label="Refresh milestones" onClick={onRefresh}>
+          <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh milestones")} aria-label={agtText("Refresh milestones")} onClick={onRefresh}>
             <RefreshCw className="size-3.5" />
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>
       <div className="mb-2 grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)_auto]">
-        <Input dictate="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className="h-8 text-xs" disabled={creating || !authenticated} />
-        <Input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} title="Due date (optional)" className="h-8 w-36 text-xs" disabled={creating || !authenticated} />
-        <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" className="h-8 text-xs" disabled={creating || !authenticated} />
+        <Input dictate="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={agtText("Title")} className="h-8 text-xs" disabled={creating || !authenticated} />
+        <Input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} title={agtText("Due date (optional)")} className="h-8 w-36 text-xs" disabled={creating || !authenticated} />
+        <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={agtText("Description (optional)")} className="h-8 text-xs" disabled={creating || !authenticated} />
         <Button
           size="sm"
           disabled={creating || !title.trim() || !authenticated}
@@ -4956,7 +4966,7 @@ function MilestoneManager({
           onClick={() => { void create(); }}
         >
           {creating ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-          Add
+          {agtText("Add")}
         </Button>
       </div>
       {error && (
@@ -4967,7 +4977,7 @@ function MilestoneManager({
       )}
       <div className="max-h-56 space-y-1 overflow-y-auto">
         {milestones.length === 0 ? (
-          <div className="px-1 py-2 text-[11px] text-muted-foreground">No milestones in this repository.</div>
+          <div className="px-1 py-2 text-[11px] text-muted-foreground">{agtText("No milestones in this repository.")}</div>
         ) : (
           milestones.map((m) => <MilestoneRow key={m.number} milestone={m} authenticated={authenticated} onEdit={onEdit} onDelete={onDelete} />)
         )}
@@ -4990,6 +5000,7 @@ function MilestoneRow({
   ) => Promise<void>;
   onDelete: (number: number) => Promise<void>;
 }) {
+  const agtText = useTranslations();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(milestone.title);
   const [dueOn, setDueOn] = useState(dueDateInput(milestone.dueOn));
@@ -5053,8 +5064,8 @@ function MilestoneRow({
       <div ref={scope.ref} className="rounded border border-border/60 p-2">
         <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)]">
           <Input dictate="title" value={title} onChange={(e) => setTitle(e.target.value)} className="h-7 text-xs" disabled={busy === "save"} />
-          <Input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} title="Due date" className="h-7 w-36 text-xs" disabled={busy === "save"} />
-          <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="h-7 text-xs" disabled={busy === "save"} />
+          <Input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} title={agtText("Due date")} className="h-7 w-36 text-xs" disabled={busy === "save"} />
+          <Input dictate="title" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={agtText("Description")} className="h-7 text-xs" disabled={busy === "save"} />
         </div>
         {error && (
           <div className="mt-1 flex items-center gap-1 text-[11px] text-danger">
@@ -5064,11 +5075,11 @@ function MilestoneRow({
         )}
         <div className="mt-1 flex justify-end gap-2">
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={busy === "save"} onClick={() => { setEditing(false); reset(); }}>
-            Cancel
+            {agtText("Cancel")}
           </Button>
           <Button size="sm" className="h-6 px-2 text-[11px]" disabled={busy === "save" || !title.trim()} onClick={() => { void save(); }}>
             {busy === "save" ? <Loader2 className="mr-1 size-3 animate-spin" /> : <FilePen className="mr-1 size-3" />}
-            Save
+            {agtText("Save")}
           </Button>
         </div>
       </div>
@@ -5082,8 +5093,8 @@ function MilestoneRow({
         {milestone.title}
       </span>
       <span className="shrink-0 text-[11px] text-muted-foreground">
-        {milestone.openIssues} open · {milestone.closedIssues} closed
-        {milestone.dueOn && ` · due ${dueDateInput(milestone.dueOn)}`}
+        {milestone.openIssues}{" " + agtText("open ·") + " "}{milestone.closedIssues}{" " + agtText("closed")}
+        {milestone.dueOn && agtText(" · due {arg1}", { arg1: String(dueDateInput(milestone.dueOn)) })}
       </span>
       {error && <span className="truncate text-[11px] text-danger">{error}</span>}
       <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -5091,8 +5102,8 @@ function MilestoneRow({
           size="icon"
           variant="ghost"
           className="size-6"
-          title={authenticated ? "Edit milestone" : PUSH_ONLY_TITLE}
-          aria-label={`Edit ${milestone.title}`}
+          title={authenticated ? agtText("Edit milestone") : PUSH_ONLY_TITLE}
+          aria-label={agtText("Edit {arg1}", { arg1: String(milestone.title) })}
           disabled={!!busy || !authenticated}
           onClick={() => { reset(); setEditing(true); }}
         >
@@ -5102,19 +5113,19 @@ function MilestoneRow({
           size="sm"
           variant="ghost"
           className="h-6 px-1.5 text-[11px]"
-          title={authenticated ? (milestone.state === "open" ? "Close milestone" : "Reopen milestone") : PUSH_ONLY_TITLE}
+          title={authenticated ? (milestone.state === "open" ? agtText("Close milestone") : agtText("Reopen milestone")) : PUSH_ONLY_TITLE}
           disabled={!!busy || !authenticated}
           onClick={() => { void toggleState(); }}
         >
-          {busy === "state" ? <Loader2 className="size-3 animate-spin" /> : milestone.state === "open" ? "Close" : "Reopen"}
+          {busy === "state" ? <Loader2 className="size-3 animate-spin" /> : milestone.state === "open" ? agtText("Close") : agtText("Reopen")}
         </Button>
         {confirm ? (
           <>
             <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[11px] text-danger" disabled={busy === "delete"} onClick={() => { void del(); }}>
-              {busy === "delete" ? <Loader2 className="size-3 animate-spin" /> : "Confirm"}
+              {busy === "delete" ? <Loader2 className="size-3 animate-spin" /> : agtText("Confirm")}
             </Button>
             <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[11px]" disabled={busy === "delete"} onClick={() => setConfirm(false)}>
-              Cancel
+              {agtText("Cancel")}
             </Button>
           </>
         ) : (
@@ -5122,8 +5133,8 @@ function MilestoneRow({
             size="icon"
             variant="ghost"
             className="size-6 text-muted-foreground hover:text-danger"
-            title={authenticated ? "Delete milestone" : PUSH_ONLY_TITLE}
-            aria-label={`Delete ${milestone.title}`}
+            title={authenticated ? agtText("Delete milestone") : PUSH_ONLY_TITLE}
+            aria-label={agtText("Delete {arg1}", { arg1: String(milestone.title) })}
             disabled={!!busy || !authenticated}
             onClick={() => setConfirm(true)}
           >
@@ -5164,6 +5175,7 @@ function ReleasesManager({
   onRefresh: () => void;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const [tagName, setTagName] = useState("");
   const [name, setName] = useState("");
   const [body, setBody] = useState("");
@@ -5197,14 +5209,14 @@ function ReleasesManager({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Rocket className="size-3.5" />
-          Releases ({releases.length})
+          {agtText("Releases (")}{releases.length})
         </div>
         <div className="flex items-center gap-1">
-          <Button size="icon" variant="ghost" className="size-6" title="Refresh releases" aria-label="Refresh releases" onClick={onRefresh}>
+          <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh releases")} aria-label={agtText("Refresh releases")} onClick={onRefresh}>
             <RefreshCw className="size-3.5" />
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>
@@ -5215,12 +5227,12 @@ function ReleasesManager({
           autoComplete={undefined}
           value={tagName}
           onChange={(e) => setTagName(e.target.value)}
-          placeholder="Tag name"
+          placeholder={agtText("Tag name")}
           className="h-8 text-xs"
           list="github-dialog-release-tags"
           disabled={creating || !authenticated}
         />
-        <Input dictate="title" value={name} onChange={(e) => setName(e.target.value)} placeholder="Release title (optional)" className="h-8 text-xs" disabled={creating || !authenticated} />
+        <Input dictate="title" value={name} onChange={(e) => setName(e.target.value)} placeholder={agtText("Release title (optional)")} className="h-8 text-xs" disabled={creating || !authenticated} />
         <datalist id="github-dialog-release-tags">
           {tags.map((t) => <option key={t.name} value={t.name} />)}
         </datalist>
@@ -5230,18 +5242,18 @@ function ReleasesManager({
         wrapperClassName="mb-2"
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder="Release notes (optional, markdown)"
+        placeholder={agtText("Release notes (optional, markdown)")}
         className="min-h-16 resize-y text-xs"
         disabled={creating || !authenticated}
       />
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <input type="checkbox" checked={draft} disabled={creating || !authenticated} onChange={(e) => setDraft(e.target.checked)} />
-          Draft
+          {agtText("Draft")}
         </label>
         <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <input type="checkbox" checked={prerelease} disabled={creating || !authenticated} onChange={(e) => setPrerelease(e.target.checked)} />
-          Pre-release
+          {agtText("Pre-release")}
         </label>
         <Button
           size="sm"
@@ -5251,7 +5263,7 @@ function ReleasesManager({
           onClick={() => { void create(); }}
         >
           {creating ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-          Add
+          {agtText("Add")}
         </Button>
       </div>
       {error && (
@@ -5262,7 +5274,7 @@ function ReleasesManager({
       )}
       <div className="max-h-56 space-y-1 overflow-y-auto">
         {releases.length === 0 ? (
-          <div className="px-1 py-2 text-[11px] text-muted-foreground">No releases in this repository.</div>
+          <div className="px-1 py-2 text-[11px] text-muted-foreground">{agtText("No releases in this repository.")}</div>
         ) : (
           releases.map((r) => <ReleaseRow key={r.id} release={r} authenticated={authenticated} onEdit={onEdit} onDelete={onDelete} />)
         )}
@@ -5285,6 +5297,7 @@ function ReleaseRow({
   ) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }) {
+  const agtText = useTranslations();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(release.name);
   const [body, setBody] = useState(release.body);
@@ -5335,17 +5348,17 @@ function ReleaseRow({
       <div ref={scope.ref} className="rounded border border-border/60 p-2">
         <div className="grid gap-2 md:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)]">
           <span className="flex items-center truncate rounded border border-border/60 px-2 text-[11px] text-muted-foreground">{release.tagName}</span>
-          <Input dictate="title" value={name} onChange={(e) => setName(e.target.value)} placeholder="Release title" className="h-7 text-xs" disabled={busy === "save"} />
+          <Input dictate="title" value={name} onChange={(e) => setName(e.target.value)} placeholder={agtText("Release title")} className="h-7 text-xs" disabled={busy === "save"} />
         </div>
-        <Textarea dictate="prose" wrapperClassName="mt-2" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Release notes" className="min-h-16 resize-y text-xs" disabled={busy === "save"} />
+        <Textarea dictate="prose" wrapperClassName="mt-2" value={body} onChange={(e) => setBody(e.target.value)} placeholder={agtText("Release notes")} className="min-h-16 resize-y text-xs" disabled={busy === "save"} />
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <input type="checkbox" checked={draft} disabled={busy === "save"} onChange={(e) => setDraft(e.target.checked)} />
-            Draft
+            {agtText("Draft")}
           </label>
           <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <input type="checkbox" checked={prerelease} disabled={busy === "save"} onChange={(e) => setPrerelease(e.target.checked)} />
-            Pre-release
+            {agtText("Pre-release")}
           </label>
         </div>
         {error && (
@@ -5356,11 +5369,11 @@ function ReleaseRow({
         )}
         <div className="mt-1 flex justify-end gap-2">
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={busy === "save"} onClick={() => { setEditing(false); reset(); }}>
-            Cancel
+            {agtText("Cancel")}
           </Button>
           <Button size="sm" className="h-6 px-2 text-[11px]" disabled={busy === "save"} onClick={() => { void save(); }}>
             {busy === "save" ? <Loader2 className="mr-1 size-3 animate-spin" /> : <FilePen className="mr-1 size-3" />}
-            Save
+            {agtText("Save")}
           </Button>
         </div>
       </div>
@@ -5372,8 +5385,8 @@ function ReleaseRow({
       <Rocket className="size-3.5 shrink-0 text-success" />
       <span className="shrink-0 rounded border border-border/60 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">{release.tagName}</span>
       <span className="min-w-0 shrink truncate font-medium">{release.name || release.tagName}</span>
-      {release.draft && <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">Draft</span>}
-      {release.prerelease && <span className="shrink-0 rounded bg-info/15 px-1.5 py-0.5 text-[10px] font-medium text-info">Pre-release</span>}
+      {release.draft && <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">{agtText("Draft")}</span>}
+      {release.prerelease && <span className="shrink-0 rounded bg-info/15 px-1.5 py-0.5 text-[10px] font-medium text-info">{agtText("Pre-release")}</span>}
       <span className="shrink-0 text-[11px] text-muted-foreground">{releaseDateLabel(release)}</span>
       {error && <span className="truncate text-[11px] text-danger">{error}</span>}
       <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -5381,8 +5394,8 @@ function ReleaseRow({
           size="icon"
           variant="ghost"
           className="size-6"
-          title="Open release on GitHub"
-          aria-label={`Open ${release.tagName} on GitHub`}
+          title={agtText("Open release on GitHub")}
+          aria-label={agtText("Open {arg1} on GitHub", { arg1: String(release.tagName) })}
           onClick={() => { void api.openExternal(release.htmlUrl); }}
         >
           <ExternalLink className="size-3.5" />
@@ -5391,8 +5404,8 @@ function ReleaseRow({
           size="icon"
           variant="ghost"
           className="size-6"
-          title={authenticated ? "Edit release" : PUSH_ONLY_TITLE}
-          aria-label={`Edit ${release.tagName}`}
+          title={authenticated ? agtText("Edit release") : PUSH_ONLY_TITLE}
+          aria-label={agtText("Edit {arg1}", { arg1: String(release.tagName) })}
           disabled={!!busy || !authenticated}
           onClick={() => { reset(); setEditing(true); }}
         >
@@ -5401,10 +5414,10 @@ function ReleaseRow({
         {confirm ? (
           <>
             <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[11px] text-danger" disabled={busy === "delete"} onClick={() => { void del(); }}>
-              {busy === "delete" ? <Loader2 className="size-3 animate-spin" /> : "Confirm"}
+              {busy === "delete" ? <Loader2 className="size-3 animate-spin" /> : agtText("Confirm")}
             </Button>
             <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[11px]" disabled={busy === "delete"} onClick={() => setConfirm(false)}>
-              Cancel
+              {agtText("Cancel")}
             </Button>
           </>
         ) : (
@@ -5412,8 +5425,8 @@ function ReleaseRow({
             size="icon"
             variant="ghost"
             className="size-6 text-muted-foreground hover:text-danger"
-            title={authenticated ? "Delete release" : PUSH_ONLY_TITLE}
-            aria-label={`Delete ${release.tagName}`}
+            title={authenticated ? agtText("Delete release") : PUSH_ONLY_TITLE}
+            aria-label={agtText("Delete {arg1}", { arg1: String(release.tagName) })}
             disabled={!!busy || !authenticated}
             onClick={() => setConfirm(true)}
           >
@@ -5456,13 +5469,14 @@ function NotificationsPanel({
   rowErrors: Record<string, string | undefined>;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const unreadCount = notifications.filter((n) => n.unread).length;
   return (
     <div className="mb-3 rounded-md border border-border/60 bg-card p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Bell className="size-3.5" />
-          Notifications ({showAll ? notifications.length : unreadCount})
+          {agtText("Notifications (")}{showAll ? notifications.length : unreadCount})
         </div>
         <div className="flex items-center gap-1">
           <div className="flex rounded-md border border-input p-0.5">
@@ -5472,7 +5486,7 @@ function NotificationsPanel({
               className="h-6 px-2 text-[11px]"
               onClick={() => { if (showAll) onToggleShowAll(); }}
             >
-              Unread
+              {agtText("Unread")}
             </Button>
             <Button
               size="sm"
@@ -5480,7 +5494,7 @@ function NotificationsPanel({
               className="h-6 px-2 text-[11px]"
               onClick={() => { if (!showAll) onToggleShowAll(); }}
             >
-              All
+              {agtText("All")}
             </Button>
           </div>
           <Button
@@ -5491,13 +5505,13 @@ function NotificationsPanel({
             onClick={onMarkAllRead}
           >
             {markAllBusy ? <Loader2 className="mr-1 size-3 animate-spin" /> : <Check className="mr-1 size-3" />}
-            Mark all read
+            {agtText("Mark all read")}
           </Button>
-          <Button size="icon" variant="ghost" className="size-6" title="Refresh notifications" aria-label="Refresh notifications" disabled={loading} onClick={onRefresh}>
+          <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh notifications")} aria-label={agtText("Refresh notifications")} disabled={loading} onClick={onRefresh}>
             {loading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>
@@ -5510,7 +5524,7 @@ function NotificationsPanel({
       <div className="max-h-72 space-y-1 overflow-y-auto">
         {!error && notifications.length === 0 ? (
           <div className="px-1 py-2 text-[11px] text-muted-foreground">
-            {loading ? "Loading…" : "No notifications."}
+            {loading ? agtText("Loading…") : agtText("No notifications.")}
           </div>
         ) : (
           notifications.map((n) => (
@@ -5545,6 +5559,7 @@ function NotificationRow({
   onIgnore: () => void;
   onUnsubscribe: () => void;
 }) {
+  const agtText = useTranslations();
   // Prefer the browsable HTML URL; the api.github.com subject/comment URLs
   // would open raw JSON in the browser.
   const openUrl = notification.htmlUrl ?? notification.subjectUrl;
@@ -5575,8 +5590,8 @@ function NotificationRow({
             size="icon"
             variant="ghost"
             className="size-6"
-            title="Mark as read"
-            aria-label={`Mark ${notification.title} as read`}
+            title={agtText("Mark as read")}
+            aria-label={agtText("Mark {arg1} as read", { arg1: String(notification.title) })}
             disabled={!!busy}
             onClick={onMarkRead}
           >
@@ -5586,23 +5601,23 @@ function NotificationRow({
             size="sm"
             variant="ghost"
             className="h-6 px-1.5 text-[11px]"
-            title="Ignore this conversation"
+            title={agtText("Ignore this conversation")}
             disabled={!!busy}
             onClick={onIgnore}
           >
             {busy === "ignore" ? <Loader2 className="size-3 animate-spin" /> : <BellOff className="mr-1 size-3" />}
-            Ignore
+            {agtText("Ignore")}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             className="h-6 px-1.5 text-[11px]"
-            title="Unsubscribe from this thread"
+            title={agtText("Unsubscribe from this thread")}
             disabled={!!busy}
             onClick={onUnsubscribe}
           >
             {busy === "unsubscribe" ? <Loader2 className="size-3 animate-spin" /> : <X className="mr-1 size-3" />}
-            Unsubscribe
+            {agtText("Unsubscribe")}
           </Button>
         </div>
       </div>
@@ -5696,6 +5711,7 @@ function ActionsPanel({
   onRefresh: () => void;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const activeWorkflows = workflows.filter((w) => w.state === "active");
   const dispatchDisabled = dispatchBusy || !authenticated || !dispatchWorkflowId || !dispatchRef.trim();
   return (
@@ -5703,14 +5719,14 @@ function ActionsPanel({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Workflow className="size-3.5" />
-          Actions ({runs.length})
+          {agtText("Actions (")}{runs.length})
         </div>
         <div className="flex items-center gap-1">
-          <Button size="icon" variant="ghost" className="size-6" title="Refresh Actions" aria-label="Refresh Actions" disabled={loading} onClick={onRefresh}>
+          <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh Actions")} aria-label={agtText("Refresh Actions")} disabled={loading} onClick={onRefresh}>
             {loading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>
@@ -5723,7 +5739,7 @@ function ActionsPanel({
       <div className="mb-3 max-h-56 space-y-1 overflow-y-auto">
         {!error && runs.length === 0 ? (
           <div className="px-1 py-2 text-[11px] text-muted-foreground">
-            {loading ? "Loading…" : "No recent workflow runs."}
+            {loading ? agtText("Loading…") : agtText("No recent workflow runs.")}
           </div>
         ) : (
           runs.map((r) => (
@@ -5744,18 +5760,18 @@ function ActionsPanel({
       <div className="border-t border-border/60 pt-2">
         <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Play className="size-3.5" />
-          Run a workflow
+          {agtText("Run a workflow")}
         </div>
         <div className="mb-2 grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
           <Select
             value={dispatchWorkflowId}
             onChange={(e) => onDispatchWorkflowIdChange(e.target.value)}
-            title="Workflow"
-            aria-label="Workflow"
+            title={agtText("Workflow")}
+            aria-label={agtText("Workflow")}
             className="h-8 text-xs"
             disabled={dispatchBusy || !authenticated}
           >
-            <option value="">Select a workflow…</option>
+            <option value="">{agtText("Select a workflow…")}</option>
             {activeWorkflows.map((w) => (
               <option key={w.id} value={String(w.id)}>{w.name}</option>
             ))}
@@ -5764,7 +5780,7 @@ function ActionsPanel({
             {...IDENTIFIER_INPUT_PROPS}
             value={dispatchRef}
             onChange={(e) => onDispatchRefChange(e.target.value)}
-            placeholder="Ref (branch, tag, or sha) — e.g. main"
+            placeholder={agtText("Ref (branch, tag, or sha) — e.g. main")}
             className="h-8 text-xs"
             disabled={dispatchBusy || !authenticated}
           />
@@ -5776,14 +5792,14 @@ function ActionsPanel({
                 {...IDENTIFIER_INPUT_PROPS}
                 value={row.key}
                 onChange={(e) => onUpdateDispatchInputRow(i, { key: e.target.value })}
-                placeholder="Input name"
+                placeholder={agtText("Input name")}
                 className="h-7 flex-1 text-xs"
                 disabled={dispatchBusy || !authenticated}
               />
               <Input
                 value={row.value}
                 onChange={(e) => onUpdateDispatchInputRow(i, { value: e.target.value })}
-                placeholder="Value"
+                placeholder={agtText("Value")}
                 className="h-7 flex-1 text-xs"
                 disabled={dispatchBusy || !authenticated}
               />
@@ -5791,8 +5807,8 @@ function ActionsPanel({
                 size="icon"
                 variant="ghost"
                 className="size-6 shrink-0"
-                title="Remove input"
-                aria-label={`Remove input ${i + 1}`}
+                title={agtText("Remove input")}
+                aria-label={agtText("Remove input {arg1}", { arg1: String(i + 1) })}
                 disabled={dispatchBusy || !authenticated}
                 onClick={() => onRemoveDispatchInputRow(i)}
               >
@@ -5808,7 +5824,7 @@ function ActionsPanel({
             onClick={onAddDispatchInputRow}
           >
             <Plus className="mr-1 size-3" />
-            Add input
+            {agtText("Add input")}
           </Button>
         </div>
         {dispatchError && (
@@ -5831,7 +5847,7 @@ function ActionsPanel({
             onClick={onDispatch}
           >
             {dispatchBusy ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Play className="mr-2 size-3.5" />}
-            Run
+            {agtText("Run")}
           </Button>
         </div>
       </div>
@@ -5856,6 +5872,7 @@ function WorkflowRunRow({
   onRerunFailed: () => void;
   onCancel: () => void;
 }) {
+  const agtText = useTranslations();
   const isBusy = !!busy;
   // Anything not yet completed is cancellable — includes queued, in_progress,
   // and the approval-gate states (waiting, pending, requested).
@@ -5875,8 +5892,8 @@ function WorkflowRunRow({
             size="icon"
             variant="ghost"
             className="size-6"
-            title="Open run on GitHub"
-            aria-label={`Open run #${run.runNumber} on GitHub`}
+            title={agtText("Open run on GitHub")}
+            aria-label={agtText("Open run #{arg1} on GitHub", { arg1: String(run.runNumber) })}
             onClick={() => { void api.openExternal(run.htmlUrl); }}
           >
             <ExternalLink className="size-3.5" />
@@ -5886,8 +5903,8 @@ function WorkflowRunRow({
               size="icon"
               variant="ghost"
               className="size-6 text-muted-foreground hover:text-danger"
-              title={authenticated ? "Cancel run" : PUSH_ONLY_TITLE}
-              aria-label={`Cancel run #${run.runNumber}`}
+              title={authenticated ? agtText("Cancel run") : PUSH_ONLY_TITLE}
+              aria-label={agtText("Cancel run #{arg1}", { arg1: String(run.runNumber) })}
               disabled={isBusy || !authenticated}
               onClick={onCancel}
             >
@@ -5898,8 +5915,8 @@ function WorkflowRunRow({
             size="icon"
             variant="ghost"
             className="size-6"
-            title={authenticated ? "Re-run" : PUSH_ONLY_TITLE}
-            aria-label={`Re-run #${run.runNumber}`}
+            title={authenticated ? agtText("Re-run") : PUSH_ONLY_TITLE}
+            aria-label={agtText("Re-run #{arg1}", { arg1: String(run.runNumber) })}
             disabled={isBusy || !authenticated}
             onClick={onRerun}
           >
@@ -5909,12 +5926,12 @@ function WorkflowRunRow({
             size="sm"
             variant="ghost"
             className="h-6 px-1.5 text-[11px]"
-            title={authenticated ? "Re-run failed jobs only" : PUSH_ONLY_TITLE}
+            title={authenticated ? agtText("Re-run failed jobs only") : PUSH_ONLY_TITLE}
             disabled={isBusy || !authenticated}
             onClick={onRerunFailed}
           >
             {busy === "rerun-failed" ? <Loader2 className="size-3 animate-spin" /> : null}
-            Failed only
+            {agtText("Failed only")}
           </Button>
         </div>
       </div>
@@ -5990,6 +6007,7 @@ function ProjectsPanel({
   onRefreshItems: () => void;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const selectedProject = projects.find((p) => p.id === selectedProjectId) ?? null;
   const addDisabled = addBusy || !authenticated || !selectedProjectId || !addNumber.trim();
   return (
@@ -5997,14 +6015,14 @@ function ProjectsPanel({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Kanban className="size-3.5" />
-          Projects{projects.length > 0 && ` (${projects.length})`}
+          {agtText("Projects")}{projects.length > 0 && ` (${projects.length})`}
         </div>
         <div className="flex items-center gap-1">
-          <Button size="icon" variant="ghost" className="size-6" title="Refresh projects" aria-label="Refresh projects" disabled={loading} onClick={onRefresh}>
+          <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh projects")} aria-label={agtText("Refresh projects")} disabled={loading} onClick={onRefresh}>
             {loading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>
@@ -6018,13 +6036,13 @@ function ProjectsPanel({
         <Select
           value={selectedProjectId}
           onChange={(e) => onSelectProject(e.target.value)}
-          title="Project"
-          aria-label="Project"
+          title={agtText("Project")}
+          aria-label={agtText("Project")}
           className="h-8 text-xs"
           disabled={loading || projects.length === 0}
         >
           <option value="">
-            {loading ? "Loading projects…" : projects.length === 0 ? "No projects linked to this repository" : "Select a project…"}
+            {loading ? agtText("Loading projects…") : projects.length === 0 ? agtText("No projects linked to this repository") : agtText("Select a project…")}
           </option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>#{p.number} {p.title}</option>
@@ -6036,21 +6054,21 @@ function ProjectsPanel({
         <>
           <div className="mb-2 flex items-center justify-between gap-2 border-t border-border/60 pt-2">
             <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-              <span>Items{!itemsLoading && ` (${items.length})`}</span>
+              <span>{agtText("Items")}{!itemsLoading && ` (${items.length})`}</span>
               {selectedProject && (
                 <Button
                   size="icon"
                   variant="ghost"
                   className="size-6"
-                  title="Open project on GitHub"
-                  aria-label="Open project on GitHub"
+                  title={agtText("Open project on GitHub")}
+                  aria-label={agtText("Open project on GitHub")}
                   onClick={() => { void api.openExternal(selectedProject.url); }}
                 >
                   <ExternalLink className="size-3.5" />
                 </Button>
               )}
             </div>
-            <Button size="icon" variant="ghost" className="size-6" title="Refresh items" aria-label="Refresh items" disabled={itemsLoading} onClick={onRefreshItems}>
+            <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh items")} aria-label={agtText("Refresh items")} disabled={itemsLoading} onClick={onRefreshItems}>
               {itemsLoading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
             </Button>
           </div>
@@ -6063,7 +6081,7 @@ function ProjectsPanel({
           <div className="mb-3 max-h-56 space-y-1 overflow-y-auto">
             {!itemsError && items.length === 0 ? (
               <div className="px-1 py-2 text-[11px] text-muted-foreground">
-                {itemsLoading ? "Loading…" : "No items on this project board."}
+                {itemsLoading ? agtText("Loading…") : agtText("No items on this project board.")}
               </div>
             ) : (
               items.map((it) => (
@@ -6084,18 +6102,18 @@ function ProjectsPanel({
           <div className="border-t border-border/60 pt-2">
             <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <Plus className="size-3.5" />
-              Add issue/PR by number
+              {agtText("Add issue/PR by number")}
             </div>
             <div className="mb-1 flex items-center gap-1.5">
               <Select
                 value={addKind}
                 onChange={(e) => onAddKindChange(e.target.value === "pr" ? "pr" : "issue")}
-                title="Content kind"
-                aria-label="Content kind"
+                title={agtText("Content kind")}
+                aria-label={agtText("Content kind")}
                 className="h-8 w-20 shrink-0 text-xs"
                 disabled={addBusy || !authenticated}
               >
-                <option value="issue">Issue</option>
+                <option value="issue">{agtText("Issue")}</option>
                 <option value="pr">PR</option>
               </Select>
               <Input
@@ -6114,7 +6132,7 @@ function ProjectsPanel({
                 onClick={onAddItem}
               >
                 {addBusy ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-                Add
+                {agtText("Add")}
               </Button>
             </div>
             {addError && (
@@ -6147,6 +6165,7 @@ function ProjectItemRow({
   onSetStatus: (optionId: string, optionName: string) => void;
   onRemove: () => void;
 }) {
+  const agtText = useTranslations();
   const isBusy = !!busy;
   const Icon = item.contentType === "PullRequest" ? GitPullRequest : item.contentType === "DraftIssue" ? FileText : CircleDot;
   const iconClass = item.contentType === "PullRequest"
@@ -6177,12 +6196,12 @@ function ProjectItemRow({
               const option = statusField.options.find((o) => o.id === optionId);
               if (option) onSetStatus(option.id, option.name);
             }}
-            title="Status"
-            aria-label={`Status for ${label}`}
+            title={agtText("Status")}
+            aria-label={agtText("Status for {arg1}", { arg1: String(label) })}
             className="h-6 w-28 shrink-0 text-[11px]"
             disabled={isBusy || !authenticated}
           >
-            <option value="">— no status —</option>
+            <option value="">{agtText("— no status —")}</option>
             {statusField.options.map((o) => (
               <option key={o.id} value={o.id}>{o.name}</option>
             ))}
@@ -6192,8 +6211,8 @@ function ProjectItemRow({
           size="icon"
           variant="ghost"
           className="size-6 shrink-0 text-muted-foreground hover:text-danger"
-          title={authenticated ? "Remove from project" : PUSH_ONLY_TITLE}
-          aria-label={`Remove ${label} from project`}
+          title={authenticated ? agtText("Remove from project") : PUSH_ONLY_TITLE}
+          aria-label={agtText("Remove {arg1} from project", { arg1: String(label) })}
           disabled={isBusy || !authenticated}
           onClick={onRemove}
         >
@@ -6292,6 +6311,7 @@ function DiscussionsPanel({
   onRefresh: () => void;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   const authenticated = auth !== "none";
   const createDisabled = createBusy || !authenticated || !newCategoryId || !newTitle.trim() || !newBody.trim();
   return (
@@ -6299,8 +6319,8 @@ function DiscussionsPanel({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <MessagesSquare className="size-3.5" />
-          <span>Discussions{discussions.length > 0 && ` (${discussions.length})`}</span>
-          {!authenticated && <span className="text-[10px]">· unauthenticated</span>}
+          <span>{agtText("Discussions")}{discussions.length > 0 && ` (${discussions.length})`}</span>
+          {!authenticated && <span className="text-[10px]">{agtText("· unauthenticated")}</span>}
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -6308,17 +6328,17 @@ function DiscussionsPanel({
             variant={createOpen ? "secondary" : "ghost"}
             className="h-6 px-2 text-[11px]"
             disabled={!authenticated}
-            title={authenticated ? undefined : "Sign in to GitHub to start a discussion"}
+            title={authenticated ? undefined : agtText("Sign in to GitHub to start a discussion")}
             onClick={() => onCreateOpenChange(!createOpen)}
           >
             <Plus className="mr-1 size-3.5" />
-            New
+            {agtText("New")}
           </Button>
-          <Button size="icon" variant="ghost" className="size-6" title="Refresh discussions" aria-label="Refresh discussions" disabled={loading} onClick={onRefresh}>
+          <Button size="icon" variant="ghost" className="size-6" title={agtText("Refresh discussions")} aria-label={agtText("Refresh discussions")} disabled={loading} onClick={onRefresh}>
             {loading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </div>
       </div>
@@ -6335,12 +6355,12 @@ function DiscussionsPanel({
             <Select
               value={newCategoryId}
               onChange={(e) => onNewCategoryIdChange(e.target.value)}
-              title="Category"
-              aria-label="Category"
+              title={agtText("Category")}
+              aria-label={agtText("Category")}
               className="h-8 w-36 shrink-0 text-xs"
               disabled={createBusy || categories.length === 0}
             >
-              {categories.length === 0 && <option value="">No categories</option>}
+              {categories.length === 0 && <option value="">{agtText("No categories")}</option>}
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -6350,7 +6370,7 @@ function DiscussionsPanel({
               wrapperClassName="flex-1"
               value={newTitle}
               onChange={(e) => onNewTitleChange(e.target.value)}
-              placeholder="Title"
+              placeholder={agtText("Title")}
               className="h-8 text-xs"
               disabled={createBusy}
             />
@@ -6359,14 +6379,14 @@ function DiscussionsPanel({
             dictate="prose"
             value={newBody}
             onChange={(e) => onNewBodyChange(e.target.value)}
-            placeholder="Write your discussion…"
+            placeholder={agtText("Write your discussion…")}
             className="min-h-20 resize-y text-xs"
             disabled={createBusy}
           />
           <div className="mt-1.5 flex justify-end">
             <Button size="sm" disabled={createDisabled} onClick={onCreate}>
               {createBusy ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-              Create
+              {agtText("Create")}
             </Button>
           </div>
           {createError && (
@@ -6381,7 +6401,7 @@ function DiscussionsPanel({
       <div className="max-h-96 space-y-1 overflow-y-auto">
         {!error && discussions.length === 0 ? (
           <div className="px-1 py-2 text-[11px] text-muted-foreground">
-            {loading ? "Loading…" : "No discussions yet."}
+            {loading ? agtText("Loading…") : agtText("No discussions yet.")}
           </div>
         ) : (
           discussions.map((d) => (
@@ -6441,6 +6461,7 @@ function DiscussionRow({
   onDelete: () => void;
   children?: React.ReactNode;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="rounded-md border border-border/50 bg-background/30">
       <div className="flex items-center gap-2 px-2 py-1.5 text-xs">
@@ -6454,17 +6475,17 @@ function DiscussionRow({
           </span>
         )}
         {discussion.answered && (
-          <span title="Answered">
+          <span title={agtText("Answered")}>
             <CheckCircle2 className="size-3.5 shrink-0 text-success" />
           </span>
         )}
-        <span className="shrink-0 text-[10px] text-muted-foreground">{discussion.author ?? "unknown"}</span>
+        <span className="shrink-0 text-[10px] text-muted-foreground">{discussion.author ?? agtText("unknown")}</span>
         <Button
           size="icon"
           variant="ghost"
           className="size-6 shrink-0"
-          title="Open on GitHub"
-          aria-label={`Open discussion #${discussion.number} on GitHub`}
+          title={agtText("Open on GitHub")}
+          aria-label={agtText("Open discussion #{arg1} on GitHub", { arg1: String(discussion.number) })}
           onClick={() => { void api.openExternal(discussion.url); }}
         >
           <ExternalLink className="size-3.5" />
@@ -6473,8 +6494,8 @@ function DiscussionRow({
           size="icon"
           variant="ghost"
           className="size-6 shrink-0 text-muted-foreground hover:text-danger"
-          title={canDelete ? "Delete discussion" : PUSH_ONLY_TITLE}
-          aria-label={`Delete discussion #${discussion.number}`}
+          title={canDelete ? agtText("Delete discussion") : PUSH_ONLY_TITLE}
+          aria-label={agtText("Delete discussion #{arg1}", { arg1: String(discussion.number) })}
           disabled={busy || !canDelete}
           onClick={onDelete}
         >
@@ -6484,8 +6505,8 @@ function DiscussionRow({
           size="icon"
           variant="ghost"
           className="size-6 shrink-0"
-          title={expanded ? "Collapse" : "Expand"}
-          aria-label={`${expanded ? "Collapse" : "Expand"} discussion #${discussion.number}`}
+          title={expanded ? agtText("Collapse") : agtText("Expand")}
+          aria-label={agtText("{arg1} discussion #{arg2}", { arg1: String(expanded ? "Collapse" : "Expand"), arg2: String(discussion.number) })}
           onClick={onToggle}
         >
           {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
@@ -6535,11 +6556,12 @@ function DiscussionDetailView({
   onSetAnswer: (comment: GitHubDiscussionComment, answer: boolean) => void;
   onDeleteComment: (comment: GitHubDiscussionComment) => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="border-t border-border/50 bg-card p-2">
       {loading && !detail && (
         <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground">
-          <Loader2 className="size-3.5 animate-spin" /> Loading discussion…
+          <Loader2 className="size-3.5 animate-spin" />{" " + agtText("Loading discussion…")}
         </div>
       )}
       {!loading && error && (
@@ -6563,7 +6585,7 @@ function DiscussionDetailView({
           )}
           <div className="space-y-1.5">
             {detail.comments.length === 0 ? (
-              <div className="px-1 py-1.5 text-[11px] text-muted-foreground">No comments yet.</div>
+              <div className="px-1 py-1.5 text-[11px] text-muted-foreground">{agtText("No comments yet.")}</div>
             ) : (
               detail.comments.map((c) => (
                 <DiscussionCommentRow
@@ -6585,7 +6607,7 @@ function DiscussionDetailView({
               dictate="prose"
               value={commentDraft}
               onChange={(e) => onCommentDraftChange(e.target.value)}
-              placeholder={authenticated ? "Add a comment…" : "Sign in to GitHub to comment"}
+              placeholder={authenticated ? agtText("Add a comment…") : agtText("Sign in to GitHub to comment")}
               className="min-h-16 resize-y border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0"
               disabled={commentBusy || !authenticated}
             />
@@ -6601,11 +6623,11 @@ function DiscussionDetailView({
                   size="sm"
                   className="h-7"
                   disabled={commentBusy || !authenticated || !commentDraft.trim()}
-                  title={authenticated ? undefined : "Sign in to GitHub to comment"}
+                  title={authenticated ? undefined : agtText("Sign in to GitHub to comment")}
                   onClick={onSubmitComment}
                 >
                   {commentBusy ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <MessageSquare className="mr-2 size-3.5" />}
-                  Comment
+                  {agtText("Comment")}
                 </Button>
               </div>
             </div>
@@ -6635,15 +6657,16 @@ function DiscussionCommentRow({
   onSetAnswer: (answer: boolean) => void;
   onDelete: () => void;
 }) {
+  const agtText = useTranslations();
   const isBusy = !!busy;
   return (
     <div className="rounded border border-border/50 bg-background/40 px-2 py-1.5 text-xs">
       <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
-        <span className="font-medium text-foreground">{comment.author ?? "unknown"}</span>
+        <span className="font-medium text-foreground">{comment.author ?? agtText("unknown")}</span>
         <span>{fmtDate(comment.createdAt)}</span>
         {comment.isAnswer && (
           <span className="flex items-center gap-0.5 rounded bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success">
-            <Check className="size-3" /> Answer
+            <Check className="size-3" />{" " + agtText("Answer")}
           </span>
         )}
         <div className="ml-auto flex items-center gap-1">
@@ -6653,18 +6676,18 @@ function DiscussionCommentRow({
               variant="ghost"
               className="h-6 px-1.5 text-[10px]"
               disabled={isBusy || !canAnswer}
-              title={canAnswer ? undefined : "Sign in to GitHub to mark an answer"}
+              title={canAnswer ? undefined : agtText("Sign in to GitHub to mark an answer")}
               onClick={() => onSetAnswer(!comment.isAnswer)}
             >
-              {busy === "answer" ? <Loader2 className="size-3 animate-spin" /> : comment.isAnswer ? "Unmark answer" : "Mark answer"}
+              {busy === "answer" ? <Loader2 className="size-3 animate-spin" /> : comment.isAnswer ? agtText("Unmark answer") : agtText("Mark answer")}
             </Button>
           )}
           <Button
             size="icon"
             variant="ghost"
             className="size-5 text-muted-foreground hover:text-danger"
-            title={canDelete ? "Delete comment" : PUSH_ONLY_TITLE}
-            aria-label="Delete comment"
+            title={canDelete ? agtText("Delete comment") : PUSH_ONLY_TITLE}
+            aria-label={agtText("Delete comment")}
             disabled={isBusy || !canDelete}
             onClick={onDelete}
           >
@@ -6708,6 +6731,7 @@ function GitHubItemRow({
   // Navigates to the detail subpage for this item (GitHubDialogView).
   onToggle: () => void;
 }) {
+  const agtText = useTranslations();
   const merged = isMergedPull(item);
   const stateClass = item.state === "open"
     ? "text-success"
@@ -6724,30 +6748,30 @@ function GitHubItemRow({
               type="button"
               className="min-w-0 truncate text-left text-sm font-medium hover:underline"
               onClick={onToggle}
-              title="Open details"
+              title={agtText("Open details")}
             >
               #{item.number} {item.title}
             </button>
             {item.draft && (
               <span className="rounded border border-border/60 px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground">
-                Draft
+                {agtText("Draft")}
               </span>
             )}
             {repoBadge && (
               <span
                 className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground"
-                title="Repository this item belongs to"
+                title={agtText("Repository this item belongs to")}
               >
                 {repoBadge}
               </span>
             )}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span>{merged ? "merged" : item.state}</span>
-            {item.author && <span>by {item.author.login}</span>}
-            {item.assignees.length > 0 && <span>assigned {item.assignees.map((a) => a.login).join(", ")}</span>}
-            {item.milestone && <span>milestone {item.milestone.title}</span>}
-            <span>updated {fmtDate(item.updatedAt)}</span>
+            <span>{merged ? agtText("merged") : item.state}</span>
+            {item.author && <span>{agtText("by") + " "}{item.author.login}</span>}
+            {item.assignees.length > 0 && <span>{agtText("assigned") + " "}{item.assignees.map((a) => a.login).join(", ")}</span>}
+            {item.milestone && <span>{agtText("milestone") + " "}{item.milestone.title}</span>}
+            <span>{agtText("updated") + " "}{fmtDate(item.updatedAt)}</span>
             {item.comments > 0 && (
               <span className="inline-flex items-center gap-1">
                 <MessageSquare className="size-3" />
@@ -6786,8 +6810,8 @@ function GitHubItemRow({
         <Button
           size="icon"
           variant="ghost"
-          title="Open details"
-          aria-label={`Open details for #${item.number}`}
+          title={agtText("Open details")}
+          aria-label={agtText("Open details for #{arg1}", { arg1: String(item.number) })}
           onClick={onToggle}
         >
           <ChevronRight className="size-4" />
@@ -6795,8 +6819,8 @@ function GitHubItemRow({
         <Button
           size="icon"
           variant="ghost"
-          title={`Open on ${caps.providerName}`}
-          aria-label={`Open #${item.number} on ${caps.providerName}`}
+          title={agtText("Open on {arg1}", { arg1: String(caps.providerName) })}
+          aria-label={agtText("Open #{arg1} on {arg2}", { arg1: String(item.number), arg2: String(caps.providerName) })}
           onClick={() => { void api.openExternal(item.htmlUrl); }}
         >
           <ExternalLink className="size-4" />
@@ -7052,6 +7076,7 @@ function GitHubItemDetail({
   refreshing: boolean;
   onRetryCommits: () => void;
 }) {
+  const agtText = useTranslations();
   // The item's own author may close/reopen and edit the title/body of their own
   // issue/PR without repo push access — so those specific controls gate on this
   // wider flag, while genuinely push-only actions (merge, lock, pin, transfer,
@@ -7071,7 +7096,7 @@ function GitHubItemDetail({
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="text-[11px] font-medium uppercase text-muted-foreground">
-          {item.kind === "pulls" ? caps.pullNoun : "Issue"} #{item.number}
+          {item.kind === "pulls" ? caps.pullNoun : agtText("Issue")} #{item.number}
         </div>
         {!editorOpen && (
           <Button
@@ -7083,7 +7108,7 @@ function GitHubItemDetail({
             onClick={() => onEditToggle(true)}
           >
             <FilePen className="mr-2 size-3.5" />
-            Edit
+            {agtText("Edit")}
           </Button>
         )}
       </div>
@@ -7113,7 +7138,7 @@ function GitHubItemDetail({
               {item.body}
             </ReactMarkdown>
           ) : (
-            <div className="text-sm italic text-muted-foreground">No description.</div>
+            <div className="text-sm italic text-muted-foreground">{agtText("No description.")}</div>
           )}
         </div>
       )}
@@ -7379,6 +7404,7 @@ function IssueActions({
   /** Settings → Agents: the launch dialogs' "Manage agents…" row (the inner dialog has already closed itself). */
   onOpenSettingsAgents?: () => void;
 }) {
+  const agtText = useTranslations();
   const isBusy = !!busy;
   const pushDisabled = isBusy || !canPush;
   const pushTitle = canPush ? undefined : PUSH_ONLY_TITLE;
@@ -7405,7 +7431,7 @@ function IssueActions({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Tag className="size-3.5" />
-          Issue actions
+          {agtText("Issue actions")}
         </div>
         {/* Everything after the label is one flex cluster — same rationale as
             PullActions' header row: with more than two direct children,
@@ -7413,12 +7439,12 @@ function IssueActions({
             of keeping "label" and "controls" as two groups. */}
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" data-testid="issue-work-with-agetor" onClick={() => setTaskOpen(true)}>
-            <Bot className="mr-2 size-3.5" /> Work on this with Agetor
+            <Bot className="mr-2 size-3.5" />{" " + agtText("Work on this with Agetor")}
           </Button>
           {taskConfirmed && (
             <span className="inline-flex items-center gap-1 text-[11px] text-success">
               <CheckCircle2 className="size-3.5" />
-              Task created and started
+              {agtText("Task created and started")}
             </span>
           )}
           {message && (
@@ -7452,7 +7478,7 @@ function IssueActions({
         />
         <Button size="sm" variant="outline" disabled={pushDisabled} title={pushTitle} onClick={onIssueLabels}>
           {busy === "labels" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Tag className="mr-2 size-3.5" />}
-          Save triage
+          {agtText("Save triage")}
         </Button>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -7464,7 +7490,7 @@ function IssueActions({
           onClick={() => onIssueState(nextState)}
         >
           {busy === nextState ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <XCircle className="mr-2 size-3.5" />}
-          {item.state === "open" ? "Close issue" : "Reopen issue"}
+          {item.state === "open" ? agtText("Close issue") : agtText("Reopen issue")}
         </Button>
         {caps.pinIssue && <IssuePinToggle path={path} number={item.number} canPush={canPush} />}
       </div>
@@ -7476,14 +7502,14 @@ function IssueActions({
             onChange={(e) => onLockReasonDraftChange(e.target.value)}
             className="h-8 w-40 text-xs"
             disabled={isBusy || item.locked || !canPush}
-            title="Lock reason (optional)"
-            aria-label="Lock reason"
+            title={agtText("Lock reason (optional)")}
+            aria-label={agtText("Lock reason")}
           >
-            <option value="">No reason</option>
-            <option value="off-topic">Off-topic</option>
-            <option value="too heated">Too heated</option>
-            <option value="resolved">Resolved</option>
-            <option value="spam">Spam</option>
+            <option value="">{agtText("No reason")}</option>
+            <option value="off-topic">{agtText("Off-topic")}</option>
+            <option value="too heated">{agtText("Too heated")}</option>
+            <option value="resolved">{agtText("Resolved")}</option>
+            <option value="spam">{agtText("Spam")}</option>
           </Select>
           <Button size="sm" variant="outline" disabled={pushDisabled} title={pushTitle} onClick={onToggleLock}>
             {busy === "lock" ? (
@@ -7493,7 +7519,7 @@ function IssueActions({
             ) : (
               <Lock className="mr-2 size-3.5" />
             )}
-            {item.locked ? "Unlock conversation" : "Lock conversation"}
+            {item.locked ? agtText("Unlock conversation") : agtText("Lock conversation")}
           </Button>
         </div>
       )}
@@ -7506,27 +7532,27 @@ function IssueActions({
             {...IDENTIFIER_INPUT_PROPS}
             value={transferDraft}
             onChange={(e) => onTransferDraftChange(e.target.value)}
-            placeholder="Transfer to owner/repo"
+            placeholder={agtText("Transfer to owner/repo")}
             className="h-8 w-48 text-xs"
             disabled={isBusy || !canPush}
           />
           {transferConfirming ? (
             <>
               <span className="text-[11px] text-warning">
-                Transfer #{item.number} to {transferDraft.trim() || "…"}? This can't be undone.
+                {agtText("Transfer #")}{item.number} to {transferDraft.trim() || "…"}{agtText("? This can't be undone.")}
               </span>
               <Button size="sm" variant="destructive" disabled={pushDisabled || !transferDraft.trim()} title={pushTitle} onClick={onTransferIssue}>
                 {busy === "transfer" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <ArrowRightLeft className="mr-2 size-3.5" />}
-                Confirm transfer
+                {agtText("Confirm transfer")}
               </Button>
               <Button size="sm" variant="ghost" disabled={isBusy} onClick={onCancelTransfer}>
-                Cancel
+                {agtText("Cancel")}
               </Button>
             </>
           ) : (
             <Button size="sm" variant="outline" disabled={pushDisabled || !transferDraft.trim()} title={pushTitle} onClick={onTransferIssue}>
               <ArrowRightLeft className="mr-2 size-3.5" />
-              Transfer issue
+              {agtText("Transfer issue")}
             </Button>
           )}
         </div>
@@ -7551,6 +7577,7 @@ function IssueActions({
  *  `getGitHubIssuePinned` on mount rather than threading yet another field
  *  through the parent's already-large per-item state. */
 function IssuePinToggle({ path, number, canPush }: { path: string; number: number; canPush: boolean }) {
+  const agtText = useTranslations();
   const [pinned, setPinned] = useState<boolean | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -7598,7 +7625,7 @@ function IssuePinToggle({ path, number, canPush }: { path: string; number: numbe
         ) : (
           <Pin className="mr-2 size-3.5" />
         )}
-        {pinned ? "Unpin issue" : "Pin issue"}
+        {pinned ? agtText("Unpin issue") : agtText("Pin issue")}
       </Button>
       {error && <span className="text-[11px] text-danger">{error}</span>}
     </div>
@@ -7610,6 +7637,7 @@ function IssuePinToggle({ path, number, canPush }: { path: string; number: numbe
  *  from the parent's per-item state (like `IssuePinToggle`) since both `path`
  *  and `issueNumber` fully determine its data. */
 function SubIssues({ path, issueNumber, canPush }: { path: string; issueNumber: number; canPush: boolean }) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<GitHubSubIssue[] | undefined>(undefined);
   const [loading, setLoading] = useState(false);
@@ -7675,7 +7703,7 @@ function SubIssues({ path, issueNumber, canPush }: { path: string; issueNumber: 
       >
         <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <ListTree className="size-3.5" />
-          Sub-issues{items ? ` (${items.length})` : ""}
+          {agtText("Sub-issues")}{items ? ` (${items.length})` : ""}
         </span>
         {open ? <ChevronDown className="size-4 text-muted-foreground" /> : <ChevronRight className="size-4 text-muted-foreground" />}
       </button>
@@ -7683,7 +7711,7 @@ function SubIssues({ path, issueNumber, canPush }: { path: string; issueNumber: 
         <div className="mt-3">
           {loading && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin" /> Loading sub-issues…
+              <Loader2 className="size-3.5 animate-spin" />{" " + agtText("Loading sub-issues…")}
             </div>
           )}
           {error && (
@@ -7692,12 +7720,12 @@ function SubIssues({ path, issueNumber, canPush }: { path: string; issueNumber: 
                 <AlertCircle className="size-3.5" /> {error}
               </span>
               <Button size="sm" variant="ghost" className="h-6 px-2" onClick={load}>
-                Retry
+                {agtText("Retry")}
               </Button>
             </div>
           )}
           {!loading && !error && items && items.length === 0 && (
-            <div className="text-xs italic text-muted-foreground">No sub-issues yet.</div>
+            <div className="text-xs italic text-muted-foreground">{agtText("No sub-issues yet.")}</div>
           )}
           {items && items.length > 0 && (
             <ul className="flex flex-col gap-1">
@@ -7717,8 +7745,8 @@ function SubIssues({ path, issueNumber, canPush }: { path: string; issueNumber: 
                       variant="ghost"
                       className="size-6"
                       disabled={busy === `remove:${child.id}` || !canPush}
-                      title={canPush ? `Remove #${child.number}` : PUSH_ONLY_TITLE}
-                      aria-label={`Remove #${child.number}`}
+                      title={canPush ? agtText("Remove #{arg1}", { arg1: String(child.number) }) : PUSH_ONLY_TITLE}
+                      aria-label={agtText("Remove #{arg1}", { arg1: String(child.number) })}
                       onClick={() => void remove(child)}
                     >
                       {busy === `remove:${child.id}` ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3" />}
@@ -7733,7 +7761,7 @@ function SubIssues({ path, issueNumber, canPush }: { path: string; issueNumber: 
               {...IDENTIFIER_INPUT_PROPS}
               value={addDraft}
               onChange={(e) => setAddDraft(e.target.value)}
-              placeholder="Add by #number"
+              placeholder={agtText("Add by #number")}
               className="h-8 w-32 text-xs"
               disabled={busy === "add" || !canPush}
             />
@@ -7745,7 +7773,7 @@ function SubIssues({ path, issueNumber, canPush }: { path: string; issueNumber: 
               onClick={() => void add()}
             >
               {busy === "add" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Plus className="mr-2 size-3.5" />}
-              Add
+              {agtText("Add")}
             </Button>
           </div>
         </div>
@@ -7777,6 +7805,7 @@ function ItemEditor({
   onCancel: () => void;
   onSave: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="rounded-md border border-border/60 bg-card p-3">
       {error && (
@@ -7790,7 +7819,7 @@ function ItemEditor({
           dictate="title"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="Title"
+          placeholder={agtText("Title")}
           className="h-8 text-sm"
           disabled={busy}
         />
@@ -7798,18 +7827,18 @@ function ItemEditor({
           dictate="prose"
           value={body}
           onChange={(e) => onBodyChange(e.target.value)}
-          placeholder="Markdown body..."
+          placeholder={agtText("Markdown body...")}
           className="min-h-32 resize-y text-sm"
           disabled={busy}
         />
       </div>
       <div className="mt-3 flex justify-end gap-2">
         <Button size="sm" variant="ghost" disabled={busy} onClick={onCancel}>
-          Cancel
+          {agtText("Cancel")}
         </Button>
         <Button size="sm" disabled={busy || !title.trim() || !canSave} title={canSave ? undefined : PUSH_ONLY_TITLE} onClick={onSave}>
           {busy ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <FilePen className="mr-2 size-3.5" />}
-          Save
+          {agtText("Save")}
         </Button>
       </div>
     </div>
@@ -7866,6 +7895,7 @@ function PullTriage({
   onRequestReviewers: () => void;
   canPush: boolean;
 }) {
+  const agtText = useTranslations();
   const isBusy = !!busy;
   const pushDisabled = isBusy || !canPush;
   const pushTitle = canPush ? undefined : PUSH_ONLY_TITLE;
@@ -7877,7 +7907,7 @@ function PullTriage({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Tag className="size-3.5" />
-          Triage
+          {agtText("Triage")}
         </div>
         {message && (
           <span className="inline-flex items-center gap-1 text-[11px] text-success">
@@ -7909,7 +7939,7 @@ function PullTriage({
         />
         <Button size="sm" variant="outline" disabled={pushDisabled} title={pushTitle} onClick={onSaveTriage}>
           {busy === "labels" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Tag className="mr-2 size-3.5" />}
-          Save triage
+          {agtText("Save triage")}
         </Button>
       </div>
       {provider === "github" && (
@@ -7918,7 +7948,7 @@ function PullTriage({
             {...IDENTIFIER_INPUT_PROPS}
             value={reviewerDraft}
             onChange={(e) => onReviewerDraftChange(e.target.value)}
-            placeholder={prOpen ? "Reviewers, comma separated" : "Reviewers can only be requested on open PRs"}
+            placeholder={prOpen ? agtText("Reviewers, comma separated") : agtText("Reviewers can only be requested on open PRs")}
             className="h-8 text-xs"
             disabled={isBusy || !prOpen || !canPush}
           />
@@ -7926,7 +7956,7 @@ function PullTriage({
             {...IDENTIFIER_INPUT_PROPS}
             value={teamReviewerDraft}
             onChange={(e) => onTeamReviewerDraftChange(e.target.value)}
-            placeholder={prOpen ? "Teams, comma separated (org slugs)" : "Teams can only be requested on open PRs"}
+            placeholder={prOpen ? agtText("Teams, comma separated (org slugs)") : agtText("Teams can only be requested on open PRs")}
             className="h-8 text-xs"
             disabled={isBusy || !prOpen || !canPush}
           />
@@ -7938,7 +7968,7 @@ function PullTriage({
             onClick={onRequestReviewers}
           >
             {busy === "reviewers" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <GitPullRequest className="mr-2 size-3.5" />}
-            Request review
+            {agtText("Request review")}
           </Button>
         </div>
       )}
@@ -8017,6 +8047,7 @@ function PullActions({
   /** Settings → Agents: the launch dialogs' "Manage agents…" row (the inner dialog has already closed itself). */
   onOpenSettingsAgents?: () => void;
 }) {
+  const agtText = useTranslations();
   // A merged PR replaces the mergeability banner + Review/Merge/Close grid
   // below with a single positive card — there's nothing actionable left to
   // show once GitHub has actually merged the branches (as opposed to just
@@ -8084,7 +8115,7 @@ function PullActions({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <GitPullRequest className="size-3.5" />
-          {merged ? "Merge status" : "Actions"}
+          {merged ? agtText("Merge status") : agtText("Actions")}
         </div>
         {/* Everything after the label is one flex cluster (rather than
             individual siblings of the label under `justify-between`) so the
@@ -8097,19 +8128,19 @@ function PullActions({
           {item.state === "open" && provider === "github" && (
             <Button size="sm" variant="ghost" className="h-7" disabled={!!busy || !canPush} title={pushTitle} onClick={onToggleDraft}>
               {busy === "draft" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <FilePen className="mr-2 size-3.5" />}
-              {item.draft ? "Mark ready for review" : "Convert to draft"}
+              {item.draft ? agtText("Mark ready for review") : agtText("Convert to draft")}
             </Button>
           )}
           {item.state !== "open" && item.mergedAt && (
             <span className="inline-flex items-center gap-1 text-[11px] text-merged">
               <GitMerge className="size-3.5" />
-              Merged
+              {agtText("Merged")}
             </span>
           )}
           {item.state !== "open" && !item.mergedAt && (
             <Button size="sm" variant="outline" className="h-7" disabled={reopenDisabled} title={ownTitle} onClick={onReopenPull}>
               {busy === "reopen" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <GitPullRequest className="mr-2 size-3.5" />}
-              Reopen
+              {agtText("Reopen")}
             </Button>
           )}
           {/* Full item + mergeability refresh (C3) — rendered for every PR
@@ -8120,8 +8151,8 @@ function PullActions({
             size="icon"
             variant="ghost"
             className="size-6"
-            title="Refresh"
-            aria-label="Refresh"
+            title={agtText("Refresh")}
+            aria-label={agtText("Refresh")}
             disabled={refreshing}
             onClick={onRefresh}
           >
@@ -8159,7 +8190,7 @@ function PullActions({
             // `mergeabilityLoading` back to true — without this, that one
             // frame fell through to "Mergeability unavailable." below.
             <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin" /> Checking mergeability…
+              <Loader2 className="size-3.5 animate-spin" />{" " + agtText("Checking mergeability…")}
             </span>
           ) : (
             // No third "Mergeability unavailable." fallback here (dead code
@@ -8183,13 +8214,13 @@ function PullActions({
                   {canResolveConflicts && (
                     <Button size="sm" variant="outline" onClick={() => setResolveOpen(true)}>
                       <GitMerge className="mr-2 size-3.5" />
-                      Resolve with Agetor
+                      {agtText("Resolve with Agetor")}
                     </Button>
                   )}
                   {resolveConfirmed && (
                     <span className="inline-flex items-center gap-1 text-[11px] text-success">
                       <CheckCircle2 className="size-3.5" />
-                      Task created and started — check the board
+                      {agtText("Task created and started — check the board")}
                     </span>
                   )}
                 </>
@@ -8200,7 +8231,7 @@ function PullActions({
             {caps.updateBranch && view?.showUpdateBranch && (
               <Button size="sm" variant="outline" disabled={pushDisabled} title={pushTitle} onClick={onUpdateBranch}>
                 {busy === "update-branch" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <ArrowUpFromLine className="mr-2 size-3.5" />}
-                Update branch
+                {agtText("Update branch")}
               </Button>
             )}
           </div>
@@ -8241,8 +8272,8 @@ function PullActions({
         <div className="mt-3 flex items-start gap-1.5 text-[11px] text-warning">
           <AlertCircle className="mt-px size-3.5 shrink-0" />
           {merged
-            ? <>{pendingCount} review comment{pendingCount === 1 ? "" : "s"} queued but never submitted — this pull request is merged, so {pendingCount === 1 ? "it" : "they"} can no longer be posted. Discard {pendingCount === 1 ? "it" : "them"} under "Pending review" below.</>
-            : <>{pendingCount} review comment{pendingCount === 1 ? "" : "s"} queued — submit via Approve / Comment / Request; merging or closing won't post {pendingCount === 1 ? "it" : "them"}.</>}
+            ? uiPlural(pendingCount, "{count} review comment queued but never submitted \u2014 this pull request is merged, so it can no longer be posted. Discard it under \"Pending review\" below.", "{count} review comments queued but never submitted \u2014 this pull request is merged, so they can no longer be posted. Discard them under \"Pending review\" below.")
+            : uiPlural(pendingCount, "{count} review comment queued \u2014 submit via Approve / Comment / Request; merging or closing won't post it.", "{count} review comments queued \u2014 submit via Approve / Comment / Request; merging or closing won't post them.")}
         </div>
       )}
       <ResolveConflictsDialog
@@ -8315,15 +8346,16 @@ function PullActionGrid({
   ownTitle?: string;
   onClosePull: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="grid gap-3 lg:grid-cols-3">
       <div className="min-w-0">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium uppercase text-muted-foreground">Review</span>
+          <span className="text-[11px] font-medium uppercase text-muted-foreground">{agtText("Review")}</span>
           {pendingCount > 0 && (
             <span className="inline-flex items-center gap-1 text-[11px] text-info">
               <MessageSquare className="size-3 shrink-0" />
-              {pendingCount} inline comment{pendingCount === 1 ? "" : "s"} queued
+              {pendingCount}{" " + agtText("inline comment")}{pendingCount === 1 ? "" : "s"}{" " + agtText("queued")}
             </span>
           )}
         </div>
@@ -8331,7 +8363,7 @@ function PullActionGrid({
           dictate="prose"
           value={reviewDraft}
           onChange={(e) => onReviewDraftChange(e.target.value)}
-          placeholder={pendingCount > 0 ? "Optional review summary — submits the queued comments" : "Review note..."}
+          placeholder={pendingCount > 0 ? agtText("Optional review summary — submits the queued comments") : agtText("Review note...")}
           className="min-h-20 resize-y text-xs"
           disabled={disabled}
         />
@@ -8343,7 +8375,7 @@ function PullActionGrid({
             onClick={() => onReview("APPROVE")}
           >
             {busy === "APPROVE" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <CheckCircle2 className="mr-2 size-3.5" />}
-            Approve
+            {agtText("Approve")}
           </Button>
           <Button
             size="sm"
@@ -8352,7 +8384,7 @@ function PullActionGrid({
             onClick={() => onReview("COMMENT")}
           >
             {busy === "COMMENT" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <MessageSquare className="mr-2 size-3.5" />}
-            Comment
+            {agtText("Comment")}
           </Button>
           {caps.requestChanges && (
             <Button
@@ -8362,21 +8394,21 @@ function PullActionGrid({
               onClick={() => onReview("REQUEST_CHANGES")}
             >
               {busy === "REQUEST_CHANGES" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <XCircle className="mr-2 size-3.5" />}
-              Request
+              {agtText("Request")}
             </Button>
           )}
         </div>
       </div>
 
       <div className="min-w-0">
-        <div className="mb-1 text-[11px] font-medium uppercase text-muted-foreground">Merge</div>
+        <div className="mb-1 text-[11px] font-medium uppercase text-muted-foreground">{agtText("Merge")}</div>
         <Select
           value={mergeMethod}
           onChange={(e) => onMergeMethodChange(e.target.value as GitHubPullMergeMethod)}
           className="h-8 text-xs"
           disabled={disabled}
-          title="Merge method"
-          aria-label="Merge method"
+          title={agtText("Merge method")}
+          aria-label={agtText("Merge method")}
         >
           {caps.mergeMethods.map((method) => (
             <option key={method} value={method}>
@@ -8392,18 +8424,18 @@ function PullActionGrid({
           onClick={onMerge}
         >
           {busy === "merge" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <GitMerge className="mr-2 size-3.5" />}
-          Merge
+          {agtText("Merge")}
         </Button>
         {item.state === "open" && caps.autoMerge && (
           <div className="mt-2 flex items-center gap-2">
             {mergeability?.autoMerge ? (
               <>
                 <span className="inline-flex items-center gap-1 text-[11px] text-success">
-                  <CheckCircle2 className="size-3.5" /> Auto-merge enabled
+                  <CheckCircle2 className="size-3.5" />{" " + agtText("Auto-merge enabled")}
                 </span>
                 <Button size="sm" variant="outline" disabled={pushDisabled} title={pushTitle} onClick={onToggleAutoMerge}>
                   {busy === "auto-merge" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : null}
-                  Disable
+                  {agtText("Disable")}
                 </Button>
               </>
             ) : (
@@ -8411,11 +8443,11 @@ function PullActionGrid({
                 size="sm"
                 variant="outline"
                 disabled={pushDisabled || !mergeability}
-                title={pushTitle ?? (!mergeability ? "Waiting for mergeability…" : undefined)}
+                title={pushTitle ?? (!mergeability ? agtText("Waiting for mergeability…") : undefined)}
                 onClick={onToggleAutoMerge}
               >
                 {busy === "auto-merge" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <GitMerge className="mr-2 size-3.5" />}
-                Enable auto-merge
+                {agtText("Enable auto-merge")}
               </Button>
             )}
           </div>
@@ -8423,12 +8455,12 @@ function PullActionGrid({
       </div>
 
       <div className="min-w-0">
-        <div className="mb-1 text-[11px] font-medium uppercase text-muted-foreground">Close</div>
+        <div className="mb-1 text-[11px] font-medium uppercase text-muted-foreground">{agtText("Close")}</div>
         <Textarea
           dictate="prose"
           value={closeDraft}
           onChange={(e) => onCloseDraftChange(e.target.value)}
-          placeholder="Optional close comment..."
+          placeholder={agtText("Optional close comment...")}
           className="min-h-20 resize-y text-xs"
           disabled={disabled}
         />
@@ -8441,7 +8473,7 @@ function PullActionGrid({
           onClick={onClosePull}
         >
           {busy === "close" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <XCircle className="mr-2 size-3.5" />}
-          Close PR
+          {agtText("Close PR")}
         </Button>
       </div>
     </div>
@@ -8457,6 +8489,7 @@ function PullActionGrid({
  *  below reclaims it for keyboard/screen-reader users rather than leaving
  *  them stranded on the document body. */
 function MergedPullCard({ item, justMerged }: { item: GitHubListItem; justMerged: boolean }) {
+  const agtText = useTranslations();
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Only steal focus on the actual open -> merged transition (`justMerged`,
@@ -8483,10 +8516,10 @@ function MergedPullCard({ item, justMerged }: { item: GitHubListItem; justMerged
       className="flex min-h-[7.5rem] flex-col items-center justify-center gap-2 rounded-md border border-merged/40 bg-merged/10 px-3 py-6 text-center"
     >
       <GitMerge className="size-6 text-merged" aria-hidden />
-      <span className="text-sm font-medium text-foreground">Pull request successfully merged</span>
+      <span className="text-sm font-medium text-foreground">{agtText("Pull request successfully merged")}</span>
       {/* Only render once `fmtRelativeDate` produces something — an
           unparsable `mergedAt` would otherwise leave a dangling "Merged ". */}
-      {mergedWhen && <span className="text-xs text-muted-foreground">Merged {mergedWhen}</span>}
+      {mergedWhen && <span className="text-xs text-muted-foreground">{agtText("Merged") + " "}{mergedWhen}</span>}
     </div>
   );
 }
@@ -8494,9 +8527,10 @@ function MergedPullCard({ item, justMerged }: { item: GitHubListItem; justMerged
 /** Compact "Closes: #12 #34" line for the issues a PR will close on merge —
  *  read-only, so just a row of links (closed ones dimmed/struck through). */
 function LinkedIssuesLine({ issues }: { issues: GitHubLinkedIssue[] }) {
+  const agtText = useTranslations();
   return (
     <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-      <span className="font-medium text-foreground/80">Closes:</span>
+      <span className="font-medium text-foreground/80">{agtText("Closes:")}</span>
       {issues.map((issue) => (
         <button
           key={issue.number}
@@ -8529,6 +8563,7 @@ function PullCommits({
   error?: string;
   onRetry: () => void;
 }) {
+  const agtText = useTranslations();
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-3">
@@ -8540,7 +8575,7 @@ function PullCommits({
       >
         <span className="flex items-center gap-2">
           {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
-          Commits{commits ? ` (${commits.length})` : ""}
+          {agtText("Commits")}{commits ? ` (${commits.length})` : ""}
         </span>
         {loading && <Loader2 className="size-3.5 animate-spin" />}
       </button>
@@ -8548,7 +8583,7 @@ function PullCommits({
         <div className="mt-2">
           {loading && !commits && (
             <div className="flex items-center justify-center gap-2 rounded-md border border-border/60 py-6 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Loading commits...
+              <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading commits...")}
             </div>
           )}
           {!loading && error && (
@@ -8557,13 +8592,13 @@ function PullCommits({
                 <AlertCircle className="size-4" /> {error}
               </div>
               <Button size="sm" variant="outline" onClick={onRetry}>
-                Retry
+                {agtText("Retry")}
               </Button>
             </div>
           )}
           {!loading && !error && commits && commits.length === 0 && (
             <div className="rounded-md border border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-              No commits found for this pull request.
+              {agtText("No commits found for this pull request.")}
             </div>
           )}
           {!loading && !error && commits && commits.length > 0 && (
@@ -8573,8 +8608,8 @@ function PullCommits({
                   <button
                     type="button"
                     className="shrink-0 font-mono text-[11px] text-muted-foreground hover:underline"
-                    title="Open commit"
-                    aria-label={`Open commit ${commit.sha.slice(0, 7)}`}
+                    title={agtText("Open commit")}
+                    aria-label={agtText("Open commit {arg1}", { arg1: String(commit.sha.slice(0, 7)) })}
                     onClick={() => { void api.openExternal(commit.htmlUrl); }}
                   >
                     {commit.sha.slice(0, 7)}
@@ -8607,12 +8642,13 @@ function CheckRuns({
   onRetry: () => void;
   onRefresh: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="mt-3">
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <GitPullRequest className="size-3.5" />
-          Checks
+          {agtText("Checks")}
         </div>
         <div className="flex items-center gap-2">
           {checks && (
@@ -8624,8 +8660,8 @@ function CheckRuns({
             size="icon"
             variant="ghost"
             className="size-6"
-            title="Refresh checks"
-            aria-label="Refresh checks"
+            title={agtText("Refresh checks")}
+            aria-label={agtText("Refresh checks")}
             disabled={loading}
             onClick={onRefresh}
           >
@@ -8636,7 +8672,7 @@ function CheckRuns({
 
       {loading && (
         <div className="flex items-center justify-center gap-2 rounded-md border border-border/60 py-6 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading checks...
+          <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading checks...")}
         </div>
       )}
       {!loading && error && (
@@ -8645,13 +8681,13 @@ function CheckRuns({
             <AlertCircle className="size-4" /> {error}
           </div>
           <Button size="sm" variant="outline" onClick={onRetry}>
-            Retry
+            {agtText("Retry")}
           </Button>
         </div>
       )}
       {!loading && !error && checks && checks.checkRuns.length === 0 && (
         <div className="rounded-md border border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-          No check runs found for this pull request head.
+          {agtText("No check runs found for this pull request head.")}
         </div>
       )}
       {!loading && !error && checks && checks.checkRuns.length > 0 && (
@@ -8661,14 +8697,14 @@ function CheckRuns({
               <span className={cn("size-2 shrink-0 rounded-full bg-current", checkClass(run))} />
               <span className="min-w-0 flex-1 truncate text-sm">{run.name}</span>
               <span className={cn("shrink-0 text-xs", checkClass(run))}>
-                {run.status === "completed" ? run.conclusion ?? "completed" : run.status}
+                {run.status === "completed" ? run.conclusion ?? agtText("completed") : run.status}
               </span>
               {run.htmlUrl && (
                 <Button
                   size="icon"
                   variant="ghost"
-                  title="Open check"
-                  aria-label={`Open ${run.name} check`}
+                  title={agtText("Open check")}
+                  aria-label={agtText("Open {arg1} check", { arg1: String(run.name) })}
                   onClick={() => { void api.openExternal(run.htmlUrl!); }}
                 >
                   <ExternalLink className="size-3.5" />
@@ -8700,6 +8736,7 @@ function CommitStatus({
   onRetry: () => void;
   onRefresh: () => void;
 }) {
+  const agtText = useTranslations();
   // The legacy combined-status API is rarely populated (most repos post via
   // check-runs), so most PR expansions resolve to empty. Render nothing until we
   // actually have contexts to show — otherwise every expand flashes a header +
@@ -8714,20 +8751,20 @@ function CommitStatus({
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <GitPullRequest className="size-3.5" />
-          Commit status
+          {agtText("Commit status")}
         </div>
         <div className="flex items-center gap-2">
           {hasContent && (
             <span className={cn("text-[11px] font-medium capitalize", commitStatusClass(status.state))}>
-              {status.state || "unknown"}
+              {status.state || agtText("unknown")}
             </span>
           )}
           <Button
             size="icon"
             variant="ghost"
             className="size-6"
-            title="Refresh commit status"
-            aria-label="Refresh commit status"
+            title={agtText("Refresh commit status")}
+            aria-label={agtText("Refresh commit status")}
             disabled={loading}
             onClick={onRefresh}
           >
@@ -8738,7 +8775,7 @@ function CommitStatus({
 
       {loading && (
         <div className="flex items-center justify-center gap-2 rounded-md border border-border/60 py-6 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading commit status...
+          <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading commit status...")}
         </div>
       )}
       {!loading && error && (
@@ -8747,7 +8784,7 @@ function CommitStatus({
             <AlertCircle className="size-4" /> {error}
           </div>
           <Button size="sm" variant="outline" onClick={onRetry}>
-            Retry
+            {agtText("Retry")}
           </Button>
         </div>
       )}
@@ -8758,13 +8795,13 @@ function CommitStatus({
               <span className={cn("size-2 shrink-0 rounded-full bg-current", commitStatusClass(ctx.state))} />
               <span className="min-w-0 flex-1 truncate text-sm">{ctx.context}</span>
               {ctx.description && <span className="min-w-0 max-w-[40%] truncate text-xs text-muted-foreground">{ctx.description}</span>}
-              <span className={cn("shrink-0 text-xs capitalize", commitStatusClass(ctx.state))}>{ctx.state || "unknown"}</span>
+              <span className={cn("shrink-0 text-xs capitalize", commitStatusClass(ctx.state))}>{ctx.state || agtText("unknown")}</span>
               {ctx.targetUrl && (
                 <Button
                   size="icon"
                   variant="ghost"
-                  title="Open status target on GitHub"
-                  aria-label={`Open ${ctx.context} status on GitHub`}
+                  title={agtText("Open status target on GitHub")}
+                  aria-label={agtText("Open {arg1} status on GitHub", { arg1: String(ctx.context) })}
                   onClick={() => { void api.openExternal(ctx.targetUrl!); }}
                 >
                   <ExternalLink className="size-3.5" />
@@ -8809,6 +8846,7 @@ function PullDiff({
   // plain placeholder (non-GitHub provider or a non-PR item).
   blobCtx: { repoDir: string; number: number } | null;
 }) {
+  const agtText = useTranslations();
   const totals = useMemo(() => {
     const files = diff?.files ?? [];
     return files.reduce(
@@ -8827,12 +8865,12 @@ function PullDiff({
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <GitPullRequest className="size-3.5" />
-          Diff
+          {agtText("Diff")}
         </div>
         <div className="flex items-center gap-2">
           {diff && diff.files.length > 0 && (
             <div className="shrink-0 font-mono text-[11px] text-muted-foreground">
-              {diff.files.length} {diff.files.length === 1 ? "file" : "files"}
+              {diff.files.length} {diff.files.length === 1 ? agtText("file") : agtText("files")}
               {" "}
               <span className="text-success">+{totals.additions}</span>{" "}
               <span className="text-danger">-{totals.deletions}</span>
@@ -8842,8 +8880,8 @@ function PullDiff({
             size="icon"
             variant="ghost"
             className="size-6"
-            title="Refresh diff"
-            aria-label="Refresh diff"
+            title={agtText("Refresh diff")}
+            aria-label={agtText("Refresh diff")}
             disabled={loading}
             onClick={onRefresh}
           >
@@ -8854,7 +8892,7 @@ function PullDiff({
 
       {loading && (
         <div className="flex items-center justify-center gap-2 rounded-md border border-border/60 py-8 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading diff...
+          <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading diff...")}
         </div>
       )}
       {!loading && error && (
@@ -8863,13 +8901,13 @@ function PullDiff({
             <AlertCircle className="size-4" /> {error}
           </div>
           <Button size="sm" variant="outline" onClick={onRetry}>
-            Retry
+            {agtText("Retry")}
           </Button>
         </div>
       )}
       {!loading && !error && diff && diff.files.length === 0 && (
         <div className="rounded-md border border-border/60 px-3 py-8 text-center text-sm text-muted-foreground">
-          {diff.note ?? "No diff returned for this pull request."}
+          {diff.note ?? agtText("No diff returned for this pull request.")}
         </div>
       )}
       {!loading && !error && diff && diff.files.length > 0 && (
@@ -8900,17 +8938,18 @@ function PendingReview({
   stale: boolean;
   onRemove: (index: number) => void;
 }) {
+  const agtText = useTranslations();
   if (comments.length === 0) return null;
   return (
     <div className="mt-3">
       <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <MessageSquare className="size-3.5" />
-        Pending review ({comments.length})
+        {agtText("Pending review (")}{comments.length})
       </div>
       {stale && (
         <div className="mb-2 flex items-start gap-1.5 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-[11px] text-warning">
           <AlertCircle className="mt-px size-3.5 shrink-0" />
-          The diff changed since these were queued — their line numbers may be stale, and GitHub rejects the whole review if any line no longer matches. Re-queue them against the current diff before submitting.
+          {agtText("The diff changed since these were queued — their line numbers may be stale, and GitHub rejects the whole review if any line no longer matches. Re-queue them against the current diff before submitting.")}
         </div>
       )}
       <div className="flex flex-col gap-2">
@@ -8918,13 +8957,13 @@ function PendingReview({
           <div key={`${c.filePath}-${c.side}-${c.line}-${i}`} className="rounded-md border border-border/60 bg-card">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/50 px-3 py-2 text-xs text-muted-foreground">
               <span className="min-w-0 truncate font-mono">{c.filePath}:{c.line}</span>
-              <span>{c.side === "LEFT" ? "old" : "new"} side</span>
+              <span>{c.side === "LEFT" ? agtText("old") : agtText("new")}{" " + agtText("side")}</span>
               <Button
                 size="icon"
                 variant="ghost"
                 className="ml-auto size-6"
-                title="Remove from review"
-                aria-label="Remove from review"
+                title={agtText("Remove from review")}
+                aria-label={agtText("Remove from review")}
                 onClick={() => onRemove(i)}
               >
                 <XCircle className="size-3.5" />
@@ -8935,7 +8974,7 @@ function PendingReview({
         ))}
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">
-        Submit these with Approve / Comment / Request in the Actions panel above.
+        {agtText("Submit these with Approve / Comment / Request in the Actions panel above.")}
       </p>
     </div>
   );
@@ -8998,6 +9037,7 @@ function ReviewComments({
   // the provider supports resolving at all).
   resolveSupported: boolean;
 }) {
+  const agtText = useTranslations();
   const [busyThread, setBusyThread] = useState<string | null>(null);
   const [threadError, setThreadError] = useState<{ id: string; msg: string } | null>(null);
   const threadByRoot = new Map(threads.map((t) => [t.rootCommentId, t]));
@@ -9018,11 +9058,11 @@ function ReviewComments({
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <MessageSquare className="size-3.5" />
-          Review comments
+          {agtText("Review comments")}
         </div>
         {comments && (
           <div className="text-[11px] text-muted-foreground">
-            {comments.length} {comments.length === 1 ? "comment" : "comments"}
+            {comments.length} {comments.length === 1 ? agtText("comment") : agtText("comments")}
           </div>
         )}
       </div>
@@ -9030,13 +9070,13 @@ function ReviewComments({
       {threadsTruncated && (
         <div className="mb-2 flex items-start gap-1.5 text-[11px] text-warning">
           <AlertCircle className="mt-px size-3.5 shrink-0" />
-          This pull request has more than 100 review threads — resolve controls cover only the first 100.
+          {agtText("This pull request has more than 100 review threads — resolve controls cover only the first 100.")}
         </div>
       )}
 
       {loading && (
         <div className="flex items-center justify-center gap-2 rounded-md border border-border/60 py-6 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading review comments...
+          <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading review comments...")}
         </div>
       )}
       {!loading && error && (
@@ -9045,13 +9085,13 @@ function ReviewComments({
             <AlertCircle className="size-4" /> {error}
           </div>
           <Button size="sm" variant="outline" onClick={onRetry}>
-            Retry
+            {agtText("Retry")}
           </Button>
         </div>
       )}
       {!loading && !error && comments && comments.length === 0 && (
         <div className="rounded-md border border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-          No review comments yet.
+          {agtText("No review comments yet.")}
         </div>
       )}
       {!loading && !error && comments && comments.length > 0 && (
@@ -9063,19 +9103,19 @@ function ReviewComments({
             return (
               <div key={comment.id} className="rounded-md border border-border/60 bg-card">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/50 px-3 py-2 text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">{comment.author?.login ?? "unknown"}</span>
+                  <span className="font-medium text-foreground">{comment.author?.login ?? agtText("unknown")}</span>
                   <span>{comment.path}:{comment.line}</span>
-                  <span>{comment.side === "LEFT" ? "old" : "new"} side</span>
+                  <span>{comment.side === "LEFT" ? agtText("old") : agtText("new")}{" " + agtText("side")}</span>
                   <span>{fmtDate(comment.createdAt)}</span>
                   {thread?.isResolved && (
                     <span className="inline-flex items-center gap-1 text-success">
                       <CheckCircle2 className="size-3" />
-                      resolved
+                      {agtText("resolved")}
                     </span>
                   )}
                   {thread?.isOutdated && (
                     <span className="rounded border border-border/60 px-1.5 py-0.5 text-[10px] uppercase">
-                      outdated
+                      {agtText("outdated")}
                     </span>
                   )}
                   {thread && resolveSupported && (
@@ -9090,7 +9130,7 @@ function ReviewComments({
                       {busyThread === thread.threadId
                         ? <Loader2 className="mr-1 size-3 animate-spin" />
                         : thread.isResolved ? <RefreshCw className="mr-1 size-3" /> : <CheckCircle2 className="mr-1 size-3" />}
-                      {thread.isResolved ? "Reopen" : "Resolve"}
+                      {thread.isResolved ? agtText("Reopen") : agtText("Resolve")}
                     </Button>
                   )}
                 </div>
@@ -9122,14 +9162,14 @@ function ReviewComments({
                     dictate="prose"
                     value={draft}
                     onChange={(e) => onDraftChange(comment.id, e.target.value)}
-                    placeholder="Reply..."
+                    placeholder={agtText("Reply...")}
                     className="min-h-16 resize-y text-sm"
                     disabled={submitting}
                   />
                   <div className="mt-2 flex justify-end">
                     <Button size="sm" disabled={submitting || !draft.trim()} onClick={() => onSubmitReply(comment.id)}>
                       {submitting ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <MessageSquare className="mr-2 size-3.5" />}
-                      Reply
+                      {agtText("Reply")}
                     </Button>
                   </div>
                 </div>
@@ -9171,23 +9211,24 @@ function Conversation({
   onSubmit: () => void;
   onRetry: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="mt-3 border-t border-border/60 pt-3">
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <MessageSquare className="size-3.5" />
-          Conversation
+          {agtText("Conversation")}
         </div>
         {comments && (
           <div className="text-[11px] text-muted-foreground">
-            {comments.length} {comments.length === 1 ? "comment" : "comments"}
+            {comments.length} {comments.length === 1 ? agtText("comment") : agtText("comments")}
           </div>
         )}
       </div>
 
       {loading && (
         <div className="flex items-center justify-center gap-2 rounded-md border border-border/60 py-6 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading comments...
+          <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading comments...")}
         </div>
       )}
 
@@ -9197,7 +9238,7 @@ function Conversation({
             <AlertCircle className="size-4" /> {error}
           </div>
           <Button size="sm" variant="outline" onClick={onRetry}>
-            Retry
+            {agtText("Retry")}
           </Button>
         </div>
       )}
@@ -9206,7 +9247,7 @@ function Conversation({
         <div className="flex flex-col gap-2">
           {comments.length === 0 ? (
             <div className="rounded-md border border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-              No comments yet.
+              {agtText("No comments yet.")}
             </div>
           ) : (
             comments.map((comment) => (
@@ -9230,7 +9271,7 @@ function Conversation({
           dictate="prose"
           value={draft}
           onChange={(e) => onDraftChange(e.target.value)}
-          placeholder="Add a comment..."
+          placeholder={agtText("Add a comment...")}
           className="min-h-24 resize-y border-0 px-2 shadow-none focus-visible:ring-0"
           disabled={submitting}
         />
@@ -9241,7 +9282,7 @@ function Conversation({
             disabled={submitting || draft.trim().length === 0}
           >
             {submitting ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <MessageSquare className="mr-2 size-3.5" />}
-            Comment
+            {agtText("Comment")}
           </Button>
         </div>
       </div>
@@ -9266,12 +9307,13 @@ function CommentBlock({
   onEdit: (body: string) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="rounded-md border border-border/60 bg-card">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/50 px-3 py-2 text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">{comment.author?.login ?? "unknown"}</span>
-        <span>commented {fmtDate(comment.createdAt)}</span>
-        {comment.updatedAt && comment.updatedAt !== comment.createdAt && <span>edited {fmtDate(comment.updatedAt)}</span>}
+        <span className="font-medium text-foreground">{comment.author?.login ?? agtText("unknown")}</span>
+        <span>{agtText("commented") + " "}{fmtDate(comment.createdAt)}</span>
+        {comment.updatedAt && comment.updatedAt !== comment.createdAt && <span>{agtText("edited") + " "}{fmtDate(comment.updatedAt)}</span>}
       </div>
       <EditableCommentBody body={comment.body} canModify={canModify} onEdit={onEdit} onDelete={onDelete} />
       {caps.reactions && (
@@ -9306,6 +9348,7 @@ function EditableCommentBody({
    *  visible button with a tooltip, per the show-but-disable gating rule. */
   suggestion?: { canApply: boolean; canPush: boolean; applying: boolean; onApply: () => void };
 }) {
+  const agtText = useTranslations();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(body);
   const [busy, setBusy] = useState<null | "save" | "delete">(null);
@@ -9360,11 +9403,11 @@ function EditableCommentBody({
         )}
         <div className="mt-2 flex justify-end gap-2">
           <Button size="sm" variant="ghost" disabled={busy === "save"} onClick={() => { setEditing(false); setDraft(body); setError(null); }}>
-            Cancel
+            {agtText("Cancel")}
           </Button>
           <Button size="sm" disabled={busy === "save" || !draft.trim()} onClick={() => { void save(); }}>
             {busy === "save" ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <FilePen className="mr-2 size-3.5" />}
-            Save
+            {agtText("Save")}
           </Button>
         </div>
       </div>
@@ -9389,7 +9432,7 @@ function EditableCommentBody({
                     <span className="flex items-center justify-between gap-2 border-b border-success/30 px-2 py-1">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-success">
                         <Sparkles className="size-3" />
-                        Suggested change
+                        {agtText("Suggested change")}
                       </span>
                       {suggestion.canApply && (
                         <Button
@@ -9403,7 +9446,7 @@ function EditableCommentBody({
                           {suggestion.applying
                             ? <Loader2 className="mr-1 size-3 animate-spin" />
                             : <CheckCircle2 className="mr-1 size-3" />}
-                          Apply
+                          {agtText("Apply")}
                         </Button>
                       )}
                     </span>
@@ -9420,7 +9463,7 @@ function EditableCommentBody({
           {body}
         </ReactMarkdown>
       ) : (
-        <span className="italic text-muted-foreground">Empty comment.</span>
+        <span className="italic text-muted-foreground">{agtText("Empty comment.")}</span>
       )}
       {error && (
         <div className="mt-2 flex items-center gap-1 text-xs text-danger">
@@ -9438,11 +9481,11 @@ function EditableCommentBody({
             onClick={() => { setDraft(body); setEditing(true); setError(null); }}
           >
             <FilePen className="mr-1 size-3" />
-            Edit
+            {agtText("Edit")}
           </Button>
           {confirmDelete ? (
             <>
-              <span className="text-[11px] text-muted-foreground">Delete this comment?</span>
+              <span className="text-[11px] text-muted-foreground">{agtText("Delete this comment?")}</span>
               <Button
                 size="sm"
                 variant="ghost"
@@ -9451,7 +9494,7 @@ function EditableCommentBody({
                 onClick={() => { void del(); }}
               >
                 {busy === "delete" ? <Loader2 className="mr-1 size-3 animate-spin" /> : <XCircle className="mr-1 size-3" />}
-                Confirm
+                {agtText("Confirm")}
               </Button>
               <Button
                 size="sm"
@@ -9460,7 +9503,7 @@ function EditableCommentBody({
                 disabled={busy === "delete"}
                 onClick={() => setConfirmDelete(false)}
               >
-                Cancel
+                {agtText("Cancel")}
               </Button>
             </>
           ) : (
@@ -9472,7 +9515,7 @@ function EditableCommentBody({
               onClick={() => setConfirmDelete(true)}
             >
               <XCircle className="mr-1 size-3" />
-              Delete
+              {agtText("Delete")}
             </Button>
           )}
         </div>
@@ -9524,6 +9567,7 @@ function Reactions({
   subject: GitHubReactionSubject;
   viewer: string;
 }) {
+  const agtText = useTranslations();
   const [reactions, setReactions] = useState<GitHubReactionSummary[] | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -9653,8 +9697,8 @@ function Reactions({
           size="icon"
           variant="ghost"
           className="size-6"
-          title="Add reaction"
-          aria-label="Add reaction"
+          title={agtText("Add reaction")}
+          aria-label={agtText("Add reaction")}
           disabled={!!busy || reactions === undefined}
           onClick={() => setPickerOpen((cur) => !cur)}
         >
@@ -9697,9 +9741,10 @@ function Reactions({
  *  Deliberately outside `DiffBody`'s row machinery — no
  *  `data-diff-path`/`data-diff-index`, no selection. */
 function PullBinaryPreview({ blobCtx, file }: { blobCtx: { repoDir: string; number: number } | null; file: DiffFile }) {
+  const agtText = useTranslations();
   const kind = binaryPreviewKind(file.path);
   if (kind === null || !blobCtx) {
-    return <div className="px-3 py-2 text-xs italic text-muted-foreground">Binary file — no textual diff.</div>;
+    return <div className="px-3 py-2 text-xs italic text-muted-foreground">{agtText("Binary file — no textual diff.")}</div>;
   }
   const { oldUrl, newUrl } = binaryPreviewSides(file, (path, side) =>
     api.pullBlobUrl({ path: blobCtx.repoDir, number: blobCtx.number, filePath: path, side }));
@@ -9731,6 +9776,7 @@ function DiffFileBlock({
   allowBatchReview: boolean;
   blobCtx: { repoDir: string; number: number } | null;
 }) {
+  const agtText = useTranslations();
   const meta = STATUS_META[file.status];
   const Icon = meta.icon;
   const bodyId = `diff-file-${file.path}`;
@@ -9759,7 +9805,7 @@ function DiffFileBlock({
             {file.path}
           </span>
           <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-            {file.binary ? "binary" : <><span className="text-success">+{file.additions}</span> <span className="text-danger">-{file.deletions}</span></>}
+            {file.binary ? agtText("binary") : <><span className="text-success">+{file.additions}</span> <span className="text-danger">-{file.deletions}</span></>}
           </span>
         </button>
       </div>
@@ -9772,7 +9818,7 @@ function DiffFileBlock({
               <DiffBody file={file} hunks={file.hunks} onLineComment={onLineComment} onAddToReview={onAddToReview} queuedKeys={queuedKeys} allowBatchReview={allowBatchReview} />
               {file.truncated && (
                 <div className="border-t border-border/60 px-3 py-1.5 text-[11px] italic text-muted-foreground">
-                  Diff truncated because this file's changes are too large to display in full.
+                  {agtText("Diff truncated because this file's changes are too large to display in full.")}
                 </div>
               )}
             </>
@@ -9798,6 +9844,7 @@ function DiffBody({
   queuedKeys: Set<string>;
   allowBatchReview: boolean;
 }) {
+  const agtText = useTranslations();
   const rows = useMemo(() => toRows(hunks), [hunks]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -9890,8 +9937,8 @@ function DiffBody({
                 <button
                   type="button"
                   className="sticky right-0 hidden shrink-0 items-center bg-card/90 px-1 text-muted-foreground hover:text-foreground group-hover:inline-flex"
-                  title="Comment on this line"
-                  aria-label="Comment on this line"
+                  title={agtText("Comment on this line")}
+                  aria-label={agtText("Comment on this line")}
                   onClick={() => {
                     setSelectedKey(selected ? null : rowKey);
                     setDraft("");
@@ -9903,10 +9950,10 @@ function DiffBody({
                 </button>
               )}
               {postedKey === rowKey && (
-                <span className="sticky right-0 shrink-0 bg-card/90 px-1 text-[11px] text-success">commented</span>
+                <span className="sticky right-0 shrink-0 bg-card/90 px-1 text-[11px] text-success">{agtText("commented")}</span>
               )}
               {allowBatchReview && queued && postedKey !== rowKey && (
-                <span className="sticky right-0 shrink-0 bg-card/90 px-1 text-[11px] text-info">queued</span>
+                <span className="sticky right-0 shrink-0 bg-card/90 px-1 text-[11px] text-info">{agtText("queued")}</span>
               )}
             </div>
             {selected && target && (
@@ -9916,8 +9963,8 @@ function DiffBody({
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={suggestMode
-                    ? "Proposed replacement text..."
-                    : `Comment on ${target.side === "LEFT" ? "old" : "new"} line ${target.line}...`}
+                    ? agtText("Proposed replacement text...")
+                    : agtText("Comment on {arg1} line {arg2}...", { arg1: String(target.side === "LEFT" ? "old" : "new"), arg2: String(target.line) })}
                   className="min-h-20 resize-y text-sm font-mono"
                   disabled={submitting}
                 />
@@ -9936,7 +9983,7 @@ function DiffBody({
                       }}
                     />
                     <Sparkles className="size-3.5" />
-                    Suggest change
+                    {agtText("Suggest change")}
                   </label>
                   {error && (
                     <div className="flex items-center gap-1 text-xs text-danger">
@@ -9957,23 +10004,23 @@ function DiffBody({
                       setSuggestMode(false);
                     }}
                   >
-                    Cancel
+                    {agtText("Cancel")}
                   </Button>
                   {allowBatchReview && (
                     <Button
                       size="sm"
                       variant="outline"
                       disabled={submitting || !draft.trim()}
-                      title="Queue this comment for a single review submission"
+                      title={agtText("Queue this comment for a single review submission")}
                       onClick={() => queue(target)}
                     >
                       <Plus className="mr-2 size-3.5" />
-                      Add to review
+                      {agtText("Add to review")}
                     </Button>
                   )}
                   <Button size="sm" disabled={submitting || !draft.trim()} onClick={() => { void submit(target); }}>
                     {submitting ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <MessageSquare className="mr-2 size-3.5" />}
-                    Comment
+                    {agtText("Comment")}
                   </Button>
                 </div>
               </div>

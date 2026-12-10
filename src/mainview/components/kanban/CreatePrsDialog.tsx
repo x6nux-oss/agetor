@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink as ExternalLinkIcon, GitPullRequest, Loader2, TriangleAlert } from "lucide-react";
@@ -85,36 +86,37 @@ function safeHref(url: string | null): string | null {
 }
 
 function ResultLine({ result, slug }: { result: PrRowResult; slug: string }) {
+  const agtText = useTranslations();
   const testId = `create-prs-result-${slug}`;
   switch (result.status) {
     case "creating":
       return (
         <p className="flex items-center gap-1 text-xs text-muted-foreground" data-testid={testId}>
-          <Loader2 className="size-3 animate-spin" /> Creating…
+          <Loader2 className="size-3 animate-spin" />{" " + agtText("Creating…")}
         </p>
       );
     case "created":
       return (
         <p className="flex items-center gap-1 text-xs text-success" data-testid={testId}>
-          Created ·{" "}
+          {agtText("Created ·")}{" "}
           {safeHref(result.url) ? (
             <ExternalLink className="inline-flex items-center gap-1 underline" href={safeHref(result.url)!}>
-              View <ExternalLinkIcon className="size-3" />
+              {agtText("View") + " "}<ExternalLinkIcon className="size-3" />
             </ExternalLink>
           ) : (
-            "done"
+            agtText("done")
           )}
         </p>
       );
     case "already-open":
       return (
         <p className="text-xs text-info" data-testid={testId}>
-          Already open
+          {agtText("Already open")}
           {safeHref(result.url) ? (
             <>
               {" · "}
               <ExternalLink className="underline" href={safeHref(result.url)!}>
-                View
+                {agtText("View")}
               </ExternalLink>
             </>
           ) : null}
@@ -123,13 +125,13 @@ function ResultLine({ result, slug }: { result: PrRowResult; slug: string }) {
     case "failed":
       return (
         <p className="text-xs text-danger" data-testid={testId}>
-          Failed: {result.error}
+          {agtText("Failed:") + " "}{result.error}
         </p>
       );
     case "skipped":
       return (
         <p className="text-xs text-warning" data-testid={testId}>
-          Skipped: {result.reason}
+          {agtText("Skipped:") + " "}{result.reason}
         </p>
       );
   }
@@ -144,6 +146,7 @@ function ResultLine({ result, slug }: { result: PrRowResult; slug: string }) {
  * (docs/architecture/prompt-composer.md) for no gain.
  */
 export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
+  const agtText = useTranslations();
   const { open, onClose, phase, error, rows, results, running, finished, onEdit, onSubmit } = props;
   const n = creatableRowCount(rows);
   const locked = running || finished;
@@ -158,27 +161,26 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
       <div data-testid="create-prs-dialog" className="flex max-h-[80vh] flex-col gap-3">
         <div className="min-w-0">
           <h2 id="create-prs-dialog-title" className="flex items-center gap-2 text-sm font-semibold">
-            <GitPullRequest className="h-4 w-4" /> Create pull requests
+            <GitPullRequest className="h-4 w-4" />{" " + agtText("Create pull requests")}
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            One pull request per row. The title, description and base come from the agent&apos;s proposals and the
-            branch the task started from; change anything before you create.
+            {agtText("One pull request per row. The title, description and base come from the agent's proposals and the branch the task started from; change anything before you create.")}
           </p>
         </div>
 
         {phase === "planning" && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="create-prs-loading">
-            <Loader2 className="size-4 animate-spin" /> Checking the remotes…
+            <Loader2 className="size-4 animate-spin" />{" " + agtText("Checking the remotes…")}
           </p>
         )}
         {phase === "error" && (
           <p className="text-sm text-danger" data-testid="create-prs-error">
-            {error ?? "Couldn't plan the pull requests."}
+            {error ?? agtText("Couldn't plan the pull requests.")}
           </p>
         )}
         {phase === "ready" && rows.length === 0 && (
           <p className="text-sm text-muted-foreground" data-testid="create-prs-empty">
-            Every branch already has a pull request.
+            {agtText("Every branch already has a pull request.")}
           </p>
         )}
 
@@ -196,14 +198,14 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
                   <div className="flex items-center gap-2">
                     <input
                       type="checkbox"
-                      aria-label={`Create a pull request for ${row.repoName} ${row.head}`}
+                      aria-label={agtText("Create a pull request for {arg1} {arg2}", { arg1: String(row.repoName), arg2: String(row.head) })}
                       data-testid={`create-prs-check-${slug}`}
                       checked={row.checked}
                       disabled={row.disabledReason !== null || locked}
                       onChange={(e) => onEdit(row.key, { checked: e.target.checked })}
                     />
                     <span className="min-w-0 truncate text-xs font-medium" title={row.head}>
-                      {row.repoName} · <span className="font-mono">{row.head || "(not pushed yet)"}</span>
+                      {row.repoName} · <span className="font-mono">{row.head || agtText("(not pushed yet)")}</span>
                     </span>
                     <span className="text-xs text-muted-foreground">→</span>
                     {/* A floor, not min-w-0: with a zero flex-basis the long
@@ -211,18 +213,18 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
                         zero width and hide the base that will be posted. */}
                     <div className="min-w-[9rem] flex-1">
                       <Select
-                        aria-label={`Base branch for ${row.repoName} ${row.head}`}
+                        aria-label={agtText("Base branch for {arg1} {arg2}", { arg1: String(row.repoName), arg2: String(row.head) })}
                         data-testid={`create-prs-base-${slug}`}
                         className="h-8 font-mono text-xs"
                         value={row.base}
                         disabled={row.disabledReason !== null || locked}
                         onChange={(e) => onEdit(row.key, { base: e.target.value })}
                       >
-                        {row.base === "" && <option value="">Pick a base branch…</option>}
+                        {row.base === "" && <option value="">{agtText("Pick a base branch…")}</option>}
                         {row.baseOptions.map((o) => (
                           <option key={o.name} value={o.name}>
                             {o.name}
-                            {o.onRemote === false ? ` (not on ${row.remote ?? "origin"})` : ""}
+                            {o.onRemote === false ? agtText(" (not on {arg1})", { arg1: String(row.remote ?? "origin") }) : ""}
                           </option>
                         ))}
                       </Select>
@@ -238,7 +240,7 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
                     className="h-8 text-xs"
                     wrapperClassName="mt-2"
                     dictate="title"
-                    aria-label={`Title for ${row.repoName} ${row.head}`}
+                    aria-label={agtText("Title for {arg1} {arg2}", { arg1: String(row.repoName), arg2: String(row.head) })}
                     data-testid={`create-prs-title-${slug}`}
                     value={row.title}
                     disabled={row.disabledReason !== null || locked}
@@ -246,7 +248,7 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
                   />
                   {row.body && (
                     <details className="mt-1.5" data-testid={`create-prs-body-${slug}`}>
-                      <summary className="cursor-pointer text-xs text-muted-foreground">Description</summary>
+                      <summary className="cursor-pointer text-xs text-muted-foreground">{agtText("Description")}</summary>
                       <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-muted/40 p-2 text-xs">
                         {row.body}
                       </pre>
@@ -277,7 +279,7 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
 
         <div className="flex items-center justify-end gap-2">
           <Button size="sm" variant="outline" onClick={onClose} data-testid="create-prs-close">
-            {finished ? "Close" : "Cancel"}
+            {finished ? agtText("Close") : agtText("Cancel")}
           </Button>
           {!finished && (
             <Button
@@ -288,7 +290,7 @@ export function CreatePrsDialogView(props: CreatePrsDialogViewProps) {
             >
               {running ? (
                 <>
-                  <Loader2 className="mr-1 size-3 animate-spin" /> Creating…
+                  <Loader2 className="mr-1 size-3 animate-spin" />{" " + agtText("Creating…")}
                 </>
               ) : (
                 `Create ${n} pull request${n === 1 ? "" : "s"}`
@@ -320,6 +322,7 @@ export interface CreatePrsDialogProps {
  * unmounts is dropped.
  */
 export function CreatePrsDialog({ open, task, events, gitStatus, onClose, onPrsStamped }: CreatePrsDialogProps) {
+  const agtText = useTranslations();
   const [phase, setPhase] = useState<"planning" | "ready" | "error">("planning");
   const [error, setError] = useState<string | null>(null);
   const [rows, setRows] = useState<PrRow[]>([]);
@@ -403,7 +406,7 @@ export function CreatePrsDialog({ open, task, events, gitStatus, onClose, onPrsS
       },
     });
     if (summary.busy) {
-      toast("Pull requests are already being created for this task");
+      toast(agtText("Pull requests are already being created for this task"));
       if (aliveRef.current) setRunning(false);
       return;
     }
@@ -412,8 +415,8 @@ export function CreatePrsDialog({ open, task, events, gitStatus, onClose, onPrsS
     if (summary.alreadyOpen > 0) parts.push(`${summary.alreadyOpen} already open`);
     if (summary.failed.length > 0) parts.push(`${summary.failed.length} failed`);
     const text = parts.join(", ") || "Nothing to create";
-    if (summary.failed.length > 0) toast.error(`Pull requests: ${text}`, { description: summary.failed.join("; ") });
-    else toast.success(`Pull requests: ${text}`);
+    if (summary.failed.length > 0) toast.error(agtText("Pull requests: {arg1}", { arg1: String(text) }), { description: summary.failed.join("; ") });
+    else toast.success(agtText("Pull requests: {arg1}", { arg1: String(text) }));
     if (aliveRef.current) {
       setRunning(false);
       setFinished(true);

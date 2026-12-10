@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 /**
  * The dictation mic: the button inside a text field, its recording pill, and
  * the pieces the three shared field primitives build on (docs/plans/agetor-whisper.md
@@ -230,6 +231,7 @@ export interface DictationMicProps {
  * pointer events while the pill appears around it.
  */
 export function DictationMic({ fieldRef, options, placement, className }: DictationMicProps): React.ReactElement {
+  const agtText = useTranslations();
   // Only the slice this mic shows: the timer ticks every second, and a mic on
   // another field must not re-render for it.
   const rec = useDictationSelector(
@@ -364,7 +366,7 @@ export function DictationMic({ fieldRef, options, placement, className }: Dictat
       {mine ? (
         transcribing || starting ? (
           <span className="text-muted-foreground" data-testid="dictation-status">
-            {transcribing ? "Transcribing…" : "Starting…"}
+            {transcribing ? agtText("Transcribing…") : agtText("Starting…")}
           </span>
         ) : (
           <>
@@ -379,7 +381,7 @@ export function DictationMic({ fieldRef, options, placement, className }: Dictat
               {formatClock(warn ? left : rec.seconds)}
             </span>
             {/* Announced once, when the last minute begins, not every second. */}
-            <span className="sr-only" aria-live="polite">{warn ? "One minute left" : "Recording"}</span>
+            <span className="sr-only" aria-live="polite">{warn ? agtText("One minute left") : agtText("Recording")}</span>
           </>
         )
       ) : null}

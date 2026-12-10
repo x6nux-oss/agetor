@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { cn } from "@/lib/utils";
 import { CardChip } from "./CardChip";
 import { stackPositionFor } from "@/lib/stack-badge";
@@ -148,12 +149,13 @@ export function StackPositionChip({
   harnessId: string;
   className?: string;
 }) {
+  const agtText = useTranslations();
   const at = stackPositionFor(stacks, harnessId);
   if (!at) return null;
   return (
     <span
       data-testid="stack-position-chip"
-      title={`Account ${at.position} of ${at.count} in stack "${at.stack.label}" — fails over to the next account at its limit`}
+      title={agtText("Account {arg1} of {arg2} in stack \"{arg3}\" — fails over to the next account at its limit", { arg1: String(at.position), arg2: String(at.count), arg3: String(at.stack.label) })}
       className={cn("ml-1 text-[10px] text-info", className)}
     >
       {at.position}/{at.count}

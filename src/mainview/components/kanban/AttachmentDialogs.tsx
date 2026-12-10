@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // The two "click failed" dialogs shared by every attachment-rendering
 // surface (`AttachmentChips`, `SentFilesCard`): the path is genuinely gone
 // (a 404 from the server) vs. the server found it but couldn't open it (OS
@@ -27,6 +28,7 @@ export function AttachmentNotFoundDialog({
   path: string | null;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <Dialog
       open={path !== null}
@@ -35,12 +37,12 @@ export function AttachmentNotFoundDialog({
       className="max-w-md"
     >
       <h2 id={ATTACHMENT_NOT_FOUND_TITLE_ID} className="text-sm font-semibold">
-        Attachment not found
+        {agtText("Attachment not found")}
       </h2>
       <p className="mt-2 break-all font-mono text-xs text-muted-foreground">{path}</p>
       <div className="mt-4 flex justify-end">
         <Button size="sm" variant="outline" onClick={onClose}>
-          Close
+          {agtText("Close")}
         </Button>
       </div>
     </Dialog>
@@ -58,6 +60,7 @@ export function AttachmentOpenErrorDialog({
   message: string | null;
   onClose: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <Dialog
       open={path !== null}
@@ -66,13 +69,13 @@ export function AttachmentOpenErrorDialog({
       className="max-w-md"
     >
       <h2 id={ATTACHMENT_OPEN_ERROR_TITLE_ID} className="text-sm font-semibold">
-        Couldn't open attachment
+        {agtText("Couldn't open attachment")}
       </h2>
       <p className="mt-2 break-all font-mono text-xs text-muted-foreground">{path}</p>
       <p className="mt-2 text-xs text-muted-foreground">{message}</p>
       <div className="mt-4 flex justify-end">
         <Button size="sm" variant="outline" onClick={onClose}>
-          Close
+          {agtText("Close")}
         </Button>
       </div>
     </Dialog>

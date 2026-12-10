@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { api } from "@/lib/api";
@@ -18,6 +19,7 @@ type FormState = { id: string | null; name: string; content: string };
  * edit path, since the fields are identical.
  */
 export function SavedPromptsSection() {
+  const agtText = useTranslations();
   const [prompts, setPrompts] = useState<SavedPrompt[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -81,8 +83,8 @@ export function SavedPromptsSection() {
   const remove = async (p: SavedPrompt) => {
     const ok = await confirm({
       title: `Delete "${p.name}"?`,
-      description: "The prompt will be removed permanently.",
-      confirmLabel: "Delete",
+      description: agtText("The prompt will be removed permanently."),
+      confirmLabel: agtText("Delete"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -101,14 +103,14 @@ export function SavedPromptsSection() {
   return (
     <div ref={submitScope.ref} className="space-y-4 pt-3 text-sm">
       <div className="flex items-center justify-between">
-        <label className="text-xs text-muted-foreground">Saved Prompts</label>
+        <label className="text-xs text-muted-foreground">{agtText("Saved Prompts")}</label>
         {!form && (
           <Button
             variant="outline"
             size="sm"
             onClick={() => setForm({ id: null, name: "", content: "" })}
           >
-            <Plus className="mr-1 size-3.5" /> Add prompt
+            <Plus className="mr-1 size-3.5" />{" " + agtText("Add prompt")}
           </Button>
         )}
       </div>
@@ -136,7 +138,7 @@ export function SavedPromptsSection() {
                 onClick={() => setForm({ id: p.id, name: p.name, content: p.content })}
                 disabled={form !== null}
               >
-                Edit
+                {agtText("Edit")}
               </Button>
               <Button
                 size="sm"
@@ -144,12 +146,12 @@ export function SavedPromptsSection() {
                 onClick={() => void remove(p)}
                 disabled={deletingId === p.id}
               >
-                Delete
+                {agtText("Delete")}
               </Button>
             </div>
           ))}
           {prompts.length === 0 && (
-            <p className="text-xs text-muted-foreground">No saved prompts yet.</p>
+            <p className="text-xs text-muted-foreground">{agtText("No saved prompts yet.")}</p>
           )}
         </div>
       )}
@@ -192,11 +194,12 @@ function PromptForm({
   onSave: () => void;
   onCancel: () => void;
 }) {
+  const agtText = useTranslations();
   const disabled = saving || !form.name.trim() || !form.content.trim();
   return (
     <div className="space-y-2 rounded-md border border-border/60 p-3">
       <div className="space-y-1">
-        <label className="text-xs text-muted-foreground">Name</label>
+        <label className="text-xs text-muted-foreground">{agtText("Name")}</label>
         <Input
           value={form.name}
           onChange={(e) => onChange({ ...form, name: e.target.value })}
@@ -221,10 +224,10 @@ function PromptForm({
 
       <div className="flex justify-end gap-2">
         <Button variant="outline" size="sm" onClick={onCancel} disabled={saving}>
-          Cancel
+          {agtText("Cancel")}
         </Button>
         <Button size="sm" onClick={onSave} disabled={disabled}>
-          {saving ? "Saving…" : "Save"}
+          {saving ? agtText("Saving…") : agtText("Save")}
         </Button>
       </div>
     </div>

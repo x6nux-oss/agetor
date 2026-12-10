@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Check, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,11 +54,11 @@ export const LOGIN_COMMAND: Partial<Record<AgentKind, string>> = {
  *  wherever `LOGIN_COMMAND.fx` itself is shown, so the user isn't left
  *  thinking `fx login` is the only option. */
 function FxLoginHint({ className }: { className?: string }) {
+  const agtText = useTranslations();
   return (
     <p className={cn("text-[11px] text-muted-foreground", className)}>
-      or <code className="rounded bg-muted px-1 py-0.5 font-mono">fx login codex</code> /{" "}
-      <code className="rounded bg-muted px-1 py-0.5 font-mono">fx login grok</code> for a
-      subscription provider
+      {agtText("or") + " "}<code className="rounded bg-muted px-1 py-0.5 font-mono">fx login codex</code> /{" "}
+      <code className="rounded bg-muted px-1 py-0.5 font-mono">fx login grok</code>{" " + agtText("for a subscription provider")}
     </p>
   );
 }
@@ -103,6 +104,7 @@ function HarnessStepDetail({
   onOpenSettingsHarnesses: () => void;
   onOpenTerminal: (harnessId: string) => void;
 }) {
+  const agtText = useTranslations();
   const rowById = new Map((harnessRows ?? []).map((h) => [h.id, h] as const));
   const harnessesWithHome = (harnessRows ?? []).filter((h) => h.home);
   // Only show login guidance for kinds actually present (deduped) — no point
@@ -123,10 +125,10 @@ function HarnessStepDetail({
                   <span className="inline-block size-1.5 shrink-0 rounded-full bg-muted-foreground" />
                   <AgentIcon kind={s.kind} className="size-3.5 shrink-0" />
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                    {label} — installed but disabled
+                    {label}{" " + agtText("— installed but disabled")}
                   </span>
                   <Button variant="outline" size="sm" onClick={onOpenSettingsHarnesses}>
-                    Enable in Settings…
+                    {agtText("Enable in Settings…")}
                   </Button>
                 </div>
                 <StatusNotices notices={s.notices} />
@@ -140,7 +142,7 @@ function HarnessStepDetail({
                   <span className="inline-block size-1.5 shrink-0 rounded-full bg-warning" />
                   <AgentIcon kind={s.kind} className="size-3.5 shrink-0" />
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                    {label} — installed but not logged in
+                    {label}{" " + agtText("— installed but not logged in")}
                   </span>
                 </div>
                 {LOGIN_COMMAND[s.kind] && (
@@ -182,7 +184,7 @@ function HarnessStepDetail({
                 <span className="inline-block size-1.5 shrink-0 rounded-full bg-danger-solid" />
                 <AgentIcon kind={s.kind} className="size-3.5 shrink-0" />
                 <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                  {label} — not found{disabled ? " — disabled" : ""}
+                  {label}{" " + agtText("— not found")}{disabled ? agtText(" — disabled") : ""}
                 </span>
               </div>
               {s.installHint && (
@@ -196,14 +198,13 @@ function HarnessStepDetail({
       </div>
 
       <div className="space-y-1 border-t border-border/60 pt-2">
-        <p className="text-[11px] text-muted-foreground">Just installed one? Log it in first:</p>
+        <p className="text-[11px] text-muted-foreground">{agtText("Just installed one? Log it in first:")}</p>
         <div className="space-y-1">
           {presentKinds.map((kind) =>
             kind === "gemini" ? (
               <p key={kind} className="text-[11px] text-muted-foreground">
-                Gemini: run{" "}
-                <code className="rounded bg-muted px-1 py-0.5 font-mono">gemini</code> once and
-                follow the browser sign-in.
+                {agtText("Gemini: run")}{" "}
+                <code className="rounded bg-muted px-1 py-0.5 font-mono">gemini</code>{" " + agtText("once and follow the browser sign-in.")}
               </p>
             ) : kind === "fx" ? (
               <div key={kind} className="space-y-1">
@@ -224,7 +225,7 @@ function HarnessStepDetail({
       {harnessRows !== null && harnessRows.length > 0 && harnessesWithHome.length > 0 && (
         <div className="space-y-1 border-t border-border/60 pt-2">
           <p className="text-[11px] text-muted-foreground">
-            Additional accounts have their own login — open a terminal with that harness's env loaded:
+            {agtText("Additional accounts have their own login — open a terminal with that harness's env loaded:")}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {harnessesWithHome.map((h) => (
@@ -235,7 +236,7 @@ function HarnessStepDetail({
                 onClick={() => onOpenTerminal(h.id)}
               >
                 <Terminal className="mr-1.5 size-3.5" />
-                Open {h.label} in Terminal
+                {agtText("Open") + " "}{h.label}{" " + agtText("in Terminal")}
               </Button>
             ))}
           </div>
@@ -243,7 +244,7 @@ function HarnessStepDetail({
       )}
 
       <p className="text-[11px] text-muted-foreground">
-        Running multiple accounts? Add more harnesses in Settings → Harnesses.
+        {agtText("Running multiple accounts? Add more harnesses in Settings → Harnesses.")}
       </p>
     </div>
   );
@@ -264,6 +265,7 @@ function StepDetail({
   onFocusNewTask: () => void;
   onOpenTerminal: (harnessId: string) => void;
 }) {
+  const agtText = useTranslations();
   switch (id) {
     case "harness":
       return (
@@ -278,10 +280,10 @@ function StepDetail({
       return (
         <div className="space-y-2 pt-2">
           <p className="text-xs text-muted-foreground">
-            Register the folder of a repo you want agents to work in.
+            {agtText("Register the folder of a repo you want agents to work in.")}
           </p>
           <Button variant="outline" size="sm" onClick={onFocusNewTask}>
-            Choose a project…
+            {agtText("Choose a project…")}
           </Button>
         </div>
       );
@@ -289,17 +291,17 @@ function StepDetail({
       return (
         <div className="space-y-2 pt-2">
           <p className="text-xs text-muted-foreground">
-            Give it a title and a prompt — the panel on the left has everything else prefilled.
+            {agtText("Give it a title and a prompt — the panel on the left has everything else prefilled.")}
           </p>
           <Button variant="outline" size="sm" onClick={onFocusNewTask}>
-            Create your first task
+            {agtText("Create your first task")}
           </Button>
         </div>
       );
     case "run":
       return (
         <p className="pt-2 text-xs text-muted-foreground">
-          Press Run on your task's card, then watch the agent stream its work live.
+          {agtText("Press Run on your task's card, then watch the agent stream its work live.")}
         </p>
       );
     default: {
@@ -325,13 +327,14 @@ export function OnboardingChecklist({
   onOpenTerminal,
   onDismiss,
 }: Props) {
+  const agtText = useTranslations();
   const firstNotDoneId = steps.find((s) => !s.done)?.id;
 
   if (compact) {
     return (
       <Card data-testid="onboarding-checklist" className="py-2">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4">
-          <span className="text-xs font-medium text-muted-foreground">Getting started</span>
+          <span className="text-xs font-medium text-muted-foreground">{agtText("Getting started")}</span>
           {steps.map((step, i) => (
             <div
               key={step.id}
@@ -346,7 +349,7 @@ export function OnboardingChecklist({
             </div>
           ))}
           <Button variant="ghost" size="sm" className="ml-auto text-muted-foreground" onClick={onDismiss}>
-            Dismiss — I know my way around
+            {agtText("Dismiss — I know my way around")}
           </Button>
         </div>
       </Card>
@@ -356,9 +359,9 @@ export function OnboardingChecklist({
   return (
     <Card data-testid="onboarding-checklist" className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle>Welcome to Agetor</CardTitle>
+        <CardTitle>{agtText("Welcome to Agetor")}</CardTitle>
         <p className="text-xs text-muted-foreground">
-          Create your first task to run an agent on a project.
+          {agtText("Create your first task to run an agent on a project.")}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -388,7 +391,7 @@ export function OnboardingChecklist({
             onClick={onDismiss}
             className="text-xs text-muted-foreground underline-offset-2 hover:underline"
           >
-            Dismiss — I know my way around
+            {agtText("Dismiss — I know my way around")}
           </button>
         </div>
       </CardContent>

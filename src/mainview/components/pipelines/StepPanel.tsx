@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export function StepPanel({
   present = true,
   className,
 }: StepPanelProps) {
+  const agtText = useTranslations();
   const confirm = useConfirm();
   const [newAgentOpen, setNewAgentOpen] = useState(false);
 
@@ -87,9 +89,9 @@ export function StepPanel({
 
   const handleDelete = async () => {
     const ok = await confirm({
-      title: `Delete step "${step.name}"?`,
-      description: "This removes the step and every connection to or from it. This can't be undone.",
-      confirmLabel: "Delete step",
+      title: agtText("Delete step \"{arg1}\"?", { arg1: String(step.name) }),
+      description: agtText("This removes the step and every connection to or from it. This can't be undone."),
+      confirmLabel: agtText("Delete step"),
       variant: "destructive",
     });
     if (ok) onDelete();
@@ -98,26 +100,26 @@ export function StepPanel({
   return (
     <div data-testid="pipeline-step-panel" className={cn("flex h-full flex-col gap-4 overflow-y-auto p-4", className)}>
       <div>
-        <span className="text-xs font-medium text-muted-foreground">Step type</span>
+        <span className="text-xs font-medium text-muted-foreground">{agtText("Step type")}</span>
         <div data-testid="pipeline-step-type" role="radiogroup" className="mt-1 flex flex-col gap-1.5">
           <RadioRow
             testId="pipeline-step-type-agent"
             checked={!human}
             onSelect={() => setType("agent")}
-            label="Agent — runs an agent profile"
+            label={agtText("Agent — runs an agent profile")}
           />
           <RadioRow
             testId="pipeline-step-type-human"
             checked={human}
             onSelect={() => setType("human")}
-            label="Human — pauses for your review"
+            label={agtText("Human — pauses for your review")}
           />
         </div>
       </div>
 
       <div>
         <label className="text-xs font-medium text-muted-foreground" htmlFor="pipeline-step-name-input">
-          Step name
+          {agtText("Step name")}
         </label>
         <Input
           id="pipeline-step-name-input"
@@ -131,7 +133,7 @@ export function StepPanel({
 
       <div>
         <label className="text-xs font-medium text-muted-foreground" htmlFor="pipeline-step-instructions-input">
-          {human ? "What to check" : "Instructions"}
+          {human ? agtText("What to check") : agtText("Instructions")}
         </label>
         <Textarea
           id="pipeline-step-instructions-input"
@@ -142,14 +144,14 @@ export function StepPanel({
           className="min-h-[120px]"
           wrapperClassName="mt-1"
           dictate={present ? "prose" : null}
-          placeholder={human ? "What should the reviewer check before accepting?" : "What should this step do?"}
+          placeholder={human ? agtText("What should the reviewer check before accepting?") : agtText("What should this step do?")}
         />
       </div>
 
       {!human && (
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Agent</span>
+            <span className="text-xs font-medium text-muted-foreground">{agtText("Agent")}</span>
             <Button
               type="button"
               variant="ghost"
@@ -159,7 +161,7 @@ export function StepPanel({
               onClick={() => setNewAgentOpen(true)}
             >
               <Plus className="size-3" aria-hidden />
-              New agent…
+              {agtText("New agent…")}
             </Button>
           </div>
           <AgentProfilePicker
@@ -184,14 +186,14 @@ export function StepPanel({
 
       {!human && (
         <div>
-          <span className="text-xs font-medium text-muted-foreground">Subagents this step may delegate to</span>
+          <span className="text-xs font-medium text-muted-foreground">{agtText("Subagents this step may delegate to")}</span>
           <div data-testid="pipeline-step-subagents" className="mt-1">
             <MultiSearchSelect
               values={step.subagents.profileIds}
               onChange={(profileIds) => onChange({ ...step, subagents: { ...step.subagents, profileIds } })}
               items={subagentItems}
-              emptyLabel="No subagents allowed"
-              placeholder="Search agents…"
+              emptyLabel={agtText("No subagents allowed")}
+              placeholder={agtText("Search agents…")}
             />
           </div>
           <div className="mt-2 flex items-center gap-2">
@@ -202,7 +204,7 @@ export function StepPanel({
                 onChange({ ...step, subagents: { ...step.subagents, cap: checked ? null : 1 } })
               }
             />
-            <span className="text-xs text-muted-foreground">No total limit</span>
+            <span className="text-xs text-muted-foreground">{agtText("No total limit")}</span>
             {!capUnlimited && (
               <Input
                 type="number"
@@ -224,57 +226,57 @@ export function StepPanel({
       )}
 
       <div>
-        <span className="text-xs font-medium text-muted-foreground">After this step</span>
+        <span className="text-xs font-medium text-muted-foreground">{agtText("After this step")}</span>
         <div data-testid="pipeline-step-transition" role="radiogroup" className="mt-1 flex flex-col gap-1.5">
           <RadioRow
             testId="pipeline-step-transition-choose"
             checked={step.transition === "choose"}
             onSelect={() => onChange({ ...step, transition: "choose" })}
-            label={human ? "Let the reviewer choose one next step" : "Let the agent choose one next step"}
+            label={human ? agtText("Let the reviewer choose one next step") : agtText("Let the agent choose one next step")}
           />
           <RadioRow
             testId="pipeline-step-transition-all"
             checked={step.transition === "all"}
             onSelect={() => onChange({ ...step, transition: "all" })}
-            label="Run all next steps in parallel"
+            label={agtText("Run all next steps in parallel")}
           />
         </div>
         {step.transition === "all" && (
           <p className="mt-1 text-xs text-warning">
-            Parallel steps share this pipeline's worktree — keep their scopes disjoint.
+            {agtText("Parallel steps share this pipeline's worktree — keep their scopes disjoint.")}
           </p>
         )}
       </div>
 
       {!human && (
         <div>
-          <span className="text-xs font-medium text-muted-foreground">Start when</span>
+          <span className="text-xs font-medium text-muted-foreground">{agtText("Start when")}</span>
           <div data-testid="pipeline-step-join" role="radiogroup" className="mt-1 flex flex-col gap-1.5">
             <RadioRow
               testId="pipeline-step-join-any"
               checked={step.join === "any"}
               onSelect={() => onChange({ ...step, join: "any" })}
-              label="Any incoming step finishes"
+              label={agtText("Any incoming step finishes")}
             />
             <RadioRow
               testId="pipeline-step-join-all"
               checked={step.join === "all"}
               onSelect={() => onChange({ ...step, join: "all" })}
-              label="All incoming steps have finished"
+              label={agtText("All incoming steps have finished")}
             />
           </div>
         </div>
       )}
 
       <div>
-        <span className="text-xs font-medium text-muted-foreground">Connect to…</span>
+        <span className="text-xs font-medium text-muted-foreground">{agtText("Connect to…")}</span>
         <div data-testid="pipeline-step-connect" className="mt-1">
           <SearchSelect
             value=""
             onChange={(toId) => onConnect(toId)}
             items={connectItems}
-            placeholder="Pick a step to connect to"
-            emptyLabel="Connect to another step…"
+            placeholder={agtText("Pick a step to connect to")}
+            emptyLabel={agtText("Connect to another step…")}
           />
         </div>
         {outgoing.length > 0 && (
@@ -286,7 +288,7 @@ export function StepPanel({
                 </span>
                 <Input
                   value={edge.label}
-                  placeholder="label"
+                  placeholder={agtText("label")}
                   maxLength={PIPELINE_LIMITS.edgeLabel}
                   onChange={(e) => onEdgeLabel(edge.id, e.target.value)}
                   className="h-7 w-24 text-xs"
@@ -294,7 +296,7 @@ export function StepPanel({
                 />
                 <button
                   type="button"
-                  title="Remove connection"
+                  title={agtText("Remove connection")}
                   data-testid="pipeline-step-edge-remove"
                   onClick={() => onRemoveEdge(edge.id)}
                   className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-accent/40 hover:text-danger"
@@ -314,10 +316,10 @@ export function StepPanel({
           size="sm"
           data-testid="pipeline-step-set-start"
           disabled={isStart || human}
-          title={human ? "A human step can't be the start step" : undefined}
+          title={human ? agtText("A human step can't be the start step") : undefined}
           onClick={onSetStart}
         >
-          {isStart ? "Start step" : "Set as start"}
+          {isStart ? agtText("Start step") : agtText("Set as start")}
         </Button>
         <Button
           type="button"
@@ -326,7 +328,7 @@ export function StepPanel({
           data-testid="pipeline-step-delete"
           onClick={handleDelete}
         >
-          Delete step
+          {agtText("Delete step")}
         </Button>
       </div>
     </div>

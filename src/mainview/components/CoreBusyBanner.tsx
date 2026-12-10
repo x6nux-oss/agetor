@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Loader2 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { getCoreBusy, subscribeCoreBusy } from "@/lib/core-busy";
@@ -12,6 +13,7 @@ import { getCoreBusy, subscribeCoreBusy } from "@/lib/core-busy";
  * webview's own connection cap on a healthy core.
  */
 export function CoreBusyBanner() {
+  const agtText = useTranslations();
   const busy = useSyncExternalStore(subscribeCoreBusy, getCoreBusy, getCoreBusy);
   if (!busy) return null;
   return (
@@ -22,7 +24,7 @@ export function CoreBusyBanner() {
     >
       <Loader2 className="size-3.5 shrink-0 animate-spin text-warning motion-reduce:animate-none" aria-hidden />
       <span className="min-w-0 flex-1 font-medium text-foreground">
-        Agetor is busy — waiting for the core…
+        {agtText("Agetor is busy — waiting for the core…")}
       </span>
     </div>
   );

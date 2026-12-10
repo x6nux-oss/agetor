@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 /**
  * Settings → Dictation (docs/plans/agetor-whisper.md §4 T9): the switch that
  * shows or hides the microphone in every text field (the kill switch), the
@@ -81,6 +82,7 @@ function modelName(id: DictationSettings["model"]): string {
 }
 
 export function DictationSection() {
+  const agtText = useTranslations();
   const snap = useDictation();
   const { status, statusFailed } = snap;
   const settings = status?.settings ?? null;
@@ -268,13 +270,12 @@ export function DictationSection() {
   return (
     <div data-testid="settings-dictation" className="space-y-4 pt-3 text-sm">
       <p className="text-xs text-muted-foreground" data-testid="dictation-settings-privacy">
-        Speak into a text field and Agetor types what you said. Your audio stays in memory on this Mac and is never
-        saved or sent anywhere. The speech model is downloaded once from Hugging Face, only when you press Download.
+        {agtText("Speak into a text field and Agetor types what you said. Your audio stays in memory on this Mac and is never saved or sent anywhere. The speech model is downloaded once from Hugging Face, only when you press Download.")}
       </p>
 
       {!status && !statusFailed ? (
         <p className="text-xs text-muted-foreground" data-testid="dictation-settings-loading">
-          Loading…
+          {agtText("Loading…")}
         </p>
       ) : null}
       {!status && statusFailed ? (
@@ -282,16 +283,16 @@ export function DictationSection() {
           tone="danger"
           action={
             <Button size="sm" variant="ghost" onClick={() => void refreshStatus()}>
-              Try again
+              {agtText("Try again")}
             </Button>
           }
         >
-          Couldn&apos;t load the dictation settings.
+          {agtText("Couldn't load the dictation settings.")}
         </Notice>
       ) : null}
       {helperMissing ? (
         <Notice tone="warning" data-testid="dictation-settings-helper-missing">
-          Dictation isn&apos;t included in this build.
+          {agtText("Dictation isn't included in this build.")}
         </Notice>
       ) : null}
       {error ? (
@@ -300,10 +301,10 @@ export function DictationSection() {
         </Notice>
       ) : null}
 
-      <section className="space-y-1" aria-label="Microphone button">
+      <section className="space-y-1" aria-label={agtText("Microphone button")}>
         <div className="flex items-center justify-between gap-4">
           <label htmlFor="dictation-enabled" className="text-xs font-medium text-muted-foreground">
-            Show the microphone in text fields
+            {agtText("Show the microphone in text fields")}
           </label>
           <Switch
             id="dictation-enabled"
@@ -315,18 +316,17 @@ export function DictationSection() {
           />
         </div>
         <FieldDescription id="dictation-enabled-description">
-          Turn this off to hide the microphone button in every text field and switch dictation off, including the Cmd+D
-          shortcut. Nothing is deleted: your model and words stay.
+          {agtText("Turn this off to hide the microphone button in every text field and switch dictation off, including the Cmd+D shortcut. Nothing is deleted: your model and words stay.")}
         </FieldDescription>
       </section>
 
-      <section className="space-y-2" aria-label="Speech model" data-testid="dictation-settings-models">
-        <h3 className="text-xs font-medium text-muted-foreground">Speech model</h3>
+      <section className="space-y-2" aria-label={agtText("Speech model")} data-testid="dictation-settings-models">
+        <h3 className="text-xs font-medium text-muted-foreground">{agtText("Speech model")}</h3>
         <p className="text-2xs text-muted-foreground" data-testid="dictation-chosen-note">
           {settings
             ? status?.models.find((m) => m.id === settings.model)?.state === "ready"
-              ? `Dictation uses ${modelName(model)}.`
-              : `Dictation will use ${modelName(model)}. Download it to start dictating.`
+              ? agtText("Dictation uses {arg1}.", { arg1: String(modelName(model)) })
+              : agtText("Dictation will use {arg1}. Download it to start dictating.", { arg1: String(modelName(model)) })
             : null}
         </p>
         {status ? (
@@ -337,7 +337,7 @@ export function DictationSection() {
       </section>
 
       <Field controlId="dictation-language">
-        <FieldLabel>Language</FieldLabel>
+        <FieldLabel>{agtText("Language")}</FieldLabel>
         <Picker
           id="dictation-language"
           testId="dictation-language"
@@ -352,13 +352,13 @@ export function DictationSection() {
         />
         <FieldDescription>
           {languageHidden
-            ? `${modelName("small")} doesn't have Cantonese, so Agetor detects the language instead. Switch to ${modelName("turbo")} to use it.`
-            : "Detecting the language each time reads your first seconds of speech. Choose one language if detection gets it wrong. Arabic and Hindi are weaker than the rest."}
+            ? agtText("{arg1} doesn't have Cantonese, so Agetor detects the language instead. Switch to {arg2} to use it.", { arg1: String(modelName("small")), arg2: String(modelName("turbo")) })
+            : agtText("Detecting the language each time reads your first seconds of speech. Choose one language if detection gets it wrong. Arabic and Hindi are weaker than the rest.")}
         </FieldDescription>
       </Field>
 
       <Field controlId="dictation-words">
-        <FieldLabel>Expected words</FieldLabel>
+        <FieldLabel>{agtText("Expected words")}</FieldLabel>
         <Textarea
           id="dictation-words"
           data-testid="dictation-words"
@@ -385,32 +385,28 @@ export function DictationSection() {
           }}
         />
         <p id="dictation-words-description" className="text-2xs text-muted-foreground">
-          Names and terms you say that a speech model tends to misspell, one per line. They help the model spell them as
-          written. Agetor already knows common developer words and your project&apos;s repository, branch and file names.
-          Up to {DICTATION_MAX_WORDS} entries of {DICTATION_MAX_WORD_LENGTH} characters each; blank lines and repeats are
-          dropped. Saved when you leave the box.
+          {agtText("Names and terms you say that a speech model tends to misspell, one per line. They help the model spell them as written. Agetor already knows common developer words and your project's repository, branch and file names. Up to") + " "}{DICTATION_MAX_WORDS}{" " + agtText("entries of") + " "}{DICTATION_MAX_WORD_LENGTH}{" " + agtText("characters each; blank lines and repeats are dropped. Saved when you leave the box.")}
         </p>
         <p
           className="text-2xs tabular-nums text-muted-foreground"
           data-testid="dictation-words-count"
           aria-live="polite"
         >
-          {draftWords.length} of {DICTATION_MAX_WORDS} words{pending.words ? " · Saving…" : ""}
+          {draftWords.length} of {DICTATION_MAX_WORDS}{" " + agtText("words")}{pending.words ? agtText(" · Saving…") : ""}
         </p>
         {wordsFailed && pending.words === undefined ? (
           <Button size="sm" variant="outline" data-testid="dictation-words-retry" onClick={() => void commitWords(false)}>
-            Save the words again
+            {agtText("Save the words again")}
           </Button>
         ) : null}
       </Field>
 
       <section
         className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3"
-        aria-label="Microphone access"
+        aria-label={agtText("Microphone access")}
       >
         <p className="min-w-0 flex-1 basis-48 text-xs text-muted-foreground">
-          Dictation needs microphone access. macOS asks the first time you dictate. If you said no, allow Agetor in System
-          Settings.
+          {agtText("Dictation needs microphone access. macOS asks the first time you dictate. If you said no, allow Agetor in System Settings.")}
         </p>
         <Button
           size="sm"
@@ -418,7 +414,7 @@ export function DictationSection() {
           data-testid="dictation-settings-open-mic-settings"
           onClick={openMicSettings}
         >
-          Open microphone settings
+          {agtText("Open microphone settings")}
         </Button>
       </section>
     </div>

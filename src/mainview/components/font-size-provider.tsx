@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import * as React from "react";
 import { toast } from "sonner";
 import { FONT_SIZE_DEFAULT, FONT_SIZE_MAX, FONT_SIZE_MIN } from "../../shared/types.ts";
@@ -72,6 +73,7 @@ const FontSizeContext = React.createContext<FontSizeContextValue | null>(null);
  * literal binding, so swallowing them would break shell editing.
  */
 export function FontSizeProvider({ children }: { children: React.ReactNode }) {
+  const agtText = useTranslations();
   const [percent, setPercentState] = React.useState<number>(() => {
     if (typeof window === "undefined") return FONT_SIZE_DEFAULT;
     return readFontSizeFromBoot((window as unknown as { __AGETOR?: unknown }).__AGETOR, window.location.hash);
@@ -125,7 +127,7 @@ export function FontSizeProvider({ children }: { children: React.ReactNode }) {
         if (generationRef.current !== gen) return;
         if (percentRef.current !== pct) return;
         setPercentState(persistedRef.current);
-        toast.error("Couldn't save font size preference", {
+        toast.error(agtText("Couldn't save font size preference"), {
           description: "Reverted to the previous setting — try again.",
         });
       });
@@ -173,11 +175,11 @@ export function FontSizeProvider({ children }: { children: React.ReactNode }) {
       // their own on-screen readout as feedback instead.
       if (!opts?.silent) {
         if (next === FONT_SIZE_MAX) {
-          toast(`Font size: maximum (${FONT_SIZE_MAX}%)`, { id: "font-size" });
+          toast(agtText("Font size: maximum ({arg1}%)", { arg1: String(FONT_SIZE_MAX) }), { id: "font-size" });
         } else if (next === FONT_SIZE_MIN) {
-          toast(`Font size: default (${FONT_SIZE_MIN}%)`, { id: "font-size" });
+          toast(agtText("Font size: default ({arg1}%)", { arg1: String(FONT_SIZE_MIN) }), { id: "font-size" });
         } else {
-          toast(`Font size: ${next}%`, { id: "font-size" });
+          toast(agtText("Font size: {arg1}%", { arg1: String(next) }), { id: "font-size" });
         }
       }
       if (next === percentRef.current) return;

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -18,9 +19,10 @@ import {
 
 /** The link to Google's terms, wherever Antigravity is introduced or managed. */
 export function AntigravityTermsLink() {
+  const agtText = useTranslations();
   return (
     <ExternalLink href={ANTIGRAVITY_TERMS_URL} data-testid="antigravity-terms-link">
-      Antigravity terms
+      {agtText("Antigravity terms")}
     </ExternalLink>
   );
 }
@@ -72,12 +74,13 @@ export function AntigravitySignInField({
   onEnvChange: (env: Record<string, string>) => void;
   disabled?: boolean;
 }) {
+  const agtText = useTranslations();
   const keyId = useId();
   if (!hasHome) {
     return (
       <div className="space-y-1" data-testid="antigravity-sign-in-note">
         <p className="text-2xs leading-snug text-muted-foreground">
-          Uses your own Google login. Add an account with its own home to use an API key or Gemini Enterprise.{" "}
+          {agtText("Uses your own Google login. Add an account with its own home to use an API key or Gemini Enterprise.")}{" "}
           <AntigravityTermsLink />
         </p>
       </div>
@@ -89,9 +92,9 @@ export function AntigravitySignInField({
   return (
     <div className="space-y-2" data-testid="antigravity-sign-in">
       <Field>
-        <FieldLabel>How this account signs in</FieldLabel>
+        <FieldLabel>{agtText("How this account signs in")}</FieldLabel>
         <SegmentedControl
-          aria-label="How this account signs in"
+          aria-label={agtText("How this account signs in")}
           testId="antigravity-sign-in-choice"
           value={choice}
           disabled={disabled}
@@ -99,13 +102,13 @@ export function AntigravitySignInField({
           onChange={(v) => onEnvChange(applySignIn(env, v as AntigravitySignInClass, v === "api-key" ? apiKey : ""))}
         />
         <FieldDescription>
-          {keyMissing ? "Enter a key: without one this account signs in with the Google login." : SIGN_IN_DESCRIPTION[choice]}{" "}
+          {keyMissing ? agtText("Enter a key: without one this account signs in with the Google login.") : SIGN_IN_DESCRIPTION[choice]}{" "}
           <AntigravityTermsLink />
         </FieldDescription>
       </Field>
       {choice === "api-key" && (
         <Field controlId={keyId}>
-          <FieldLabel>Gemini API key</FieldLabel>
+          <FieldLabel>{agtText("Gemini API key")}</FieldLabel>
           <Input
             id={keyId}
             type="password"

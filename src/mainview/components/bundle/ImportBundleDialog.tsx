@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useIsPresent } from "motion/react";
@@ -184,6 +185,7 @@ export function ImportBundleDialog({
   onImported?: (result: { enabledHarnesses: string[] }) => void;
   guardsNavigation?: boolean;
 }) {
+  const agtText = useTranslations();
   const [text, setText] = useState<string | null>(null);
   const [sourceLabel, setSourceLabel] = useState<string>("");
   const [pasteDraft, setPasteDraft] = useState("");
@@ -205,7 +207,7 @@ export function ImportBundleDialog({
     const lost = importErrorRef.current?.lost;
     importErrorRef.current = null;
     if (!lost) return;
-    toast.error("Import didn't finish", {
+    toast.error(agtText("Import didn't finish"), {
       id: "bundle-import-left-pending",
       description: lostImportLeftText(lost.cause),
       duration: Infinity,
@@ -474,9 +476,9 @@ export function ImportBundleDialog({
       void (async () => {
         if (importOptionsEdited(optionsRef.current)) {
           const ok = await confirm({
-            title: "Replace this import?",
+            title: agtText("Replace this import?"),
             description: DISCARD_IMPORT.description,
-            confirmLabel: "Replace",
+            confirmLabel: agtText("Replace"),
             variant: "destructive",
           });
           if (!ok) return;
@@ -498,7 +500,7 @@ export function ImportBundleDialog({
   const requestClose = useCallback(async () => {
     if (importing) return;
     if (discardAsk) {
-      const ok = await confirm({ ...discardAsk, confirmLabel: "Discard", variant: "destructive" });
+      const ok = await confirm({ ...discardAsk, confirmLabel: agtText("Discard"), variant: "destructive" });
       if (!ok) return;
     }
     onClose();
@@ -509,7 +511,7 @@ export function ImportBundleDialog({
   const backToSource = async () => {
     if (importing) return;
     if (importOptionsEdited(optionsRef.current)) {
-      const ok = await confirm({ ...DISCARD_IMPORT, confirmLabel: "Discard", variant: "destructive" });
+      const ok = await confirm({ ...DISCARD_IMPORT, confirmLabel: agtText("Discard"), variant: "destructive" });
       if (!ok) return;
     }
     noteLeavingPendingVerdict();
@@ -541,7 +543,7 @@ export function ImportBundleDialog({
       // request it can still be too large to send.
       const tooLarge = bundleTextTooLarge(res.text, `"${res.filename}"`);
       if (tooLarge) {
-        toast.error("Can't import that file", { description: tooLarge, duration: Infinity });
+        toast.error(agtText("Can't import that file"), { description: tooLarge, duration: Infinity });
         return;
       }
       loadText(res.text, res.filename);
@@ -558,7 +560,7 @@ export function ImportBundleDialog({
             : e instanceof ApiUnreachableError
               ? `${requestFailureText(e)} — choose the file again once it's back.`
               : `${requestFailureText(e)} — if the file panel is still open, close it and choose the file again.`;
-      toast.error("Couldn't open the file", { description, duration: Infinity });
+      toast.error(agtText("Couldn't open the file"), { description, duration: Infinity });
     } finally {
       if (pick === pickRef.current) setPicking(false);
     }
@@ -632,24 +634,24 @@ export function ImportBundleDialog({
         if (conflict) {
           // A 409 commits nothing — the core refused before writing.
           const plan = (e.body as { plan?: BundleImportPlan } | null)?.plan;
-          toast.error("Nothing was imported", {
+          toast.error(agtText("Nothing was imported"), {
             description: lateImportConflictText(plan, { fingerprint: sentFingerprint, message: e.message }),
             duration: Infinity,
           });
         } else if (unreachable) {
-          toast.error("Couldn't import", {
-            description: `${requestFailureText(e)}, so the import most likely didn't run. Open Import again once it's back.`,
+          toast.error(agtText("Couldn't import"), {
+            description: agtText("{arg1}, so the import most likely didn't run. Open Import again once it's back.", { arg1: String(requestFailureText(e)) }),
             duration: Infinity,
           });
         } else if (e instanceof ApiError) {
           // The core answered with an error: it writes in one transaction,
           // so nothing was imported.
-          toast.error("Nothing was imported", { description: lateImportErrorText(e.message), duration: Infinity });
+          toast.error(agtText("Nothing was imported"), { description: lateImportErrorText(e.message), duration: Infinity });
         } else {
           // No answer: it may still have committed, so say where to look.
           refreshEnabled();
-          toast.error("Import didn't finish", {
-            description: `${requestFailureText(e)}, so the import may already have run — check your Agents and Pipelines before importing the file again.`,
+          toast.error(agtText("Import didn't finish"), {
+            description: agtText("{arg1}, so the import may already have run — check your Agents and Pipelines before importing the file again.", { arg1: String(requestFailureText(e)) }),
             duration: Infinity,
           });
         }
@@ -775,15 +777,15 @@ export function ImportBundleDialog({
           <div className="min-w-0">
             <h2 id={TITLE_ID} className="flex items-center gap-2 text-sm font-semibold">
               <PackagePlus className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              Import Agents and Pipelines
+              {agtText("Import Agents and Pipelines")}
             </h2>
             <p className="mt-1 truncate text-xs text-muted-foreground">
               {showPreview ? (
                 <>
-                  From <span className="font-medium text-foreground">{sourceLabel}</span>
+                  {agtText("From") + " "}<span className="font-medium text-foreground">{sourceLabel}</span>
                 </>
               ) : (
-                "An agetor bundle (.agetor.json), or a pipeline file from an older version."
+                agtText("An agetor bundle (.agetor.json), or a pipeline file from an older version.")
               )}
             </p>
           </div>
@@ -793,7 +795,7 @@ export function ImportBundleDialog({
             data-testid="bundle-import-close"
             onClick={() => void requestClose()}
             disabled={importing}
-            aria-label="Close"
+            aria-label={agtText("Close")}
           >
             <X className="size-4" />
           </Button>
@@ -818,7 +820,7 @@ export function ImportBundleDialog({
               onPreviewPaste={previewPaste}
             />
           ) : (
-            <div ref={previewRef} tabIndex={-1} role="region" aria-label="Import preview" className="outline-none">
+            <div ref={previewRef} tabIndex={-1} role="region" aria-label={agtText("Import preview")} className="outline-none">
               {/* Locked while the import runs (an edit then would be dropped)
                   and while a lost import's verdict is pending. */}
               <fieldset disabled={previewLocked} className="m-0 min-w-0 border-0 p-0">
@@ -842,10 +844,10 @@ export function ImportBundleDialog({
           <div className="min-w-0 text-[11px] text-muted-foreground">
             {showPreview && plan && !plan.canImport && (
               <span className="text-danger">
-                {plan.blocking.length} blocking issue{plan.blocking.length === 1 ? "" : "s"} — fix them to import
+                {plan.blocking.length}{" " + agtText("blocking issue")}{plan.blocking.length === 1 ? "" : "s"}{" " + agtText("— fix them to import")}
               </span>
             )}
-            {showPreview && plan?.canImport && (previewing || (planStale && !previewError)) && <span>Updating preview…</span>}
+            {showPreview && plan?.canImport && (previewing || (planStale && !previewError)) && <span>{agtText("Updating preview…")}</span>}
             {showPreview && plan?.canImport && !previewing && planStale && previewError && (
               <span className="text-danger">{previewOutdatedNote(previewError)}</span>
             )}
@@ -860,11 +862,11 @@ export function ImportBundleDialog({
                 onClick={() => void backToSource()}
               >
                 <ArrowLeft className="mr-1 size-3.5" aria-hidden />
-                Other file
+                {agtText("Other file")}
               </Button>
             )}
             <Button size="sm" variant="outline" onClick={() => void requestClose()} disabled={importing}>
-              Cancel
+              {agtText("Cancel")}
             </Button>
             {showPreview && (
               <Button
@@ -895,12 +897,12 @@ export function ImportBundleDialog({
                 }}
               >
                 {importing
-                  ? "Importing…"
+                  ? agtText("Importing…")
                   : plan
                     ? planChanged
-                      ? "Import updated plan"
-                      : `Import ${countsSummary({ agents: plan.agents.length, pipelines: plan.pipelines.length })}`
-                    : "Import"}
+                      ? agtText("Import updated plan")
+                      : agtText("Import {arg1}", { arg1: String(countsSummary({ agents: plan.agents.length, pipelines: plan.pipelines.length })) })
+                    : agtText("Import")}
               </Button>
             )}
           </div>
@@ -913,6 +915,7 @@ export function ImportBundleDialog({
 
 /** An error (or, for a lost import's verdict, a warning) above the preview. */
 function ErrorBox({ text, onRetry, tone = "danger" }: { text: string; onRetry?: () => void; tone?: "danger" | "warning" }) {
+  const agtText = useTranslations();
   return (
     <div
       data-testid="bundle-import-error"
@@ -925,7 +928,7 @@ function ErrorBox({ text, onRetry, tone = "danger" }: { text: string; onRetry?: 
       <span className="min-w-0">{text}</span>
       {onRetry && (
         <Button size="sm" variant="outline" data-testid="bundle-import-retry" className="h-6 shrink-0 px-2 text-[11px]" onClick={onRetry}>
-          Retry
+          {agtText("Retry")}
         </Button>
       )}
     </div>
@@ -949,6 +952,7 @@ function SourceStep({
   onChooseFile: () => void;
   onPreviewPaste: () => void;
 }) {
+  const agtText = useTranslations();
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -965,13 +969,13 @@ function SourceStep({
           }}
         >
           <FileJson className="mr-1 size-3.5" aria-hidden />
-          {picking ? "Choosing…" : "Choose file…"}
+          {picking ? agtText("Choosing…") : agtText("Choose file…")}
         </Button>
-        <span className="text-muted-foreground">or drop a .json file here, or paste the JSON below.</span>
+        <span className="text-muted-foreground">{agtText("or drop a .json file here, or paste the JSON below.")}</span>
       </div>
       <Textarea
         data-testid="bundle-import-paste"
-        aria-label="Bundle JSON"
+        aria-label={agtText("Bundle JSON")}
         aria-invalid={pasteError ? true : undefined}
         aria-describedby={pasteError ? "bundle-import-paste-error" : undefined}
         value={pasteDraft}
@@ -993,7 +997,7 @@ function SourceStep({
           disabled={!pasteDraft.trim()}
           onClick={onPreviewPaste}
         >
-          Preview
+          {agtText("Preview")}
         </Button>
       </div>
     </div>
@@ -1021,12 +1025,13 @@ function PreviewStep({
   planChanged: boolean;
   onRetry: () => void;
 }) {
+  const agtText = useTranslations();
   const previewErrorBox = previewError && (
     <ErrorBox text={previewError.message} onRetry={previewError.retryable && !previewing ? onRetry : undefined} />
   );
   if (!plan) {
     return (
-      previewErrorBox ?? <p className="text-muted-foreground">{previewing ? "Reading the file…" : "Preparing the preview…"}</p>
+      previewErrorBox ?? <p className="text-muted-foreground">{previewing ? agtText("Reading the file…") : agtText("Preparing the preview…")}</p>
     );
   }
 
@@ -1042,15 +1047,14 @@ function PreviewStep({
         >
           <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden />
           <span>
-            Nothing was imported: something on this machine changed since the preview, so the import changed
-            too. The plan below is what it would create now — review it, then import again.
+            {agtText("Nothing was imported: something on this machine changed since the preview, so the import changed too. The plan below is what it would create now — review it, then import again.")}
           </span>
         </div>
       )}
       {previewErrorBox}
       {plan.legacy && (
         <div data-testid="bundle-import-legacy" className="rounded-md bg-info/10 px-3 py-2 text-info">
-          Legacy pipeline file — its Agents are matched by name to the Agents already on this machine.
+          {agtText("Legacy pipeline file — its Agents are matched by name to the Agents already on this machine.")}
         </div>
       )}
       <div
@@ -1059,15 +1063,14 @@ function PreviewStep({
       >
         <ShieldAlert className="mt-px size-3.5 shrink-0" aria-hidden />
         <span>
-          This file is third-party content: its instructions become part of your agents' prompts. Read them
-          before importing.
+          {agtText("This file is third-party content: its instructions become part of your agents' prompts. Read them before importing.")}
         </span>
       </div>
 
       {plan.agents.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            Agents ({plan.agents.length})
+            {agtText("Agents (")}{plan.agents.length})
           </h3>
           {plan.agents.map((agent, i) => (
             <AgentRow
@@ -1085,7 +1088,7 @@ function PreviewStep({
 
       {harnessesWithNotes.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Harnesses</h3>
+          <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{agtText("Harnesses")}</h3>
           {harnessesWithNotes.map((h) => (
             <HarnessRow key={h.id} harness={h} options={options} dispatch={dispatch} />
           ))}
@@ -1095,7 +1098,7 @@ function PreviewStep({
       {plan.pipelines.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            Pipelines ({plan.pipelines.length})
+            {agtText("Pipelines (")}{plan.pipelines.length})
           </h3>
           {plan.pipelines.map((p) => (
             <PipelineRow
@@ -1133,6 +1136,7 @@ function AgentRow({
   autoHarnessId: string | null | undefined;
   dispatch: OptionsDispatch;
 }) {
+  const agtText = useTranslations();
   const choices = harnessChoices(agent, plan);
   const typed = ownOption(options.agentNames, agent.key);
   // No override: the planner's own pick — not the shown plan's binding, which
@@ -1153,7 +1157,7 @@ function AgentRow({
     >
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="space-y-1">
-          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Name</span>
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{agtText("Name")}</span>
           <Input
             data-testid="bundle-import-agent-name"
             // Every row's field reads "Name"; say whose, visible word first.
@@ -1166,7 +1170,7 @@ function AgentRow({
           />
         </label>
         <label className="space-y-1">
-          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Harness</span>
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{agtText("Harness")}</span>
           <Select
             data-testid="bundle-import-agent-harness"
             aria-label={rowFieldLabel("Harness", "Agent", agent.sourceName, position, plan.agents.length)}
@@ -1179,10 +1183,10 @@ function AgentRow({
             }}
             className="h-8 text-xs"
           >
-            {selected === "" && <option value="">Pick a harness…</option>}
+            {selected === "" && <option value="">{agtText("Pick a harness…")}</option>}
             {missing && (
               <option value={selected} disabled>
-                {selected} — not available
+                {selected}{" " + agtText("— not available")}
               </option>
             )}
             {choices.map((h) => (
@@ -1201,20 +1205,20 @@ function AgentRow({
           {agent.mode ? ` · ${agent.mode}` : ""}
         </span>
         <span>
-          · from{" "}
+          {agtText("· from")}{" "}
           <span className="font-mono">
             {from.label && from.label !== from.id ? `${from.label} (${from.id})` : from.id}
           </span>{" "}
           ({from.kind})
         </span>
-        {agent.renamed && typed === undefined && <span>· was "{agent.sourceName}"</span>}
+        {agent.renamed && typed === undefined && <span>{agtText("· was \"")}{agent.sourceName}"</span>}
       </p>
       {agent.skills.length > 0 && (
         <p className="mt-1 text-[11px] text-muted-foreground">
-          Skills: <span className="font-mono">{agent.skills.map((s) => `/${s}`).join(", ")}</span>
+          {agtText("Skills:") + " "}<span className="font-mono">{agent.skills.map((s) => `/${s}`).join(", ")}</span>
         </p>
       )}
-      <Collapsed label="Instructions" text={agent.instructions} testId="bundle-import-agent-instructions" />
+      <Collapsed label={agtText("Instructions")} text={agent.instructions} testId="bundle-import-agent-instructions" />
       <Issues issues={agent.warnings} kind="warning" />
       <Issues issues={agent.errors} kind="blocking" />
     </div>
@@ -1230,6 +1234,7 @@ function HarnessRow({
   options: ImportOptionsState;
   dispatch: OptionsDispatch;
 }) {
+  const agtText = useTranslations();
   const on = options.enableHarnesses.includes(harness.id);
   return (
     <div
@@ -1245,7 +1250,7 @@ function HarnessRow({
         </span>
         {harness.canEnable && (
           <label className="flex shrink-0 items-center gap-2 text-[11px] text-muted-foreground">
-            Enable as part of the import
+            {agtText("Enable as part of the import")}
             <Switch
               data-testid="bundle-import-harness-enable"
               checked={on}
@@ -1253,7 +1258,7 @@ function HarnessRow({
               // Starts with the visible text (WCAG 2.5.3 Label in Name), so
               // "click Enable as part of the import" works for voice users;
               // the harness label tells the rows apart.
-              aria-label={`Enable as part of the import: ${harness.label}`}
+              aria-label={agtText("Enable as part of the import: {arg1}", { arg1: String(harness.label) })}
             />
           </label>
         )}
@@ -1275,11 +1280,12 @@ function PipelineRow({
   options: ImportOptionsState;
   dispatch: OptionsDispatch;
 }) {
+  const agtText = useTranslations();
   const typed = ownOption(options.pipelineNames, String(pipeline.index));
   return (
     <div data-testid="bundle-import-pipeline-row" className="rounded-md border border-border/60 p-2.5">
       <label className="space-y-1">
-        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Name</span>
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{agtText("Name")}</span>
         <Input
           data-testid="bundle-import-pipeline-name"
           aria-label={rowFieldLabel("Name", "Pipeline", pipeline.sourceName, pipeline.index, total)}
@@ -1299,16 +1305,16 @@ function PipelineRow({
             <div className="flex flex-wrap items-center gap-x-1.5 text-[11px]">
               <span className="font-medium">{step.name}</span>
               {step.type === "human" ? (
-                <span className="text-info">→ Human review</span>
+                <span className="text-info">{agtText("→ Human review")}</span>
               ) : (
                 <span className="text-muted-foreground">
                   →{" "}
-                  {step.agentName ?? (step.legacy === "dangling" ? "missing Agent" : "no Agent")}
-                  {step.legacy === "remapped" ? " (matched by name)" : ""}
+                  {step.agentName ?? (step.legacy === "dangling" ? agtText("missing Agent") : agtText("no Agent"))}
+                  {step.legacy === "remapped" ? agtText(" (matched by name)") : ""}
                 </span>
               )}
             </div>
-            <Collapsed label="Step instructions" text={step.instructions} />
+            <Collapsed label={agtText("Step instructions")} text={step.instructions} />
           </li>
         ))}
       </ol>

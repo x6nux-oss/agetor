@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useRef, useState } from "react";
 import { FilePlus, FolderPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -74,6 +75,7 @@ export function ReferencesPicker({
   startingFolder,
   className,
 }: Props) {
+  const agtText = useTranslations();
   const [dragging, setDragging] = useState(false);
   const [picking, setPicking] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -154,7 +156,7 @@ export function ReferencesPicker({
               onClick={() => remove(r.path)}
               data-testid="refs-remove"
               className="-mr-0.5 ml-0.5 rounded-sm p-0.5 text-muted-foreground hover:text-foreground hover:bg-accent/40"
-              title="Remove"
+              title={agtText("Remove")}
             >
               <X className="size-3" />
             </button>
@@ -179,7 +181,7 @@ export function ReferencesPicker({
         className="h-8 gap-1 px-2.5 text-xs"
         onClick={(e) => { e.stopPropagation(); void pick("files"); }}
       >
-        <FilePlus className="size-3.5" aria-hidden /> Files
+        <FilePlus className="size-3.5" aria-hidden />{" " + agtText("Files")}
       </Button>
       <Button
         type="button"
@@ -190,14 +192,14 @@ export function ReferencesPicker({
         className="h-8 gap-1 px-2.5 text-xs"
         onClick={(e) => { e.stopPropagation(); void pick("folder"); }}
       >
-        <FolderPlus className="size-3.5" aria-hidden /> Folder
+        <FolderPlus className="size-3.5" aria-hidden />{" " + agtText("Folder")}
       </Button>
     </div>
   );
 
   const dropOverlay = dragging && (
     <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-md bg-primary/10 text-xs font-medium text-primary">
-      Drop files or folders to attach
+      {agtText("Drop files or folders to attach")}
     </div>
   );
 
@@ -259,7 +261,7 @@ export function ReferencesPicker({
       <div className="mt-1.5 space-y-1">
         {refs.length > 0
           ? chips
-          : <p className="text-3xs text-muted-foreground">No files attached yet.</p>}
+          : <p className="text-3xs text-muted-foreground">{agtText("No files attached yet.")}</p>}
         {/* Plain text, not an InfoTip: this picker renders inside the Git launch dialogs, where a
             portaled tip's Escape would close the dialog and drop the draft (docs/architecture/task-launch-ui.md). */}
         <p className="text-3xs text-muted-foreground">{REFS_HELP}</p>

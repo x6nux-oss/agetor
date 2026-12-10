@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useState } from "react";
 import { Layers, Plus } from "lucide-react";
 import type { HarnessesPayload } from "@/lib/api";
@@ -50,6 +51,7 @@ interface Props {
  * same component in both places.
  */
 export function HarnessesPage(props: Props) {
+  const agtText = useTranslations();
   const { payload, statusByHarness, usage } = props;
   const mirrorRestorable = useMemo(() => new Set(payload.mirrorRestorable ?? []), [payload.mirrorRestorable]);
   const stacks = payload.stacks ?? [];
@@ -97,24 +99,24 @@ export function HarnessesPage(props: Props) {
   return (
     <div className="space-y-4 pt-3 text-sm">
       <div className="flex items-center justify-between gap-2">
-        <label className="text-xs text-muted-foreground">Harnesses</label>
+        <label className="text-xs text-muted-foreground">{agtText("Harnesses")}</label>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={props.onAdd}
             disabled={!props.canAdd}
-            title={props.canAdd ? undefined : "Loading defaults…"}
+            title={props.canAdd ? undefined : agtText("Loading defaults…")}
           >
-            <Plus className="mr-1 size-3.5" /> Add harness
+            <Plus className="mr-1 size-3.5" />{" " + agtText("Add harness")}
           </Button>
           <Button variant="outline" size="sm" onClick={props.onNewStack}>
-            <Layers className="mr-1 size-3.5" /> New stack
+            <Layers className="mr-1 size-3.5" />{" " + agtText("New stack")}
           </Button>
         </div>
       </div>
 
-      <section className="space-y-2" data-testid="harness-stacks-section" aria-label="Account stacks">
+      <section className="space-y-2" data-testid="harness-stacks-section" aria-label={agtText("Account stacks")}>
         {stackGroups.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             No stacks yet. Stack two or more accounts of the same harness: at its limit, a task continues on the
@@ -139,7 +141,7 @@ export function HarnessesPage(props: Props) {
       </section>
 
       <section className="space-y-2">
-        {stackGroups.length > 0 && <p className="text-xs text-muted-foreground">Other accounts</p>}
+        {stackGroups.length > 0 && <p className="text-xs text-muted-foreground">{agtText("Other accounts")}</p>}
         <div className="space-y-1.5">{others.map((h) => renderRow(h, false))}</div>
       </section>
 

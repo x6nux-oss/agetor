@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { createPortal } from "react-dom";
 import { Ban, Bot, Check, ExternalLink, Loader2, Settings2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -36,10 +37,11 @@ export function SubagentHelperList({
   helpers: readonly StepHelper[];
   onOpenTranscript: (task: Task) => void;
 }) {
+  const agtText = useTranslations();
   if (helpers.length === 0) {
     return (
       <p className="text-xs text-muted-foreground" data-testid="subagent-details-none">
-        None launched yet.
+        {agtText("None launched yet.")}
       </p>
     );
   }
@@ -61,8 +63,8 @@ export function SubagentHelperList({
               <span className="block truncate" title={helper.request}>{helper.request}</span>
               <span className="block text-3xs text-muted-foreground">
                 {label}
-                {task && ` · started ${formatClock(task.createdAt)}`}
-                {helper.pendingCount > 0 && <span className="text-warning"> · waiting for your answer</span>}
+                {task && agtText(" · started {arg1}", { arg1: String(formatClock(task.createdAt)) })}
+                {helper.pendingCount > 0 && <span className="text-warning">{" " + agtText("· waiting for your answer")}</span>}
               </span>
               {helper.error && (
                 <span className="line-clamp-3 break-words text-3xs text-danger" data-testid="subagent-details-error">
@@ -80,7 +82,7 @@ export function SubagentHelperList({
                 onClick={() => onOpenTranscript(task)}
               >
                 <ExternalLink className="size-3" aria-hidden />
-                Open transcript
+                {agtText("Open transcript")}
               </Button>
             )}
           </li>
@@ -129,6 +131,7 @@ export function SubagentDetailsDialog({
   /** When set, offers "Edit in Settings" for a persona that still exists. */
   onOpenSettingsAgents?: (profileId?: string) => void;
 }) {
+  const agtText = useTranslations();
   if (!open || !satellite) return null;
 
   const name = profile?.name ?? (profileDeleted ? "Deleted agent" : "Unknown agent");
@@ -147,38 +150,38 @@ export function SubagentDetailsDialog({
               <VisualIcon visual={satellite.visual} />
               <span className="truncate" data-testid="subagent-details-name">{name}</span>
               {profileDeleted && (
-                <span className="text-xs font-normal text-warning" data-testid="subagent-details-deleted">(deleted)</span>
+                <span className="text-xs font-normal text-warning" data-testid="subagent-details-deleted">{agtText("(deleted)")}</span>
               )}
             </div>
             <p className="mt-1 text-[10px] text-muted-foreground" data-testid="subagent-details-status">
               {satelliteStatusText(satellite)}
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={agtText("Close")}>
             <X className="size-4" />
           </Button>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           <dl className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1.5 text-xs">
-            <dt className="text-muted-foreground">Delegated by</dt>
+            <dt className="text-muted-foreground">{agtText("Delegated by")}</dt>
             <dd className="min-w-0">
               <span className="font-medium">{stepName}</span>
-              <span className="text-muted-foreground"> · {cap == null ? "no total limit on subagents" : `at most ${cap} subagent${cap === 1 ? "" : "s"}`}</span>
+              <span className="text-muted-foreground"> · {cap == null ? agtText("no total limit on subagents") : `at most ${cap} subagent${cap === 1 ? "" : "s"}`}</span>
             </dd>
-            <dt className="text-muted-foreground">Harness</dt>
+            <dt className="text-muted-foreground">{agtText("Harness")}</dt>
             <dd className="min-w-0">{harnessLabel ?? "—"}</dd>
-            <dt className="text-muted-foreground">Model</dt>
+            <dt className="text-muted-foreground">{agtText("Model")}</dt>
             <dd className="min-w-0">{profile?.model ? modelDisplayName(harnessKind, profile.model) : "—"}</dd>
-            <dt className="text-muted-foreground">Effort</dt>
-            <dd className="min-w-0">{profile?.effort ?? "default"}</dd>
-            <dt className="text-muted-foreground">Mode</dt>
-            <dd className="min-w-0">{profile?.mode ?? "default"}</dd>
-            <dt className="text-muted-foreground">Instructions</dt>
+            <dt className="text-muted-foreground">{agtText("Effort")}</dt>
+            <dd className="min-w-0">{profile?.effort ?? agtText("default")}</dd>
+            <dt className="text-muted-foreground">{agtText("Mode")}</dt>
+            <dd className="min-w-0">{profile?.mode ?? agtText("default")}</dd>
+            <dt className="text-muted-foreground">{agtText("Instructions")}</dt>
             <dd className="min-w-0 whitespace-pre-wrap" data-testid="subagent-details-instructions">
               {instructions || <span className="text-muted-foreground">—</span>}
             </dd>
-            <dt className="text-muted-foreground">Skills</dt>
+            <dt className="text-muted-foreground">{agtText("Skills")}</dt>
             <dd className="flex min-w-0 flex-wrap gap-1">
               {skills.length === 0 ? (
                 <span className="text-muted-foreground">—</span>
@@ -195,7 +198,7 @@ export function SubagentDetailsDialog({
           {onOpenTranscript && (
             <div className="mt-3">
               <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                Helpers in this execution
+                {agtText("Helpers in this execution")}
               </div>
               <SubagentHelperList helpers={satellite.instances} onOpenTranscript={onOpenTranscript} />
             </div>
@@ -205,7 +208,7 @@ export function SubagentDetailsDialog({
         <footer className="flex items-center justify-end gap-2 border-t border-border/60 p-3">
           {onOpenStep && (
             <Button size="sm" variant="outline" data-testid="subagent-details-open-step" onClick={onOpenStep}>
-              Open step
+              {agtText("Open step")}
             </Button>
           )}
           {onOpenSettingsAgents && profile && !profileDeleted && (
@@ -220,11 +223,11 @@ export function SubagentDetailsDialog({
               }}
             >
               <Settings2 className="size-3.5" aria-hidden />
-              Edit in Settings
+              {agtText("Edit in Settings")}
             </Button>
           )}
           <Button size="sm" data-testid="subagent-details-close" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </footer>
       </div>

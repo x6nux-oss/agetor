@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -36,6 +37,7 @@ function Group({ title, items, tone }: { title: string; items: string[]; tone?: 
  * only the topmost dialog reacts to Escape, so Escape closes this first.
  */
 export function MirrorPreviewDialog({ preview, saving, onCancel, onConfirm }: Props) {
+  const agtText = useTranslations();
   const sections = preview ? previewSections(preview) : [];
   return createPortal(
     <Dialog
@@ -47,7 +49,7 @@ export function MirrorPreviewDialog({ preview, saving, onCancel, onConfirm }: Pr
     >
       {preview && (
         <div data-testid="mirror-preview-dialog">
-          <h2 id={TITLE_ID} className="text-sm font-semibold">Mirror will change backup accounts</h2>
+          <h2 id={TITLE_ID} className="text-sm font-semibold">{agtText("Mirror will change backup accounts")}</h2>
           <p id={DESC_ID} className="mt-1 text-xs text-muted-foreground">
             Saving copies the primary's config onto each backup. Originals are saved first, and Restore pre-stack
             config on the account puts them back.
@@ -56,16 +58,16 @@ export function MirrorPreviewDialog({ preview, saving, onCancel, onConfirm }: Pr
             {sections.map((s) => (
               <section key={s.harnessId} className="space-y-1.5 rounded-md border border-border/60 p-2">
                 <p className="text-xs font-semibold">{s.label}</p>
-                <Group title="Will be overwritten or removed" items={s.overwrites} tone="warning" />
-                <Group title="Backed up first" items={s.backedUp} />
-                <Group title="Kept (edited on this account)" items={s.kept} />
-                <Group title="Warnings" items={s.warnings} tone="warning" />
+                <Group title={agtText("Will be overwritten or removed")} items={s.overwrites} tone="warning" />
+                <Group title={agtText("Backed up first")} items={s.backedUp} />
+                <Group title={agtText("Kept (edited on this account)")} items={s.kept} />
+                <Group title={agtText("Warnings")} items={s.warnings} tone="warning" />
               </section>
             ))}
           </div>
           <div className="mt-4 flex justify-end gap-2">
-            <Button variant="outline" onClick={onCancel} disabled={saving}>Cancel</Button>
-            <Button onClick={onConfirm} disabled={saving}>{saving ? "Saving…" : "Save and mirror"}</Button>
+            <Button variant="outline" onClick={onCancel} disabled={saving}>{agtText("Cancel")}</Button>
+            <Button onClick={onConfirm} disabled={saving}>{saving ? agtText("Saving…") : "Save and mirror"}</Button>
           </div>
         </div>
       )}

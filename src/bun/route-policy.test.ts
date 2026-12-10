@@ -230,6 +230,7 @@ const DESKTOP_ONLY = [
   "POST /refs/pick",
   "POST /reveal-path",
   "POST /screenshots",
+  "POST /ssh-workspace",
   "POST /tasks/:id/open-tmux",
   "POST /tasks/:id/terminals",
   "POST /terminals/:id/ws-ticket",

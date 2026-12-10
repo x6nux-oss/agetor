@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { api } from "@/lib/api";
@@ -110,6 +111,7 @@ const GITLAB_TOKENS_URL = "https://gitlab.com/-/user_settings/personal_access_to
  * headings/intro sentences and layout.
  */
 export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const agtText = useTranslations();
   return (
     <Dialog
       open={open}
@@ -120,9 +122,9 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
     >
       <div className="flex items-center justify-between border-b border-border/60 pb-3">
         <h2 id="github-setup-dialog-title" className="text-base font-semibold">
-          Connect Agetor to a git host
+          {agtText("Connect Agetor to a git host")}
         </h2>
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={agtText("Close")}>
           <X className="size-4" />
         </Button>
       </div>
@@ -130,16 +132,11 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
       <div className="max-h-[70vh] space-y-5 overflow-y-auto pt-3 text-sm">
         <section className="space-y-1">
           <p id="github-setup-dialog-desc" className="text-[11px] leading-snug text-muted-foreground">
-            Agetor talks to GitHub, GitLab, and Bitbucket using a token or credential that you
-            create and paste into the Git host tokens Settings section. For GitHub, the
-            integration covers pull requests, issues, reviews, checks, Actions, releases,
-            Projects, Discussions, and notifications — how much of that works depends on which
-            permissions the token you save actually has. Set up whichever host(s) apply to you
-            below.
+            {agtText("Agetor talks to GitHub, GitLab, and Bitbucket using a token or credential that you create and paste into the Git host tokens Settings section. For GitHub, the integration covers pull requests, issues, reviews, checks, Actions, releases, Projects, Discussions, and notifications — how much of that works depends on which permissions the token you save actually has. Set up whichever host(s) apply to you below.")}
           </p>
         </section>
 
-        <GuideSection heading="GitHub: how Agetor finds a token">
+        <GuideSection heading={agtText("GitHub: how Agetor finds a token")}>
           <StepList steps={AUTH_RESOLUTION_STEPS} />
           <p className="text-[11px] leading-snug text-muted-foreground">
             Bitbucket and GitLab resolve the same way minus the CLI-login step: Bitbucket tries a
@@ -151,7 +148,7 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
           </p>
         </GuideSection>
 
-        <GuideSection heading="GitHub — recommended: classic token (full access)">
+        <GuideSection heading={agtText("GitHub — recommended: classic token (full access)")}>
           <StepList steps={CLASSIC_CREATE_STEPS} />
           <div className="space-y-1.5">
             {CLASSIC_SCOPES.map((row) => (
@@ -163,12 +160,12 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
           </div>
           <div className="flex justify-end">
             <Button size="sm" variant="outline" onClick={() => void api.openExternal(GITHUB_URLS.classicTokens)}>
-              Open GitHub → Tokens (classic)
+              {agtText("Open GitHub → Tokens (classic)")}
             </Button>
           </div>
         </GuideSection>
 
-        <GuideSection heading="GitHub — alternative: fine-grained token (least privilege)">
+        <GuideSection heading={agtText("GitHub — alternative: fine-grained token (least privilege)")}>
           <StepList steps={FINE_GRAINED_CREATE_STEPS} />
           <div className="space-y-1.5">
             {FINE_GRAINED_PERMISSIONS.map((row) => (
@@ -183,7 +180,7 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
           </div>
           <div className="space-y-1 rounded-md border border-border/60 px-3 py-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-warning">
-              Not available with fine-grained tokens
+              {agtText("Not available with fine-grained tokens")}
             </p>
             <ul className="list-disc space-y-1 pl-4 text-[11px] leading-snug text-muted-foreground">
               {FINE_GRAINED_LIMITATIONS.map((item) => (
@@ -197,12 +194,12 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
               variant="outline"
               onClick={() => void api.openExternal(GITHUB_URLS.fineGrainedTokens)}
             >
-              Open GitHub → Fine-grained tokens
+              {agtText("Open GitHub → Fine-grained tokens")}
             </Button>
           </div>
         </GuideSection>
 
-        <GuideSection heading="GitHub — working with organizations">
+        <GuideSection heading={agtText("GitHub — working with organizations")}>
           <ul className="list-disc space-y-1 pl-4 text-[11px] leading-snug text-muted-foreground">
             {ORG_CAVEATS.map((item) => (
               <li key={item}>{item}</li>
@@ -210,11 +207,11 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
           </ul>
         </GuideSection>
 
-        <GuideSection heading="GitHub — multiple accounts">
+        <GuideSection heading={agtText("GitHub — multiple accounts")}>
           <p className="text-[11px] leading-snug text-muted-foreground">{MULTI_ACCOUNT_NOTE}</p>
         </GuideSection>
 
-        <GuideSection heading="Bitbucket: Atlassian API token">
+        <GuideSection heading={agtText("Bitbucket: Atlassian API token")}>
           <StepList steps={BITBUCKET_CREATE_STEPS} />
           <div className="space-y-1.5">
             {BITBUCKET_SCOPES.map((row) => (
@@ -230,12 +227,12 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
               variant="outline"
               onClick={() => void api.openExternal(BITBUCKET_TOKENS_URL)}
             >
-              Open Atlassian → API tokens
+              {agtText("Open Atlassian → API tokens")}
             </Button>
           </div>
         </GuideSection>
 
-        <GuideSection heading="GitLab: personal access token">
+        <GuideSection heading={agtText("GitLab: personal access token")}>
           <StepList steps={GITLAB_CREATE_STEPS} />
           <div className="flex justify-end">
             <Button
@@ -243,17 +240,14 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
               variant="outline"
               onClick={() => void api.openExternal(GITLAB_TOKENS_URL)}
             >
-              Open GitLab → Access tokens
+              {agtText("Open GitLab → Access tokens")}
             </Button>
           </div>
         </GuideSection>
 
-        <GuideSection heading="Save the credential in Agetor">
+        <GuideSection heading={agtText("Save the credential in Agetor")}>
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Back in this Settings section, paste the host (github.com, gitlab.com,
-            bitbucket.org, or your ssh alias host), an optional label, and the token — or, for
-            Bitbucket, the <code className="font-mono">email:api_token</code> string — into the
-            fields below, then click Save token.
+            {agtText("Back in this Settings section, paste the host (github.com, gitlab.com, bitbucket.org, or your ssh alias host), an optional label, and the token — or, for Bitbucket, the") + " "}<code className="font-mono">email:api_token</code>{" " + agtText("string — into the fields below, then click Save token.")}
           </p>
           <div className="flex justify-end">
             <Button
@@ -262,7 +256,7 @@ export function GitHubSetupDialog({ open, onClose }: { open: boolean; onClose: (
               className="h-auto p-0"
               onClick={() => void api.openExternal(GITHUB_URLS.tokenDocs)}
             >
-              GitHub's token documentation
+              {agtText("GitHub's token documentation")}
             </Button>
           </div>
         </GuideSection>

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { memo, useEffect, useRef, useState } from "react";
 import {
   BaseEdge,
@@ -48,6 +49,7 @@ function StepEdgeImpl({
   data,
   selected,
 }: EdgeProps<StepFlowEdgeType>) {
+  const agtText = useTranslations();
   const [edgePath, labelX, labelY] = getBezierPath({
     sourceX,
     sourceY,
@@ -147,7 +149,7 @@ function StepEdgeImpl({
               <button
                 type="button"
                 data-testid="pipeline-step-edge-delete"
-                title="Remove connection"
+                title={agtText("Remove connection")}
                 onClick={() => data.onDelete?.(id)}
                 className="rounded-full p-0.5 hover:bg-accent hover:text-foreground"
               >

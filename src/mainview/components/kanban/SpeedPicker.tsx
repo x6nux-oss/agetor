@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SPEED_OPTIONS, speedLabel } from "../../../shared/speed.ts";
 import type { Speed } from "../../../shared/types.ts";
@@ -50,6 +51,7 @@ export function SpeedPicker({
   /** `xs` for a dense row (RunPanel's task details); the launch forms keep the default. */
   size?: "default" | "sm" | "xs";
 }) {
+  const agtText = useTranslations();
   if (!showsSpeedPicker(options, value)) return null;
   const offered = options.includes(value);
   const hintFor = (id: Speed) => SPEED_OPTIONS.find((o) => o.id === id)?.hint;
@@ -72,7 +74,7 @@ export function SpeedPicker({
   const group = (
     <div data-testid={testId} data-value={value}>
       <SegmentedControl
-        aria-label="Speed"
+        aria-label={agtText("Speed")}
         size={size}
         value={value}
         onChange={(v) => {

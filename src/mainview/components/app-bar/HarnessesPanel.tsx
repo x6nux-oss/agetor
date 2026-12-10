@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export function HarnessesPanelBody({
   onOpenStackHistory,
   onOpenFailoverTask,
 }: HarnessesPanelBodyProps) {
+  const agtText = useTranslations();
   // Every navigating action closes the panel first (focus is not restored: the
   // thing it opens takes focus).
   const closeThen = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
@@ -44,9 +46,9 @@ export function HarnessesPanelBody({
     <>
       {empty && (
         <div className="space-y-2 px-3 py-4 text-sm">
-          <p className="text-muted-foreground">No harnesses enabled</p>
+          <p className="text-muted-foreground">{agtText("No harnesses enabled")}</p>
           <Button type="button" variant="outline" size="sm" onClick={manage}>
-            Open Settings → Harnesses
+            {agtText("Open Settings → Harnesses")}
           </Button>
         </div>
       )}
@@ -62,8 +64,8 @@ export function HarnessesPanelBody({
         />
       ))}
       {model.otherFailoverTasks.length > 0 && (
-        <section aria-label="Other failover activity" className="border-t border-border/60 px-1 py-2">
-          <h3 className="px-2 pb-1 text-xs font-semibold text-muted-foreground">Other failover activity</h3>
+        <section aria-label={agtText("Other failover activity")} className="border-t border-border/60 px-1 py-2">
+          <h3 className="px-2 pb-1 text-xs font-semibold text-muted-foreground">{agtText("Other failover activity")}</h3>
           {model.otherFailoverTasks.map((t) => (
             <FailoverTaskRow key={t.taskId} task={t} onOpen={openTask} />
           ))}
@@ -71,11 +73,11 @@ export function HarnessesPanelBody({
       )}
       {model.accounts.length > 0 && (
         <section
-          aria-label={model.stacks.length > 0 ? "Other accounts" : "Accounts"}
+          aria-label={model.stacks.length > 0 ? agtText("Other accounts") : agtText("Accounts")}
           className={model.stacks.length > 0 ? "border-t border-border/60" : undefined}
         >
           {model.stacks.length > 0 && (
-            <h3 className="px-3 pb-0 pt-2 text-xs font-semibold text-muted-foreground">Other accounts</h3>
+            <h3 className="px-3 pb-0 pt-2 text-xs font-semibold text-muted-foreground">{agtText("Other accounts")}</h3>
           )}
           <div className="divide-y divide-border/60">
             {model.accounts.map((a) => (
@@ -146,6 +148,7 @@ export function askInOrder(tail: Promise<void>, ids: readonly string[], ask: (id
  * poller's floor is not fetched again.
  */
 export function HarnessesPanel({ open, anchor, panelId, onClose, ...body }: HarnessesPanelProps) {
+  const agtText = useTranslations();
   const panelRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const onCloseRef = useRef(onClose);
@@ -227,7 +230,7 @@ export function HarnessesPanel({ open, anchor, panelId, onClose, ...body }: Harn
       ref={panelRef}
       id={panelId}
       role="dialog"
-      aria-label="Harnesses"
+      aria-label={agtText("Harnesses")}
       data-testid="harnesses-panel"
       data-popover-open=""
       data-popover-keys="escape-only"

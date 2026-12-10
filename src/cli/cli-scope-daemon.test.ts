@@ -323,6 +323,7 @@ const ROWS: Record<ClientMethod, Row> = {
     },
   },
   getRuns: { expect: [200], why: "run history of the started task", call: () => client.getRuns(fx.taskId) },
+  latestSshWorkspaceEvents: { expect: [200], why: "SSH workspace log window", call: () => client.latestSshWorkspaceEvents(fx.taskId) },
   rebuildEvents: {
     expect: [200],
     why: "JSONL rebuild; the fake run has no transcript, the route says so in `reason`",

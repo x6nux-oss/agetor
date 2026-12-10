@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useId, useMemo, useState } from "react";
 import { ChevronRight, GitBranch, SlidersHorizontal } from "lucide-react";
 import { api, type BranchNamingConfig } from "@/lib/api";
@@ -284,21 +285,22 @@ export function WorktreeOptions(props: Props) {
 /** The PR-conflicts variant (see {@link WorktreeOptions}). Ids are per instance: the
  *  New Task panel is always mounted next to an open dialog, so a fixed id would collide. */
 function LockedWorktreeOptions({ branch, projectPath }: { branch: string; projectPath?: string }) {
+  const agtText = useTranslations();
   const uid = useId();
   return (
     <div data-testid="worktree-options-locked" className="space-y-3">
       <Field controlId={`${uid}-projects`}>
-        <FieldLabel>Projects</FieldLabel>
+        <FieldLabel>{agtText("Projects")}</FieldLabel>
         <SelectProjectsButton
           id={`${uid}-projects`}
-          label={projectPath ? projectDisplayName(projectPath) : "Project"}
+          label={projectPath ? projectDisplayName(projectPath) : agtText("Project")}
           onClick={() => {}}
           locked
         />
       </Field>
 
       <Field controlId={`${uid}-branch`}>
-        <FieldLabel>Branch</FieldLabel>
+        <FieldLabel>{agtText("Branch")}</FieldLabel>
         <Input
           id={`${uid}-branch`}
           data-testid="locked-branch"
@@ -307,14 +309,14 @@ function LockedWorktreeOptions({ branch, projectPath }: { branch: string; projec
           aria-describedby={fieldDescriptionId(`${uid}-branch`)}
           className="font-mono text-xs"
         />
-        <FieldDescription>PR head branch — checked out as-is.</FieldDescription>
+        <FieldDescription>{agtText("PR head branch — checked out as-is.")}</FieldDescription>
       </Field>
 
       <IsolateRow
         checked
         disabled
         onChange={() => {}}
-        title="Always isolated — the PR's head branch is checked out in its own worktree, so your checkout stays clean."
+        title={agtText("Always isolated — the PR's head branch is checked out in its own worktree, so your checkout stays clean.")}
         note={null}
       />
     </div>
@@ -335,13 +337,14 @@ function IsolateRow({
   title: string;
   note: string | null;
 }) {
+  const agtText = useTranslations();
   const id = `${useId()}-isolate`;
   return (
     <Field controlId={id} className="space-y-1">
       <div className="flex min-h-9 items-center justify-between gap-3 rounded-md border border-input bg-background px-3" title={title}>
         <FieldLabel className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-sm font-normal text-foreground">
           <GitBranch className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <span>Isolate (worktree)</span>
+          <span>{agtText("Isolate (worktree)")}</span>
         </FieldLabel>
         <Switch
           id={id}
@@ -364,6 +367,7 @@ function LiveWorktreeOptions({
   lockedPath,
   renderBranchName,
 }: Extract<Props, { state: WorktreeOptionsState }>) {
+  const agtText = useTranslations();
   const [selectOpen, setSelectOpen] = useState(false);
   const uid = useId();
   const {
@@ -394,7 +398,7 @@ function LiveWorktreeOptions({
 
   const branchNameField = effectiveIsolate ? (
     <Field controlId={`${uid}-branch-name`}>
-      <FieldLabel>Branch name</FieldLabel>
+      <FieldLabel>{agtText("Branch name")}</FieldLabel>
       <div className="relative">
         <Input
           id={`${uid}-branch-name`}
@@ -413,7 +417,7 @@ function LiveWorktreeOptions({
             "pr-10 font-mono text-xs",
             !branchValidation.ok && "border-danger focus-visible:ring-danger",
           )}
-          title="Git branch the worktree will use. Live-resolved from this project's nomenclature (title, type, project name); edit to override, or use the settings button to change the pattern."
+          title={agtText("Git branch the worktree will use. Live-resolved from this project's nomenclature (title, type, project name); edit to override, or use the settings button to change the pattern.")}
         />
         <Button
           type="button"
@@ -421,8 +425,8 @@ function LiveWorktreeOptions({
           size="sm"
           onClick={() => setBranchSettingsOpen(true)}
           disabled={!workdir.trim()}
-          title="Branch naming settings for this project"
-          aria-label="Configure branch naming"
+          title={agtText("Branch naming settings for this project")}
+          aria-label={agtText("Configure branch naming")}
           className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 px-0 text-muted-foreground"
         >
           <SlidersHorizontal className="size-3.5" aria-hidden />
@@ -443,12 +447,12 @@ function LiveWorktreeOptions({
           onClick={() => setBranchDirty(false)}
           className="h-8 px-2 text-muted-foreground"
         >
-          Reset to pattern
+          {agtText("Reset to pattern")}
         </Button>
       )}
       {repos.length > 1 ? (
         <FieldDescription>
-          This name is used in every project, with a `-N` fallback where it is already taken.
+          {agtText("This name is used in every project, with a `-N` fallback where it is already taken.")}
         </FieldDescription>
       ) : null}
     </Field>
@@ -457,7 +461,7 @@ function LiveWorktreeOptions({
   return (
     <div data-testid="worktree-options" className="space-y-3">
       <Field controlId={`${uid}-projects`}>
-        <FieldLabel>Projects</FieldLabel>
+        <FieldLabel>{agtText("Projects")}</FieldLabel>
         <SelectProjectsButton
           id={`${uid}-projects`}
           label={projectSelectionLabel(repos)}
@@ -475,7 +479,7 @@ function LiveWorktreeOptions({
 
       {repos.length === 0 ? (
         <p data-testid="select-projects-empty" className="text-2xs text-muted-foreground">
-          Select a project to choose its branch and worktree options.
+          {agtText("Select a project to choose its branch and worktree options.")}
         </p>
       ) : (
         // Read-only summary of what the dialog saved: one line per project
@@ -486,7 +490,7 @@ function LiveWorktreeOptions({
           type="button"
           data-testid="selected-branches"
           onClick={() => setSelectOpen(true)}
-          title="Change the branch for each project in Select projects"
+          title={agtText("Change the branch for each project in Select projects")}
           className="group flex w-full items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="min-w-0 flex-1 space-y-1">
@@ -495,17 +499,17 @@ function LiveWorktreeOptions({
               return (
                 <span key={repo.path} data-testid={`branch-row-${names[i]}`} className="flex min-w-0 items-center gap-2 text-xs">
                   <span className="min-w-0 flex-1 truncate text-muted-foreground" title={repo.path}>
-                    {`Branch · ${labels[i]}`}
+                    {agtText("Branch · {arg1}", { arg1: String(labels[i]) })}
                   </span>
                   <span
                     className={cn(
                       "flex min-w-0 max-w-[60%] shrink-0 items-center gap-1 font-mono",
                       !ref && "text-muted-foreground",
                     )}
-                    title={ref ?? "The project's current branch when the task starts"}
+                    title={ref ?? agtText("The project's current branch when the task starts")}
                   >
                     <GitBranch className="size-3 shrink-0" aria-hidden />
-                    <span className="truncate">{ref ?? "current branch"}</span>
+                    <span className="truncate">{ref ?? agtText("current branch")}</span>
                   </span>
                 </span>
               );

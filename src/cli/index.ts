@@ -6,6 +6,7 @@ import { ensureCore } from "./daemon/supervisor.ts";
 import { AgetorClient } from "./api-client.ts";
 import { cmdDaemon } from "./commands/daemon.ts";
 import { COMPANION_ENABLED } from "../shared/build-flags.ts";
+import { cmdSsh } from "./commands/ssh.ts";
 import { cmdRemote } from "./commands/remote.ts";
 import { cmdLs } from "./commands/ls.ts";
 import { cmdShow } from "./commands/show.ts";
@@ -63,6 +64,7 @@ Commands:
   info                show the connected core's version
   daemon <sub>        start | stop | status | background of the Agetor core
                       (background status|off: keep Agetor running in the background)
+  ssh <host>          run the CLI against the remote host’s core and code
   remote <sub>        ${COMPANION_ENABLED ? "status | off | devices | revoke <device> | revoke-all --yes | log [--limit N]\n                      (remote access for the Companion app; only the app turns it on or pairs a phone)" : "status | off — remote access (preview; only the app turns it on)"}
   switch-account <id> [--cancel]  move a stacked task to its next account (a live run: at the end of the turn)
   harness <sub>       list | add | edit | enable | disable | rm | stack | cooldown | restore | shell agent harnesses
@@ -124,6 +126,18 @@ function parseArgs(argv: string[]): Parsed {
 
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
+
+  if (argv.length === 1 && argv[0] === "__ssh-workspace") {
+    const { serveSshWorkspace } = await import("./commands/ssh-workspace.ts");
+    return serveSshWorkspace();
+  }
+
+  // SSH owns its arguments end-to-end so local flags never steal remote
+  // flags or message text (e.g. a remote --data-dir or --version).
+  if (argv[0] === "ssh") {
+    if (argv[1] === "--help" || argv[1] === "-h") return out(helpFor("ssh", undefined)!);
+    return cmdSsh(argv.slice(1));
+  }
 
   // Hidden internal subcommand: boot the headless daemon in-process. Lazily
   // imported so every client command stays free of the server stack / sqlite.

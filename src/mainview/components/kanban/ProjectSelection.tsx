@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useState } from "react";
 import { ChevronDown, FolderOpen, Lock } from "lucide-react";
 import { api } from "@/lib/api";
@@ -86,6 +87,7 @@ interface ButtonProps {
  * project's name, disabled, with a lock icon.
  */
 export function SelectProjectsButton({ label, onClick, locked = false, disabled = false, className, id, "aria-describedby": describedBy }: ButtonProps) {
+  const agtText = useTranslations();
   return (
     <button
       type="button"
@@ -97,8 +99,8 @@ export function SelectProjectsButton({ label, onClick, locked = false, disabled 
       aria-haspopup={locked ? undefined : "dialog"}
       title={
         locked
-          ? "The PR's repository is fixed for this task."
-          : "Pick one or more projects and the branch each one starts from (with Pull and Fetch)."
+          ? agtText("The PR's repository is fixed for this task.")
+          : agtText("Pick one or more projects and the branch each one starts from (with Pull and Fetch).")
       }
       className={cn(
         "flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background px-3 py-1 text-left text-sm shadow-sm",

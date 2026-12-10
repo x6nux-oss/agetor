@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, type BranchNamingConfig } from "@/lib/api";
@@ -42,6 +43,7 @@ const EXAMPLE_TITLE = "Add login page";
  * from the config icon button inside the New Task form's branch-name field.
  */
 export function BranchNamingDialog({ open, onClose, projectPath, projectName, activeTaskType, onSaved }: Props) {
+  const agtText = useTranslations();
   const [config, setConfig] = useState<BranchNamingConfig>(DEFAULT_BRANCH_CONFIG);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -78,7 +80,7 @@ export function BranchNamingDialog({ open, onClose, projectPath, projectName, ac
     setSaving(true);
     try {
       await api.setProjectBranchConfig(projectPath, config);
-      toast.success("Branch naming saved");
+      toast.success(agtText("Branch naming saved"));
       onSaved(config);
       onClose();
     } catch (e) {
@@ -100,10 +102,10 @@ export function BranchNamingDialog({ open, onClose, projectPath, projectName, ac
     >
       <DialogHeader>
         <div className="min-w-0">
-          <DialogTitle id="branch-naming-title">Branch naming</DialogTitle>
+          <DialogTitle id="branch-naming-title">{agtText("Branch naming")}</DialogTitle>
           <DialogDescription>
             <span className="block truncate" title={projectPath}>
-              {projectName || projectPath || "No project selected"}
+              {projectName || projectPath || agtText("No project selected")}
             </span>
           </DialogDescription>
         </div>
@@ -112,8 +114,7 @@ export function BranchNamingDialog({ open, onClose, projectPath, projectName, ac
 
       <DialogBody className="space-y-4 text-sm">
         <p className="text-xs text-muted-foreground">
-          When a task runs isolated, agetor creates a git branch named from these
-          rules. The prefix is chosen by the task&apos;s type.
+          {agtText("When a task runs isolated, agetor creates a git branch named from these rules. The prefix is chosen by the task's type.")}
         </p>
 
         <section className="space-y-2.5">
@@ -150,7 +151,7 @@ export function BranchNamingDialog({ open, onClose, projectPath, projectName, ac
                     className="font-mono text-xs"
                   />
                   <p className="text-3xs text-muted-foreground">
-                    pattern{" "}
+                    {agtText("pattern")}{" "}
                     <span className="font-mono text-foreground/70">
                       {pattern}
                     </span>
@@ -171,9 +172,9 @@ export function BranchNamingDialog({ open, onClose, projectPath, projectName, ac
 
         <label className="flex items-center justify-between gap-3">
           <span className="min-w-0">
-            <span className="text-xs">Include card name in the branch</span>
+            <span className="text-xs">{agtText("Include card name in the branch")}</span>
             <span className="block text-3xs text-muted-foreground">
-              Off &rarr; branch body is a short unique id instead of the title slug.
+              {agtText("Off → branch body is a short unique id instead of the title slug.")}
             </span>
           </span>
           <Switch
@@ -183,7 +184,7 @@ export function BranchNamingDialog({ open, onClose, projectPath, projectName, ac
         </label>
 
         <p className="text-3xs text-muted-foreground">
-          Tags are replaced when the task is created:{" "}
+          {agtText("Tags are replaced when the task is created:")}{" "}
           {BRANCH_TEMPLATE_TAGS.map(({ tag, description }, i) => (
             <span key={tag}>
               <span className="font-mono">{tag}</span> {description}
@@ -199,9 +200,9 @@ export function BranchNamingDialog({ open, onClose, projectPath, projectName, ac
       </DialogBody>
 
       <DialogFooter>
-        <Button variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button variant="ghost" onClick={onClose}>{agtText("Cancel")}</Button>
         <Button onClick={() => void save()} disabled={loading || saving || !validation.ok}>
-          {saving ? "Saving…" : "Save"}
+          {saving ? agtText("Saving…") : agtText("Save")}
         </Button>
       </DialogFooter>
     </Dialog>

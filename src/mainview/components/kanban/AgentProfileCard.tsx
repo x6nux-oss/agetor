@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { agentProfileSummary } from "../../../shared/agent-profile.ts";
@@ -56,6 +57,7 @@ interface AgentProfileCardProps {
  * CLAUDE.md's UI conventions.
  */
 export function AgentProfileCard({ profile, harnesses, variant, deleted, className }: AgentProfileCardProps) {
+  const agtText = useTranslations();
   const { kind, label, disabled: harnessDisabled } = resolveHarnessDisplay(profile, harnesses);
   const summary = agentProfileSummary({
     harnessLabel: label,
@@ -66,7 +68,7 @@ export function AgentProfileCard({ profile, harnesses, variant, deleted, classNa
 
   const deletedMarker = deleted && (
     <span className="text-warning" data-testid="agent-profile-card-deleted">
-      (deleted)
+      {agtText("(deleted)")}
     </span>
   );
 
@@ -94,7 +96,7 @@ export function AgentProfileCard({ profile, harnesses, variant, deleted, classNa
   const overflow = profile.skills.length - shownSkills.length;
   const harnessDisabledMarker = harnessDisabled && (
     <span className="text-warning" data-testid="agent-profile-card-harness-disabled">
-      (harness disabled)
+      {agtText("(harness disabled)")}
     </span>
   );
 

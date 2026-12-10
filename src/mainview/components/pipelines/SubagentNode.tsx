@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { Bot, Check, Loader2, X } from "lucide-react";
@@ -38,6 +39,7 @@ const VISUAL_TITLES: Record<SatelliteVisualState, string> = {
 };
 
 function SubagentNodeImpl({ data }: NodeProps<SubagentFlowNode>) {
+  const agtText = useTranslations();
   const { stepId, profileId, visual = "idle", instanceCount = 0, pendingCount = 0 } = data;
   const { resolveProfile, harnesses } = usePipelineCanvasContext();
   const { profile, profileDeleted } = resolveProfile(profileId);
@@ -76,11 +78,11 @@ function SubagentNodeImpl({ data }: NodeProps<SubagentFlowNode>) {
       />
       <span className="flex size-4 shrink-0 items-center justify-center">
         {visual === "working" ? (
-          <Loader2 className="size-3.5 animate-spin text-info" aria-label="Working" />
+          <Loader2 className="size-3.5 animate-spin text-info" aria-label={agtText("Working")} />
         ) : visual === "done" ? (
-          <Check className="size-3.5 text-success" aria-label="Finished" />
+          <Check className="size-3.5 text-success" aria-label={agtText("Finished")} />
         ) : visual === "failed" ? (
-          <X className="size-3.5 text-danger" aria-label="Failed" />
+          <X className="size-3.5 text-danger" aria-label={agtText("Failed")} />
         ) : (
           <Bot className="size-3.5" aria-hidden />
         )}
@@ -100,7 +102,7 @@ function SubagentNodeImpl({ data }: NodeProps<SubagentFlowNode>) {
         <span
           data-testid="pipeline-subagent-count"
           className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground"
-          title={`${instanceCount} helpers launched for this persona`}
+          title={agtText("{arg1} helpers launched for this persona", { arg1: String(instanceCount) })}
         >
           ×{instanceCount}
         </span>

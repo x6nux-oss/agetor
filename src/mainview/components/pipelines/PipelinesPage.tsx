@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Copy, Download, Pencil, Plus, Trash2, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ interface PipelinesPageProps {
  * whole page is a drop zone for a .json bundle.
  */
 export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPageProps) {
+  const agtText = useTranslations();
   const { pipelines, loading, error, refresh } = usePipelines();
   const confirm = useConfirm();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -100,15 +102,15 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
       <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-2.5">
         <Button type="button" variant="ghost" size="sm" data-testid="pipelines-back" onClick={onBack} className="gap-1.5">
           <ArrowLeft className="size-4" aria-hidden />
-          Back
+          {agtText("Back")}
         </Button>
         <h1 className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold">
           <Workflow className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          Pipelines
+          {agtText("Pipelines")}
         </h1>
         <Button type="button" size="sm" data-testid="pipelines-new" onClick={() => onOpenEditor(null)} className="gap-1.5">
           <Plus className="size-4" aria-hidden />
-          New pipeline
+          {agtText("New pipeline")}
         </Button>
       </div>
 
@@ -134,14 +136,14 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
         </div>
 
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading pipelines…</p>
+          <p className="text-sm text-muted-foreground">{agtText("Loading pipelines…")}</p>
         ) : pipelines.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-16 text-center">
             <Workflow className="size-6 text-muted-foreground" aria-hidden />
-            <p className="text-sm text-muted-foreground">No pipelines yet.</p>
+            <p className="text-sm text-muted-foreground">{agtText("No pipelines yet.")}</p>
             <Button type="button" size="sm" onClick={() => onOpenEditor(null)} className="gap-1.5">
               <Plus className="size-4" aria-hidden />
-              Create your first pipeline
+              {agtText("Create your first pipeline")}
             </Button>
           </div>
         ) : (
@@ -159,7 +161,7 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
                   className="mt-1 size-3.5 shrink-0 accent-primary"
                   checked={bundle.isSelected(pipeline.id)}
                   onChange={() => bundle.toggle(pipeline.id)}
-                  aria-label={`Select ${pipeline.name}`}
+                  aria-label={agtText("Select {arg1}", { arg1: String(pipeline.name) })}
                 />
                 <div className="min-w-0 flex-1">
                   <button
@@ -174,8 +176,8 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
                     <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{pipeline.description}</p>
                   )}
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {pipeline.graph.steps.length} step{pipeline.graph.steps.length === 1 ? "" : "s"} · Used by{" "}
-                    {pipeline.taskCount ?? 0} task{(pipeline.taskCount ?? 0) === 1 ? "" : "s"}
+                    {pipeline.graph.steps.length}{" " + agtText("step")}{pipeline.graph.steps.length === 1 ? "" : "s"}{" " + agtText("· Used by")}{" "}
+                    {pipeline.taskCount ?? 0}{" " + agtText("task")}{(pipeline.taskCount ?? 0) === 1 ? "" : "s"}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -183,8 +185,8 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
                     type="button"
                     variant="ghost"
                     size="icon"
-                    title="Export"
-                    aria-label={`Export ${pipeline.name}`}
+                    title={agtText("Export")}
+                    aria-label={agtText("Export {arg1}", { arg1: String(pipeline.name) })}
                     data-testid="bundle-row-export"
                     onClick={() => bundle.exportOne(pipeline.id)}
                     className="size-8"
@@ -195,7 +197,7 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
                     type="button"
                     variant="ghost"
                     size="icon"
-                    title="Edit"
+                    title={agtText("Edit")}
                     data-testid="pipelines-edit"
                     disabled={busyId === pipeline.id}
                     onClick={() => onOpenEditor(pipeline.id)}
@@ -207,7 +209,7 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
                     type="button"
                     variant="ghost"
                     size="icon"
-                    title="Duplicate"
+                    title={agtText("Duplicate")}
                     data-testid="pipelines-duplicate"
                     disabled={busyId === pipeline.id}
                     onClick={() => void handleDuplicate(pipeline)}
@@ -219,7 +221,7 @@ export function PipelinesPage({ onOpenEditor, onBack, onImported }: PipelinesPag
                     type="button"
                     variant="ghost"
                     size="icon"
-                    title="Delete"
+                    title={agtText("Delete")}
                     data-testid="pipelines-delete"
                     disabled={busyId === pipeline.id}
                     onClick={() => void handleDelete(pipeline)}

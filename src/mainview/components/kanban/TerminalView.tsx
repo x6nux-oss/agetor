@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
@@ -351,6 +352,7 @@ export function TerminalView({
    *  override it until the tab changes again. */
   activeRepo?: string | null;
 }) {
+  const agtText = useTranslations();
   const multiRepo = repositories !== undefined;
   const [tabs, setTabs] = useState<TerminalTab[]>([]);
   // `null` = the task workspace root, where the agent runs and every
@@ -436,7 +438,7 @@ export function TerminalView({
               <button
                 type="button"
                 className="rounded p-0.5 opacity-60 hover:bg-destructive/20 hover:opacity-100"
-                title="Close terminal"
+                title={agtText("Close terminal")}
                 onClick={() => void closeTab(t.id)}
               >
                 <X className="size-3" />
@@ -447,13 +449,13 @@ export function TerminalView({
         {multiRepo && (
           <select
             data-testid="terminal-repo-select"
-            aria-label="Working directory for new terminals"
-            title="Where the next terminal starts"
+            aria-label={agtText("Working directory for new terminals")}
+            title={agtText("Where the next terminal starts")}
             value={repo ?? ""}
             onChange={(e) => setRepo(e.target.value || null)}
             className="h-6 max-w-[9rem] shrink-0 appearance-none rounded border border-border/60 bg-transparent px-1 text-[11px] text-muted-foreground hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="">Workspace</option>
+            <option value="">{agtText("Workspace")}</option>
             {repositories!.map((name) => (
               <option key={name} value={name}>{name}</option>
             ))}
@@ -462,7 +464,7 @@ export function TerminalView({
         <button
           type="button"
           className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-accent/40 disabled:opacity-50"
-          title={archived ? ARCHIVED_HINT : "New terminal"}
+          title={archived ? ARCHIVED_HINT : agtText("New terminal")}
           data-testid="terminal-open"
           disabled={busy || archived}
           onClick={() => void openTerminal()}
@@ -481,7 +483,7 @@ export function TerminalView({
             onClick={() => void openTerminal()}
           >
             <TerminalSquare className="size-6" />
-            <span>{archived ? ARCHIVED_HINT : "Open a terminal in this task's worktree"}</span>
+            <span>{archived ? ARCHIVED_HINT : agtText("Open a terminal in this task's worktree")}</span>
           </button>
         ) : (
           tabs.map((t) => (

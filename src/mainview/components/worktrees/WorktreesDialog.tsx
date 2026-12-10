@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowDown, ArrowUp, FolderGit2, Loader2, RefreshCw, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -94,6 +95,7 @@ type SortField = "updated" | "project" | "status" | "branch";
 type StaleFilter = "all" | "stale" | "fresh";
 
 export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, homeDir }: Props) {
+  const agtText = useTranslations();
   const confirm = useConfirm();
   const [worktrees, setWorktrees] = useState<WorktreeInfo[]>([]);
   const [loading, setLoading] = useState(false);
@@ -212,7 +214,7 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
   }, [worktrees, projectValue, projectLabel]);
 
   const statusItems = useMemo(
-    () => [...COLUMNS.map((c) => ({ value: c.id as string, label: c.label })), { value: "archived", label: "Archived" }],
+    () => [...COLUMNS.map((c) => ({ value: c.id as string, label: c.label })), { value: "archived", label: agtText("Archived") }],
     [],
   );
 
@@ -333,31 +335,28 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
           <>
             {copy.alreadyArchived ? (
               <>
-                The ticket "<span className="font-medium text-foreground/80">{w.taskTitle}</span>" is
-                already <strong>archived</strong>;{" "}
-                {`${worktreeRemovalPhrase(copy, w.repoName)} will be removed`}
-                . The git branches and full AI history are preserved.
+                {agtText("The ticket \"")}<span className="font-medium text-foreground/80">{w.taskTitle}</span>{agtText("\" is already") + " "}<strong>{agtText("archived")}</strong>;{" "}
+                {agtText("{arg1} will be removed", { arg1: String(worktreeRemovalPhrase(copy, w.repoName)) })}
+                {agtText(". The git branches and full AI history are preserved.")}
               </>
             ) : (
               <>
-                The ticket "<span className="font-medium text-foreground/80">{w.taskTitle}</span>" will
-                be <strong>archived</strong> (hidden from the board, restorable via Unarchive) and{" "}
-                {`${worktreeRemovalPhrase(copy, w.repoName)} removed`}
-                . The git branches and full AI history are preserved.
+                {agtText("The ticket \"")}<span className="font-medium text-foreground/80">{w.taskTitle}</span>{agtText("\" will be") + " "}<strong>{agtText("archived")}</strong>{" " + agtText("(hidden from the board, restorable via Unarchive) and")}{" "}
+                {agtText("{arg1} removed", { arg1: String(worktreeRemovalPhrase(copy, w.repoName)) })}
+                {agtText(". The git branches and full AI history are preserved.")}
               </>
             )}
             {copy.showDirtyWarning && (
               <div className="mt-2 font-medium text-danger">
                 {copy.dirtyCheckouts.length === 1 && !copy.multiRepo
-                  ? "This worktree has uncommitted changes — they will be permanently discarded."
+                  ? agtText("This worktree has uncommitted changes — they will be permanently discarded.")
                   : `${fmtCheckouts(copy.dirtyCheckouts)} ${copy.dirtyCheckouts.length === 1 ? "has" : "have"} uncommitted changes — they will be permanently discarded.`}
               </div>
             )}
             {copy.unknown && (
               <div className="mt-2 font-medium text-danger">
-                agetor couldn't check {fmtCheckouts(copy.unknownCheckouts)} for uncommitted changes —
-                {copy.unknownCheckouts.length === 1 ? " its" : " their"} git registration may be broken.
-                Anything uncommitted will be permanently discarded.
+                {agtText("agetor couldn't check") + " "}{fmtCheckouts(copy.unknownCheckouts)}{" " + agtText("for uncommitted changes —")}
+                {copy.unknownCheckouts.length === 1 ? " its" : " their"}{" " + agtText("git registration may be broken. Anything uncommitted will be permanently discarded.")}
               </div>
             )}
             {(w.runActive || w.heldByBackgroundAgents) && " An agent is still working on this task — archiving will stop it."}
@@ -389,9 +388,9 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
 
   const deleteOrphan = async (w: WorktreeInfo) => {
     const ok = await confirm({
-      title: "Delete orphaned worktree?",
-      description: "No ticket owns this directory; it will be permanently removed.",
-      confirmLabel: "Delete",
+      title: agtText("Delete orphaned worktree?"),
+      description: agtText("No ticket owns this directory; it will be permanently removed."),
+      confirmLabel: agtText("Delete"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -416,26 +415,26 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
         <div className="min-w-0">
           <div id="worktrees-dialog-title" className="flex items-center gap-2 text-sm font-semibold">
             <FolderGit2 className="size-4 shrink-0 text-muted-foreground" />
-            Worktrees
+            {agtText("Worktrees")}
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground">
             {worktrees.length === sorted.length
               ? `${worktrees.length} worktree${worktrees.length === 1 ? "" : "s"}`
-              : `${sorted.length} of ${worktrees.length} worktrees`}
+              : agtText("{arg1} of {arg2} worktrees", { arg1: String(sorted.length), arg2: String(worktrees.length) })}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button
             size="icon"
             variant="ghost"
-            title="Refresh"
-            aria-label="Refresh"
+            title={agtText("Refresh")}
+            aria-label={agtText("Refresh")}
             disabled={refreshing}
             onClick={() => { void refresh(true, true); }}
           >
             {refreshing ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
           </Button>
-          <Button variant="ghost" size="icon" title="Close" aria-label="Close" onClick={onClose}>
+          <Button variant="ghost" size="icon" title={agtText("Close")} aria-label={agtText("Close")} onClick={onClose}>
             <X className="size-4" />
           </Button>
         </div>
@@ -448,7 +447,7 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
             {...IDENTIFIER_INPUT_PROPS}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search title, branch, project, path…"
+            placeholder={agtText("Search title, branch, project, path…")}
             className="pl-8"
             dictate="search"
           />
@@ -457,44 +456,44 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
           values={projectFilter}
           onChange={setProjectFilter}
           items={projectItems}
-          emptyLabel="All projects"
-          placeholder="Search projects…"
+          emptyLabel={agtText("All projects")}
+          placeholder={agtText("Search projects…")}
           className="w-48"
         />
         <MultiSearchSelect
           values={statusFilter}
           onChange={setStatusFilter}
           items={statusItems}
-          emptyLabel="All statuses"
-          placeholder="Search statuses…"
+          emptyLabel={agtText("All statuses")}
+          placeholder={agtText("Search statuses…")}
           className="w-44"
         />
         <Select
           value={staleFilter}
           onChange={(e) => setStaleFilter(e.target.value as StaleFilter)}
           className="w-36"
-          title="Filter by staleness"
+          title={agtText("Filter by staleness")}
         >
-          <option value="all">All</option>
-          <option value="stale">Stale only</option>
-          <option value="fresh">Fresh only</option>
+          <option value="all">{agtText("All")}</option>
+          <option value="stale">{agtText("Stale only")}</option>
+          <option value="fresh">{agtText("Fresh only")}</option>
         </Select>
         <Select
           value={sortField}
           onChange={(e) => setSortField(e.target.value as SortField)}
           className="w-32"
-          title="Sort field"
+          title={agtText("Sort field")}
         >
-          <option value="updated">Updated</option>
-          <option value="project">Project</option>
-          <option value="status">Status</option>
-          <option value="branch">Branch</option>
+          <option value="updated">{agtText("Updated")}</option>
+          <option value="project">{agtText("Project")}</option>
+          <option value="status">{agtText("Status")}</option>
+          <option value="branch">{agtText("Branch")}</option>
         </Select>
         <Button
           size="icon"
           variant="outline"
-          title={sortDir === "asc" ? "Ascending" : "Descending"}
-          aria-label="Toggle sort direction"
+          title={sortDir === "asc" ? agtText("Ascending") : agtText("Descending")}
+          aria-label={agtText("Toggle sort direction")}
           onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
         >
           {sortDir === "asc" ? <ArrowUp className="size-4" /> : <ArrowDown className="size-4" />}
@@ -510,7 +509,7 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
               setStaleFilter("all");
             }}
           >
-            Clear
+            {agtText("Clear")}
           </Button>
         )}
       </div>
@@ -524,21 +523,21 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
 
         {loading && worktrees.length === 0 && (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Loading worktrees…
+            <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading worktrees…")}
           </div>
         )}
 
         {!loading && !error && worktrees.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-muted-foreground">
             <FolderGit2 className="size-6 opacity-40" />
-            No worktrees on disk.
+            {agtText("No worktrees on disk.")}
           </div>
         )}
 
         {!loading && !error && worktrees.length > 0 && sorted.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-muted-foreground">
             <FolderGit2 className="size-6 opacity-40" />
-            No worktrees match these filters.
+            {agtText("No worktrees match these filters.")}
           </div>
         )}
 
@@ -558,7 +557,7 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
                           type="button"
                           className="min-w-0 truncate text-left text-sm font-medium hover:underline"
                           onClick={() => onOpenTask(task)}
-                          title="Open task"
+                          title={agtText("Open task")}
                         >
                           {task.title}
                         </button>
@@ -567,23 +566,23 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
                           {w.taskTitle}
                         </span>
                       ) : (
-                        <span className="text-sm text-muted-foreground">no ticket</span>
+                        <span className="text-sm text-muted-foreground">{agtText("no ticket")}</span>
                       )}
                       {w.repoName ? (
-                        <Badge variant="outline" className="font-mono" title="Repository in this task's workspace">
+                        <Badge variant="outline" className="font-mono" title={agtText("Repository in this task's workspace")}>
                           {w.repoName}
                         </Badge>
                       ) : null}
                       {w.column != null && (
                         <Badge variant="outline">{statusLabel(w)}</Badge>
                       )}
-                      {w.archivedAt != null && <Badge variant="secondary">Archived</Badge>}
+                      {w.archivedAt != null && <Badge variant="secondary">{agtText("Archived")}</Badge>}
                       {w.stale && (
                         <Badge
                           variant="destructive"
                           title={w.staleReasons.map((r) => STALE_REASON_LABEL[r]).join(", ")}
                         >
-                          Stale
+                          {agtText("Stale")}
                         </Badge>
                       )}
                     </div>
@@ -602,26 +601,26 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
                               data-testid="worktree-row-branch-drift"
                               className="rounded bg-info/15 px-1 text-[10px] font-medium text-info"
                             >
-                              drifted
+                              {agtText("drifted")}
                             </span>
                           </span>
                         );
                       })()}
                       <span>{projectLabel(w)}</span>
                       <span className="min-w-0 truncate" title={w.path}>{abbreviateHome(w.path, homeDir)}</span>
-                      <span>updated {formatAge(w.taskUpdatedAt)}</span>
-                      {w.runActive && <span className="text-success">running</span>}
+                      <span>{agtText("updated") + " "}{formatAge(w.taskUpdatedAt)}</span>
+                      {w.runActive && <span className="text-success">{agtText("running")}</span>}
                       {!w.runActive && w.heldByBackgroundAgents && (
-                        <span className="text-success">agents working</span>
+                        <span className="text-success">{agtText("agents working")}</span>
                       )}
                       {status === "loading" && (
-                        <Loader2 className="size-3 animate-spin text-muted-foreground" aria-label="Loading git status" />
+                        <Loader2 className="size-3 animate-spin text-muted-foreground" aria-label={agtText("Loading git status")} />
                       )}
                       {status && status !== "loading" && !status.ignored && (
                         <>
                           {status.dirty && (
-                            <span className="text-warning" title="Has uncommitted changes">
-                              uncommitted
+                            <span className="text-warning" title={agtText("Has uncommitted changes")}>
+                              {agtText("uncommitted")}
                             </span>
                           )}
                           {status.ahead > 0 && (
@@ -638,11 +637,11 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
                               className="text-success"
                               title={
                                 status.dirty
-                                  ? "Merged into the default branch — committed work is safe to delete, but uncommitted changes would be lost"
-                                  : "Already merged into the default branch — safe to delete"
+                                  ? agtText("Merged into the default branch — committed work is safe to delete, but uncommitted changes would be lost")
+                                  : agtText("Already merged into the default branch — safe to delete")
                               }
                             >
-                              merged
+                              {agtText("merged")}
                             </span>
                           )}
                         </>
@@ -659,10 +658,10 @@ export function WorktreesDialog({ open, onClose, tasks, projects, onOpenTask, ho
                     variant="ghost"
                     title={
                       w.runActive
-                        ? (w.taskId ? "Stop the running agent and delete worktree" : "Stop the run first")
-                        : "Delete worktree"
+                        ? (w.taskId ? agtText("Stop the running agent and delete worktree") : agtText("Stop the run first"))
+                        : agtText("Delete worktree")
                     }
-                    aria-label="Delete worktree"
+                    aria-label={agtText("Delete worktree")}
                     disabled={(w.runActive && !w.taskId) || busy}
                     onClick={() => { void (w.taskId ? deleteTaskBacked(w) : deleteOrphan(w)); }}
                   >

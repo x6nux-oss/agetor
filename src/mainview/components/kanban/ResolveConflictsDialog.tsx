@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, GitMerge, Info, Loader2 } from "lucide-react";
 import { Dialog, DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -49,6 +50,7 @@ interface Props {
  * `Textarea`.
  */
 export function ResolveConflictsDialog({ open, onClose, context, onCreated, onManagePipelines, onManageAgents }: Props) {
+  const agtText = useTranslations();
   const launch = useTaskLaunch(open, { withPipelines: true });
   const confirm = useConfirm();
 
@@ -225,21 +227,21 @@ export function ResolveConflictsDialog({ open, onClose, context, onCreated, onMa
           <div className="min-w-0">
             <DialogTitle id="resolve-conflicts-dialog-title" className="flex items-center gap-2">
               <GitMerge className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              Resolve with Agetor
+              {agtText("Resolve with Agetor")}
             </DialogTitle>
             {context && (
               <DialogDescription className="truncate">
-                PR #{context.number} — {context.title}
+                {agtText("PR #")}{context.number} — {context.title}
               </DialogDescription>
             )}
           </div>
-          <DialogClose disabled={submitting} onClick={onClose} title="Close" />
+          <DialogClose disabled={submitting} onClick={onClose} title={agtText("Close")} />
         </DialogHeader>
 
         <DialogBody className="p-0 md:overflow-hidden">
           {launch.loading && (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Loading harnesses…
+              <Loader2 className="size-4 animate-spin" />{" " + agtText("Loading harnesses…")}
             </div>
           )}
 
@@ -251,8 +253,7 @@ export function ResolveConflictsDialog({ open, onClose, context, onCreated, onMa
 
           {!launch.loading && !launch.loadError && !context && (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-              <AlertCircle className="size-4" /> The PR's state changed — close and reopen this dialog if
-              you still want to resolve conflicts.
+              <AlertCircle className="size-4" />{" " + agtText("The PR's state changed — close and reopen this dialog if you still want to resolve conflicts.")}
             </div>
           )}
 
@@ -262,9 +263,8 @@ export function ResolveConflictsDialog({ open, onClose, context, onCreated, onMa
             <div className="md:grid md:h-full md:min-h-0 md:grid-cols-[minmax(0,1fr)_22rem]">
               <div className="space-y-4 px-5 py-4 md:min-h-0 md:overflow-y-auto">
                 <Notice tone="info" icon={<Info className="size-3.5" />}>
-                  Merges <span className="font-mono">origin/{context.baseRef}</span> into{" "}
-                  <span className="font-mono">{context.headRef}</span> in a worktree checked out on that
-                  branch. The agent commits locally; it never pushes.
+                  {agtText("Merges") + " "}<span className="font-mono">origin/{context.baseRef}</span>{" " + agtText("into")}{" "}
+                  <span className="font-mono">{context.headRef}</span>{" " + agtText("in a worktree checked out on that branch. The agent commits locally; it never pushes.")}
                 </Notice>
 
                 <PromptComposer
@@ -281,9 +281,7 @@ export function ResolveConflictsDialog({ open, onClose, context, onCreated, onMa
                   rows={8}
                   footer={overage && (
                     <Notice tone="warning">
-                      This prompt is {Math.ceil(overage.bytes / 1024)} KB — {launch.overageLabel}'s one-shot
-                      launch caps prompts at {Math.floor(overage.limit / 1024)} KB. Pick another harness or
-                      trim the prompt.
+                      {agtText("This prompt is {size} KB \u2014 {harness}'s one-shot launch caps prompts at {limit} KB. Pick another harness or trim the prompt.", { size: Math.ceil(overage.bytes / 1024), harness: launch.overageLabel, limit: Math.floor(overage.limit / 1024) })}
                     </Notice>
                   )}
                 />

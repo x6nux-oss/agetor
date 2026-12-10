@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useId, type ReactNode } from "react";
 import { RefreshCw, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,7 @@ export function TaskLaunchPickers({
   onManagePipelines,
   disabled,
 }: Props) {
+  const agtText = useTranslations();
   const uid = useId();
   const {
     harnesses, stacks, availableHarnesses, agents, agent, selectedStatus,
@@ -128,7 +130,7 @@ export function TaskLaunchPickers({
   const pipelineBlock = withPipelines ? (
     <>
       <Field controlId={id("pipeline")}>
-        <FieldLabel id={id("pipeline-label")}>Pipeline</FieldLabel>
+        <FieldLabel id={id("pipeline-label")}>{agtText("Pipeline")}</FieldLabel>
         <div data-testid="launch-pipeline-picker">
           <PipelinePicker
             id={id("pipeline")}
@@ -143,13 +145,13 @@ export function TaskLaunchPickers({
         </div>
         <div id={fieldDescriptionId(id("pipeline"))} className="empty:hidden">
           {pipelinesLoading && pipelines.length === 0 ? (
-            <p data-testid="launch-pipelines-loading" className="text-2xs text-muted-foreground">Loading pipelines…</p>
+            <p data-testid="launch-pipelines-loading" className="text-2xs text-muted-foreground">{agtText("Loading pipelines…")}</p>
           ) : pipelinesUnavailable ? (
             <p data-testid="launch-pipelines-error" className="text-2xs text-danger">
-              Couldn't load pipelines {pipelinesError ? `— ${pipelinesError}` : ""}
+              {agtText("Couldn't load pipelines") + " "}{pipelinesError ? `— ${pipelinesError}` : ""}
             </p>
           ) : pipelines.length === 0 && pipelineId === null ? (
-            <p className="text-2xs text-muted-foreground">No pipelines yet. Create one on the Pipelines page.</p>
+            <p className="text-2xs text-muted-foreground">{agtText("No pipelines yet. Create one on the Pipelines page.")}</p>
           ) : null}
         </div>
       </Field>
@@ -170,16 +172,16 @@ export function TaskLaunchPickers({
               disabled={disabled}
               className="shrink-0 text-muted-foreground"
             >
-              Change
+              {agtText("Change")}
             </Button>
           </div>
           <p className="text-2xs text-muted-foreground">
-            {selectedPipeline.graph.steps.length} step{selectedPipeline.graph.steps.length === 1 ? "" : "s"}
-            {pipelineStartProfile && <> · starts with {pipelineStartProfile.name}</>}
+            {selectedPipeline.graph.steps.length}{" " + agtText("step")}{selectedPipeline.graph.steps.length === 1 ? "" : "s"}
+            {pipelineStartProfile && <>{" " + agtText("· starts with") + " "}{pipelineStartProfile.name}</>}
           </p>
           {pipelineState === "checking" ? (
             <p data-testid="launch-pipeline-checking" className="text-2xs text-muted-foreground">
-              Checking the start step's agent…
+              {agtText("Checking the start step's agent…")}
             </p>
           ) : pipelineProblem ? (
             <Notice tone="danger" data-testid="launch-pipeline-problem">{pipelineProblem}</Notice>
@@ -195,7 +197,7 @@ export function TaskLaunchPickers({
   const profilePicker =
     !hideProfilePicker && !selectedPipeline ? (
       <Field controlId={id("profile")}>
-        <FieldLabel id={id("profile-label")}>Agent</FieldLabel>
+        <FieldLabel id={id("profile-label")}>{agtText("Agent")}</FieldLabel>
         <AgentProfilePicker
           id={id("profile")}
           labelId={id("profile-label")}
@@ -216,8 +218,8 @@ export function TaskLaunchPickers({
       type="button"
       variant="ghost"
       size="sm"
-      title="Refresh model list"
-      aria-label="Refresh model list"
+      title={agtText("Refresh model list")}
+      aria-label={agtText("Refresh model list")}
       data-testid="launch-refresh-models"
       disabled={launch.refreshingModels || disabled}
       onClick={() => void launch.refreshModels()}
@@ -237,7 +239,7 @@ export function TaskLaunchPickers({
 
   const modeField = (
     <div className="space-y-1.5">
-      <Label id={id("mode-label")}>Mode</Label>
+      <Label id={id("mode-label")}>{agtText("Mode")}</Label>
       <ModeControl
         kind={kind}
         mode={mode}
@@ -255,7 +257,7 @@ export function TaskLaunchPickers({
   const manualBlock = (withMode: boolean) => (
     <>
       <Field controlId={id("harness")}>
-        <FieldLabel id={id("harness-label")}>Harness</FieldLabel>
+        <FieldLabel id={id("harness-label")}>{agtText("Harness")}</FieldLabel>
         <HarnessPicker
           id={id("harness")}
           labelId={id("harness-label")}
@@ -276,14 +278,14 @@ export function TaskLaunchPickers({
       <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
         <Field controlId={id("model")} className="min-w-0">
           <div className="flex items-center justify-between gap-1">
-            <FieldLabel id={id("model-label")}>Model</FieldLabel>
+            <FieldLabel id={id("model-label")}>{agtText("Model")}</FieldLabel>
             {refreshButton}
           </div>
           <Picker
             testId="launch-model-picker"
             id={id("model")}
             labelId={id("model-label")}
-            aria-label="Model"
+            aria-label={agtText("Model")}
             value={model}
             onChange={launch.setModel}
             items={modelItems}
@@ -295,12 +297,12 @@ export function TaskLaunchPickers({
           />
         </Field>
         <Field controlId={id("effort")} className="min-w-0">
-          <FieldLabel id={id("effort-label")}>Effort</FieldLabel>
+          <FieldLabel id={id("effort-label")}>{agtText("Effort")}</FieldLabel>
           <Picker
             testId="launch-effort-picker"
             id={id("effort")}
             labelId={id("effort-label")}
-            aria-label="Effort"
+            aria-label={agtText("Effort")}
             value={effort}
             onChange={launch.setEffort}
             items={effortItems}
@@ -351,7 +353,7 @@ export function TaskLaunchPickers({
 
   const variantField = variantsShown ? (
     <Field controlId={id("variant")}>
-      <FieldLabel id={id("variant-label")}>Approvals</FieldLabel>
+      <FieldLabel id={id("variant-label")}>{agtText("Approvals")}</FieldLabel>
       <ModeVariantPicker
         id={id("variant")}
         labelId={id("variant-label")}
@@ -361,13 +363,13 @@ export function TaskLaunchPickers({
         disabled={disabled}
         aria-describedby={fieldDescriptionId(id("variant"))}
       />
-      <FieldDescription>How much the agent asks before it edits files or runs commands. Applies to Code.</FieldDescription>
+      <FieldDescription>{agtText("How much the agent asks before it edits files or runs commands. Applies to Code.")}</FieldDescription>
     </Field>
   ) : null;
 
   const speedField = speedShown ? (
     <div className="space-y-1.5">
-      <Label id={id("speed-label")}>Speed</Label>
+      <Label id={id("speed-label")}>{agtText("Speed")}</Label>
       <SpeedPicker testId="launch-speed" options={speedOptions} value={speed} onChange={launch.setSpeed} disabled={disabled} {...speedNotice} />
     </div>
   ) : null;
@@ -384,7 +386,7 @@ export function TaskLaunchPickers({
           checked={maxMode}
           onCheckedChange={launch.setMaxMode}
           disabled={!maxModeAvailable || disabled}
-          aria-label="Use Cursor Max Mode context"
+          aria-label={agtText("Use Cursor Max Mode context")}
         />
       </div>
     </Field>
@@ -444,7 +446,7 @@ export function TaskLaunchPickers({
     <LaunchSection
       id="agent"
       surface={surface}
-      title="Agent"
+      title={agtText("Agent")}
       summary={summary}
       tone={danger ? "danger" : "default"}
       more={hasMore ? { notes, children: moreChildren } : undefined}

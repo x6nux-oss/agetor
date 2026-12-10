@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
@@ -82,6 +83,7 @@ export function historyReducer(state: HistoryState, action: HistoryAction): Hist
  * previous fetch.
  */
 export function StackHistory({ stackId, stackLabel }: Props) {
+  const agtText = useTranslations();
   const [state, dispatch] = useReducer(historyReducer, INITIAL_HISTORY_STATE);
   const { events, cursor, loading, loadingMore, error, failedAction } = state;
   // Drops the answer of a request the user has since superseded (refresh,
@@ -129,7 +131,7 @@ export function StackHistory({ stackId, stackLabel }: Props) {
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 truncate font-medium">Account switches in {stackLabel}</p>
         <Button size="sm" variant="outline" onClick={load} disabled={loading} aria-label="Refresh history">
-          <RefreshCw className="mr-1 size-3.5" /> Refresh
+          <RefreshCw className="mr-1 size-3.5" />{" " + agtText("Refresh")}
         </Button>
       </div>
 
@@ -143,7 +145,7 @@ export function StackHistory({ stackId, stackLabel }: Props) {
         <div role="alert" className="flex items-center gap-2 text-xs text-danger">
           <span className="min-w-0 flex-1">Couldn't load the history: {error}</span>
           <Button size="sm" variant="outline" onClick={failedAction === "more" && cursor ? loadMore : load}>
-            Retry
+            {agtText("Retry")}
           </Button>
         </div>
       )}
@@ -177,7 +179,7 @@ export function StackHistory({ stackId, stackLabel }: Props) {
 
       {cursor && (
         <Button size="sm" variant="outline" onClick={loadMore} disabled={loadingMore || loading}>
-          {loadingMore ? "Loading…" : "Load more"}
+          {loadingMore ? agtText("Loading…") : agtText("Load more")}
         </Button>
       )}
     </div>

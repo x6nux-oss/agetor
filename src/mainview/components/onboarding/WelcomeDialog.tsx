@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -19,6 +20,7 @@ interface Props {
  * from README.md's "Getting started" section.
  */
 export function WelcomeDialog({ open, onAcknowledge, onSkip }: Props) {
+  const agtText = useTranslations();
   return (
     <Dialog
       open={open}
@@ -33,36 +35,24 @@ export function WelcomeDialog({ open, onAcknowledge, onSkip }: Props) {
             <Sparkles className="size-4" />
           </div>
           <h2 id="onboarding-welcome-title" className="text-base font-semibold">
-            Welcome to Agetor
+            {agtText("Welcome to Agetor")}
           </h2>
         </div>
 
         <div id="onboarding-welcome-desc" className="space-y-3 pt-4 text-sm text-muted-foreground">
+          <p>{agtText("Create an AI coding task by choosing a local project, a coding agent such as Claude Code, Codex, Cursor, or Gemini, and a prompt.")}</p>
+          <p>{agtText("When an agent runs a task, you can watch its live output. Review its work after it finishes and mark the task done. If the task needs attention, it moves to Blocked or returns to Ready.")}</p>
           <p>
-            Agetor turns a kanban board into a control plane for AI coding agents. A{" "}
-            <span className="text-foreground">task</span> is just a prompt, a project folder,
-            and a coding agent — Claude Code, Codex, Cursor, or Gemini.
-          </p>
-          <p>
-            Run it and the card moves to <span className="text-foreground">Running</span> while
-            the agent's output streams live; it lands in{" "}
-            <span className="text-foreground">Review</span> when the agent finishes (or{" "}
-            <span className="text-foreground">Blocked</span> / back to{" "}
-            <span className="text-foreground">Ready</span> if something goes wrong), and you
-            mark it <span className="text-foreground">Done</span>.
-          </p>
-          <p>
-            The checklist that's about to appear walks through the handful of things a fresh
-            install needs: a ready agent, a registered project, and your first task.
+            {agtText("The checklist that's about to appear walks through the handful of things a fresh install needs: a ready agent, a registered project, and your first task.")}
           </p>
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3">
           <Button variant="ghost" size="sm" onClick={onSkip}>
-            Skip — I know my way around
+            {agtText("Skip — I know my way around")}
           </Button>
           <Button size="sm" onClick={onAcknowledge}>
-            Get started
+            {agtText("Get started")}
           </Button>
         </div>
       </div>

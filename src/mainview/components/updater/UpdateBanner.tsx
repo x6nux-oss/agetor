@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { Download, RefreshCw, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ interface Props {
  * background polls.
  */
 export function UpdateBanner({ snapshot, onChange }: Props) {
+  const agtText = useTranslations();
   // Dismiss state is keyed to the specific version so that a later release
   // re-arms the banner. A boolean flag would bury every subsequent update
   // for the rest of the session after one click.
@@ -89,7 +91,7 @@ export function UpdateBanner({ snapshot, onChange }: Props) {
       <button
         type="button"
         onClick={() => setDismissedVersion(snapshot.version ?? "")}
-        aria-label="Dismiss"
+        aria-label={agtText("Dismiss")}
         className="rounded p-0.5 text-muted-foreground hover:bg-success/10 hover:text-success"
       >
         <X className="size-3.5" />

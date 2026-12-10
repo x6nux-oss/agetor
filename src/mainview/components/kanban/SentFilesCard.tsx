@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // "Files sent to you" card — replaces the generic `ToolUseBlock` for a
 // `SendUserFile` tool_use, the way `PlanCard`/`TodoProgressCard` substitute
 // for their own tool families. Self-contained: derivation is the pure
@@ -100,6 +101,7 @@ function Tile({
   onClick: () => void;
   onOpenMenu: (path: string, x: number, y: number) => void;
 }) {
+  const agtText = useTranslations();
   let preview: React.ReactNode;
   if (isNotFound) {
     const Icon = tile.kind === "image" ? ImageOff : FileWarning;
@@ -148,7 +150,7 @@ function Tile({
               previewFailureTitle(previewFailure === "missing" ? "error" : previewFailure, tile.path)
             : tile.path
         }
-        aria-label={`Open ${tile.name}`}
+        aria-label={agtText("Open {arg1}", { arg1: String(tile.name) })}
         onClick={onClick}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -169,7 +171,7 @@ function Tile({
       <button
         type="button"
         data-testid="sent-file-tile-menu"
-        aria-label="File actions"
+        aria-label={agtText("File actions")}
         onClick={(e) => {
           e.stopPropagation();
           const rect = e.currentTarget.getBoundingClientRect();
@@ -184,6 +186,7 @@ function Tile({
 }
 
 export const SentFilesCard = memo(function SentFilesCard({ call, result, taskId }: SentFilesCardProps) {
+          const agtText = useTranslations();
   const req = useMemo(
     () => parseSentFilesToolUse(call.name, call.input),
     [call.id, call.name, call.input],
@@ -374,12 +377,12 @@ export const SentFilesCard = memo(function SentFilesCard({ call, result, taskId 
     >
       <div className="flex flex-wrap items-center gap-2">
         <Paperclip className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="text-sm font-medium">Files sent to you</span>
+        <span className="text-sm font-medium">{agtText("Files sent to you")}</span>
         <span className="text-xs text-muted-foreground">
-          {tiles.length} {tiles.length === 1 ? "file" : "files"}
+          {tiles.length} {tiles.length === 1 ? agtText("file") : agtText("files")}
         </span>
-        {req.display === "attach" && <Pill>attachment</Pill>}
-        {req.status === "proactive" && <Pill>proactive</Pill>}
+        {req.display === "attach" && <Pill>{agtText("attachment")}</Pill>}
+        {req.status === "proactive" && <Pill>{agtText("proactive")}</Pill>}
       </div>
 
       {req.caption && <p className="mt-1 whitespace-pre-wrap break-words text-sm">{req.caption}</p>}
@@ -417,7 +420,7 @@ export const SentFilesCard = memo(function SentFilesCard({ call, result, taskId 
         y={menu?.y ?? 0}
         items={menuItems}
         onClose={() => setMenu(null)}
-        label="File actions"
+        label={agtText("File actions")}
         testId="sent-file-menu"
       />
 

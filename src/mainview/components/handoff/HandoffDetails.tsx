@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 // The formatted body of the handoff modal (`docs/plans/formatted-handoff.md`
 // D5): purpose, summary and reason as markdown (the assistant renderer, so
 // links open in the browser and images resolve through `MdImageScopeContext`,
@@ -35,22 +36,23 @@ function Markdown({ text }: { text: string }) {
 }
 
 export const HandoffDetails = memo(function HandoffDetails({ handoff }: { handoff: Handoff }) {
+  const agtText = useTranslations();
   const { roots, homeDir } = useHandoffView();
   const artifacts = useMemo(
     () => handoff.artifacts.map((entry) => classifyHandoffArtifact(entry, { roots, homeDir })),
     [handoff.artifacts, roots, homeDir],
   );
-  const empty = <p className="text-xs italic text-muted-foreground">None</p>;
+  const empty = <p className="text-xs italic text-muted-foreground">{agtText("None")}</p>;
 
   return (
     <div className="space-y-4">
-      <Section title="Purpose">{handoff.purpose.trim() ? <Markdown text={handoff.purpose} /> : empty}</Section>
-      <Section title="Summary">{handoff.summary.trim() ? <Markdown text={handoff.summary} /> : empty}</Section>
-      <Section title="Reason">{handoff.reason.trim() ? <Markdown text={handoff.reason} /> : empty}</Section>
-      <Section title="Artifacts" count={artifacts.length}>
+      <Section title={agtText("Purpose")}>{handoff.purpose.trim() ? <Markdown text={handoff.purpose} /> : empty}</Section>
+      <Section title={agtText("Summary")}>{handoff.summary.trim() ? <Markdown text={handoff.summary} /> : empty}</Section>
+      <Section title={agtText("Reason")}>{handoff.reason.trim() ? <Markdown text={handoff.reason} /> : empty}</Section>
+      <Section title={agtText("Artifacts")} count={artifacts.length}>
         {artifacts.length > 0 ? <HandoffArtifactChips variant="list" artifacts={artifacts} /> : empty}
       </Section>
-      <Section title="Open questions" count={handoff.openQuestions.length}>
+      <Section title={agtText("Open questions")} count={handoff.openQuestions.length}>
         {handoff.openQuestions.length > 0 ? (
           <ol data-testid="handoff-dialog-questions" className="list-decimal space-y-1 pl-5 text-sm">
             {handoff.openQuestions.map((q, i) => (

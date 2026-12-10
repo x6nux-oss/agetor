@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useId, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -27,29 +28,30 @@ import type { AgentKind, Task, TaskPlan } from "../../../shared/types.ts";
  *  one-way import (RunPanel -> PlanDialog) since RunPanel already imports the
  *  `PlanDialog` component from this module. */
 export function PlanStatusBadge({ status }: { status: TaskPlan["status"] }) {
+  const agtText = useTranslations();
   switch (status) {
     case "pending":
       return (
         <Badge variant="outline" className="border-primary/50 text-primary">
-          Awaiting approval
+          {agtText("Awaiting approval")}
         </Badge>
       );
     case "approved":
       return (
         <Badge variant="outline" className="border-success/50 text-success">
-          Approved
+          {agtText("Approved")}
         </Badge>
       );
     case "superseded":
       return (
         <Badge variant="outline" className="border-muted-foreground/40 text-muted-foreground">
-          Superseded
+          {agtText("Superseded")}
         </Badge>
       );
     case "rejected":
       return (
         <Badge variant="outline" className="border-danger/50 text-danger">
-          Rejected
+          {agtText("Rejected")}
         </Badge>
       );
   }
@@ -103,6 +105,7 @@ interface Props {
  * edit/approve/revert affordances, per docs/plans/claude-code-plan-mode-and-todo-tracker.md T4.
  */
 export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focusComposer }: Props) {
+  const agtText = useTranslations();
   const pending = plan.status === "pending";
   const approved = plan.status === "approved";
   // Claude plans are read-only history — approval already happened (or
@@ -389,23 +392,23 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
         <div className="min-w-0">
           <div id="plan-dialog-title" className="flex items-center gap-2 text-sm font-semibold">
             <ClipboardList className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">{plan.name ?? "Implementation plan"}</span>
+            <span className="truncate">{plan.name ?? agtText("Implementation plan")}</span>
           </div>
           <div className="mt-1 flex items-center gap-2">
             <PlanStatusBadge status={plan.status} />
             {plan.status === "superseded" && (
               <span className="text-[10px] text-muted-foreground">
-                A newer plan replaced this one before it was approved.
+                {agtText("A newer plan replaced this one before it was approved.")}
               </span>
             )}
             {plan.status === "rejected" && claude && (
               <span className="text-[10px] text-muted-foreground">
-                Claude's plan was declined or the turn was interrupted before approval.
+                {agtText("Claude's plan was declined or the turn was interrupted before approval.")}
               </span>
             )}
           </div>
         </div>
-        <Button variant="ghost" size="icon" onClick={() => requestClose()} aria-label="Close">
+        <Button variant="ghost" size="icon" onClick={() => requestClose()} aria-label={agtText("Close")}>
           <X className="size-4" />
         </Button>
       </header>
@@ -421,7 +424,7 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
                 mode === "preview" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/40",
               )}
             >
-              Preview
+              {agtText("Preview")}
             </button>
             <button
               type="button"
@@ -432,7 +435,7 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
                 mode === "edit" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/40",
               )}
             >
-              Edit
+              {agtText("Edit")}
             </button>
           </div>
         )}
@@ -462,8 +465,7 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
       <div className="shrink-0 border-t border-border/60 p-3">
         {sentButUnconfirmed ? (
           <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-            <Info className="size-3.5 shrink-0" /> The approval was delivered to the agent, but the plan record
-            could not be updated — it may refresh shortly.
+            <Info className="size-3.5 shrink-0" />{" " + agtText("The approval was delivered to the agent, but the plan record could not be updated — it may refresh shortly.")}
           </div>
         ) : error && (
           <div className="mb-2 flex items-center gap-2 text-xs text-danger">
@@ -473,11 +475,11 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
         <div className="flex items-center justify-end gap-2">
           {editable && edited && (
             <Button size="sm" variant="outline" onClick={() => void doRevert()} disabled={busy}>
-              Revert Changes
+              {agtText("Revert Changes")}
             </Button>
           )}
           <Button size="sm" variant="secondary" onClick={chatAboutIt} disabled={busy}>
-            Chat about it
+            {agtText("Chat about it")}
           </Button>
           {editable && (
             <Button
@@ -486,12 +488,12 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
               disabled={busy || sentButUnconfirmed}
             >
               {saving && <Loader2 className="mr-1 size-3 animate-spin" />}
-              {edited ? "Save & Approve" : "Approve Plan"}
+              {edited ? agtText("Save & Approve") : agtText("Approve Plan")}
             </Button>
           )}
           {approved && (
             <Button size="sm" disabled>
-              Approved
+              {agtText("Approved")}
             </Button>
           )}
         </div>
@@ -500,10 +502,10 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
       {confirmClose && (
         <Dialog open onClose={() => setConfirmClose(null)} labelledBy="plan-dialog-unsaved-title" className="max-w-sm">
           <h2 id="plan-dialog-unsaved-title" className="text-sm font-semibold">
-            You have unsaved plan edits
+            {agtText("You have unsaved plan edits")}
           </h2>
           <p className="mt-2 text-xs text-muted-foreground">
-            Save your edits as a draft before closing, or discard them.
+            {agtText("Save your edits as a draft before closing, or discard them.")}
           </p>
           {closeError && (
             <div className="mt-2 flex items-center gap-2 text-xs text-danger">
@@ -512,11 +514,11 @@ export function PlanDialog({ task, plan, agentKind, onClose, onPlanUpdated, focu
           )}
           <div className="mt-4 flex justify-end gap-2">
             <Button variant="outline" onClick={closeWithoutSaving} disabled={closeSaving}>
-              Close without saving
+              {agtText("Close without saving")}
             </Button>
             <Button onClick={() => void saveAndClose()} disabled={closeSaving}>
               {closeSaving && <Loader2 className="mr-1 size-3 animate-spin" />}
-              Save & close
+              {agtText("Save & close")}
             </Button>
           </div>
         </Dialog>

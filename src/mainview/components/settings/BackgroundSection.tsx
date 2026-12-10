@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { BackgroundStatus } from "../../../shared/types.ts";
@@ -26,6 +27,7 @@ function errorText(e: unknown): string {
  * derived `BackgroundStatus` and asks the core to change it.
  */
 export function BackgroundSection() {
+  const agtText = useTranslations();
   const confirm = useConfirm();
   const [status, setStatus] = useState<BackgroundStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -116,10 +118,10 @@ export function BackgroundSection() {
     if (!status) return;
     if (!on && status.remoteAccess) {
       const ok = await confirm({
-        title: "Turn off background mode?",
-        description: "This also turns off remote access.",
-        confirmLabel: "Turn off",
-        cancelLabel: "Keep on",
+        title: agtText("Turn off background mode?"),
+        description: agtText("This also turns off remote access."),
+        confirmLabel: agtText("Turn off"),
+        cancelLabel: agtText("Keep on"),
         variant: "destructive",
       });
       if (!ok) return;
@@ -134,7 +136,7 @@ export function BackgroundSection() {
     <section className="space-y-1" data-testid="background-section">
       <div className="flex items-center justify-between gap-4">
         <label htmlFor="background-toggle" className="text-xs text-muted-foreground">
-          Keep Agetor running in the background
+          {agtText("Keep Agetor running in the background")}
         </label>
         <Switch
           id="background-toggle"
@@ -142,11 +144,11 @@ export function BackgroundSection() {
           checked={copy?.toggleChecked ?? false}
           disabled={!copy || !copy.toggleEnabled || busy}
           onCheckedChange={(on) => { void onToggle(on); }}
-          aria-label="Keep Agetor running in the background"
+          aria-label={agtText("Keep Agetor running in the background")}
         />
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Tasks keep running after you quit the app. Agetor adds itself to your Login Items so a small background core can take over.
+        {agtText("Tasks keep running after you quit the app. Agetor adds itself to your Login Items so a small background core can take over.")}
       </p>
 
       <p
@@ -155,7 +157,7 @@ export function BackgroundSection() {
         role="status"
         aria-live="polite"
       >
-        {copy ? (unavailable ? "Unavailable" : copy.label) : "Checking…"}
+        {copy ? (unavailable ? agtText("Unavailable") : copy.label) : agtText("Checking…")}
       </p>
       {copy && unavailable && (
         <p data-testid="background-unavailable" className="text-[11px] text-muted-foreground">
@@ -176,7 +178,7 @@ export function BackgroundSection() {
               disabled={busy}
               onClick={() => { void mutate(async () => { await api.openLoginItems(); }); }}
             >
-              Open Login Items
+              {agtText("Open Login Items")}
             </Button>
           )}
           {copy.actions.includes("start-now") && (
@@ -187,7 +189,7 @@ export function BackgroundSection() {
               disabled={busy}
               onClick={() => { void mutate(() => api.startBackground()); }}
             >
-              Start now
+              {agtText("Start now")}
             </Button>
           )}
         </div>
@@ -201,15 +203,15 @@ export function BackgroundSection() {
       {status && (
         <div className="mt-2 flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2">
           <div className="space-y-0.5">
-            <div className="text-xs text-muted-foreground">Remote access (preview)</div>
+            <div className="text-xs text-muted-foreground">{agtText("Remote access (preview)")}</div>
             <div
               data-testid="remote-access-state"
               data-enabled={status.remoteAccess ? "true" : "false"}
               className="text-[11px] text-muted-foreground"
             >
               {status.remoteAccess
-                ? "On. Paired phones are listed under Remote access below."
-                : "Off. Turn it on from Agetor › Remote Access…"}
+                ? agtText("On. Paired phones are listed under Remote access below.")
+                : agtText("Off. Turn it on from Agetor › Remote Access…")}
             </div>
           </div>
           {status.remoteAccess && (
@@ -220,7 +222,7 @@ export function BackgroundSection() {
               disabled={busy}
               onClick={() => { void mutate(() => api.turnOffRemoteAccess().then(() => api.getBackground({ fresh: true }))); }}
             >
-              Turn off
+              {agtText("Turn off")}
             </Button>
           )}
         </div>

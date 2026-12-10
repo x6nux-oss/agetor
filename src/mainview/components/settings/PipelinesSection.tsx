@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useState } from "react";
 import { Download, ExternalLink, Pencil, Plus, Trash2, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ interface Props {
  * (docs/plans/agents-pipelines-import-export.md C13).
  */
 export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
+  const agtText = useTranslations();
   const { pipelines, loading, error: loadError, refresh } = usePipelines();
   const confirm = useConfirm();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
         n > 0
           ? `Used by ${n} task(s). Deleting it never affects tasks that already ran — they keep their frozen snapshot — but no new run can be started from it.`
           : "This can't be undone.",
-      confirmLabel: "Delete pipeline",
+      confirmLabel: agtText("Delete pipeline"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -68,7 +70,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
       {...bundle.dropProps}
     >
       <div className="flex items-center justify-between">
-        <label className="text-xs text-muted-foreground">Pipelines</label>
+        <label className="text-xs text-muted-foreground">{agtText("Pipelines")}</label>
         <div className="flex items-center gap-1.5">
           <Button
             variant="ghost"
@@ -77,7 +79,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
             onClick={() => onOpenPipelines(null, false)}
             className="gap-1"
           >
-            <ExternalLink className="size-3.5" /> Open pipelines page
+            <ExternalLink className="size-3.5" />{" " + agtText("Open pipelines page")}
           </Button>
           <Button
             variant="outline"
@@ -85,7 +87,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
             data-testid="pipelines-section-new"
             onClick={() => onOpenPipelines(null, true)}
           >
-            <Plus className="mr-1 size-3.5" /> New pipeline
+            <Plus className="mr-1 size-3.5" />{" " + agtText("New pipeline")}
           </Button>
         </div>
       </div>
@@ -96,11 +98,11 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
       {loadError && <p className="text-xs text-danger">{loadError}</p>}
 
       {loading ? (
-        <p className="text-xs text-muted-foreground">Loading pipelines…</p>
+        <p className="text-xs text-muted-foreground">{agtText("Loading pipelines…")}</p>
       ) : pipelines.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-8 text-center">
           <Workflow className="size-5 text-muted-foreground" aria-hidden />
-          <p className="text-xs text-muted-foreground">No pipelines yet.</p>
+          <p className="text-xs text-muted-foreground">{agtText("No pipelines yet.")}</p>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -117,7 +119,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
                 className="mt-1 size-3.5 shrink-0 accent-primary"
                 checked={bundle.isSelected(p.id)}
                 onChange={() => bundle.toggle(p.id)}
-                aria-label={`Select ${p.name}`}
+                aria-label={agtText("Select {arg1}", { arg1: String(p.name) })}
               />
               <Workflow className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
               <div className="min-w-0 flex-1">
@@ -130,8 +132,8 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
                   {p.name}
                 </button>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {p.graph.steps.length} step{p.graph.steps.length === 1 ? "" : "s"} · Used by{" "}
-                  {p.taskCount ?? 0} task{(p.taskCount ?? 0) === 1 ? "" : "s"}
+                  {p.graph.steps.length}{" " + agtText("step")}{p.graph.steps.length === 1 ? "" : "s"}{" " + agtText("· Used by")}{" "}
+                  {p.taskCount ?? 0}{" " + agtText("task")}{(p.taskCount ?? 0) === 1 ? "" : "s"}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -139,8 +141,8 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Export"
-                  aria-label={`Export ${p.name}`}
+                  title={agtText("Export")}
+                  aria-label={agtText("Export {arg1}", { arg1: String(p.name) })}
                   data-testid="bundle-row-export"
                   onClick={() => bundle.exportOne(p.id)}
                   className="size-8"
@@ -151,7 +153,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Edit"
+                  title={agtText("Edit")}
                   data-testid="pipelines-section-edit"
                   disabled={busyId === p.id}
                   onClick={() => onOpenPipelines(p.id, true)}
@@ -163,7 +165,7 @@ export function PipelinesSection({ onOpenPipelines, onImported }: Props) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Delete"
+                  title={agtText("Delete")}
                   data-testid="pipelines-section-delete"
                   disabled={busyId === p.id}
                   onClick={() => void remove(p)}

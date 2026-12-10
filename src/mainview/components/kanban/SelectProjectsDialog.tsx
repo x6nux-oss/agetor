@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FolderGit2, FolderPlus, GitBranch, Import, Loader2, Trash2, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api";
@@ -79,6 +80,7 @@ export const BASE_REF_OFF_TITLE =
  * close it (`closeOnBackdrop={false}`): the draft only changes through Save.
  */
 export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath, isolate = true }: Props) {
+  const agtText = useTranslations();
   const [projects, setProjects] = useState<Project[]>([]);
   const [draft, setDraft] = useState<RepoSelection[]>(value);
   const [query, setQuery] = useState("");
@@ -282,16 +284,15 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
         <DialogHeader>
           <div className="min-w-0">
             <DialogTitle id="select-projects-dialog-title" className="flex items-center gap-2">
-              <FolderGit2 className="size-4" aria-hidden /> Select projects
+              <FolderGit2 className="size-4" aria-hidden />{" " + agtText("Select projects")}
             </DialogTitle>
             <DialogDescription>
-              Pick one or more projects and the branch each one starts from. Two or more use worktree
-              isolation.
+              {agtText("Pick one or more projects and the branch each one starts from. Two or more use worktree isolation.")}
             </DialogDescription>
           </div>
           <Button size="sm" variant="outline" onClick={() => void addFolder()} disabled={picking || busy}>
             {picking ? <Loader2 className="size-3.5 animate-spin" /> : <FolderPlus className="size-3.5" />}
-            Add folder
+            {agtText("Add folder")}
           </Button>
         </DialogHeader>
 
@@ -301,18 +302,18 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
           testId="select-projects-search"
           value={query}
           onValueChange={setQuery}
-          placeholder="Search projects…"
-          aria-label="Search projects"
+          placeholder={agtText("Search projects…")}
+          aria-label={agtText("Search projects")}
           dictate="search"
         />
 
         <div className="space-y-1.5" data-testid="select-projects-list">
           {visible.length === 0 ? (
             query.trim() ? (
-              <p className="py-6 text-center text-xs text-muted-foreground">No matches.</p>
+              <p className="py-6 text-center text-xs text-muted-foreground">{agtText("No matches.")}</p>
             ) : (
               <div className="py-6 text-center text-xs text-muted-foreground">
-                <p>No projects yet.</p>
+                <p>{agtText("No projects yet.")}</p>
                 <Button
                   size="sm"
                   variant="outline"
@@ -320,7 +321,7 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
                   onClick={() => void addFolder()}
                   disabled={picking || busy}
                 >
-                  <FolderPlus className="h-3.5 w-3.5" /> Add folder
+                  <FolderPlus className="h-3.5 w-3.5" />{" " + agtText("Add folder")}
                 </Button>
               </div>
             )
@@ -343,7 +344,7 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
                       checked={selected}
                       disabled={lockedRow || busy}
                       onChange={() => toggle(path)}
-                      aria-label={`Select ${path}`}
+                      aria-label={agtText("Select {arg1}", { arg1: String(path) })}
                     />
                     <span className="min-w-0 shrink-0 truncate font-medium">{label}</span>
                     <span className="min-w-0 flex-1 truncate text-muted-foreground" title={path}>{path}</span>
@@ -356,9 +357,9 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
                       size="icon"
                       variant="ghost"
                       className="h-7 w-7 shrink-0"
-                      aria-label={`Remove ${path}`}
+                      aria-label={agtText("Remove {arg1}", { arg1: String(path) })}
                       disabled={lockedRow || busy}
-                      title={lockedRow ? "The issue's repository is always included" : undefined}
+                      title={lockedRow ? agtText("The issue's repository is always included") : undefined}
                       onClick={() => toggle(path)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -368,7 +369,7 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
                 {selected ? (
                   <div className="mt-1 pl-6 text-xs" data-testid="select-projects-branch">
                     <BranchPicker
-                      label="Branch"
+                      label={agtText("Branch")}
                       workdir={path}
                       value={draft[idx]?.baseRef ?? ""}
                       onChange={(next) => pickRef(path, next)}
@@ -387,7 +388,7 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
         {tooManyRepositories(dedupedCount) ? (
           <p className="flex items-center gap-1.5 text-xs text-warning">
             <TriangleAlert className="h-3.5 w-3.5" />
-            {dedupedCount} repositories — preparation may be slow. There is no hard limit.
+            {dedupedCount}{" " + agtText("repositories — preparation may be slow. There is no hard limit.")}
           </p>
         ) : null}
 
@@ -399,13 +400,13 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
         ) : null}
 
         {draft.length === 0 ? (
-          <p className="text-xs text-warning">Select at least one project.</p>
+          <p className="text-xs text-warning">{agtText("Select at least one project.")}</p>
         ) : null}
 
         <div className="flex items-center justify-between gap-2">
           <span className="min-w-0 truncate text-xs text-muted-foreground">
-            {draft.length} selected
-            {draft.length !== dedupeSelections(draft).length ? " (some share a git root)" : ""}
+            {draft.length}{" " + agtText("selected")}
+            {draft.length !== dedupeSelections(draft).length ? agtText(" (some share a git root)") : ""}
           </span>
           <div className="flex shrink-0 items-center gap-1">
             <button
@@ -416,7 +417,7 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
               className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <GitBranch className="size-3.5" aria-hidden />
-              Clone repository…
+              {agtText("Clone repository…")}
             </button>
             <button
               type="button"
@@ -426,7 +427,7 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
               className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Import className="size-3.5" aria-hidden />
-              Import sessions…
+              {agtText("Import sessions…")}
             </button>
           </div>
         </div>
@@ -435,11 +436,11 @@ export function SelectProjectsDialog({ open, onClose, value, onSave, lockedPath,
 
         <DialogFooter>
           <Button variant="ghost" onClick={close}>
-            Cancel
+            {agtText("Cancel")}
           </Button>
           <Button onClick={() => void save()} disabled={busy || picking || draft.length === 0}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-            Save
+            {agtText("Save")}
           </Button>
         </DialogFooter>
       </Dialog>

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { AlertTriangle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ interface Props {
  * so the user can't permanently hide a real problem.
  */
 export function TmuxMissingBanner({ show, onResolve }: Props) {
+  const agtText = useTranslations();
   const [dismissed, setDismissed] = useState(false);
   // Re-arm the banner on each false → true transition. Without this,
   // dismissing once would hide it for the rest of the session even if tmux
@@ -50,12 +52,12 @@ export function TmuxMissingBanner({ show, onResolve }: Props) {
         onClick={onResolve}
         className="h-7 border-warning/40 bg-warning/10 text-warning hover:bg-warning/20"
       >
-        Resolve
+        {agtText("Resolve")}
       </Button>
       <button
         type="button"
         onClick={() => setDismissed(true)}
-        aria-label="Dismiss"
+        aria-label={agtText("Dismiss")}
         className="rounded p-0.5 text-muted-foreground hover:bg-warning/10 hover:text-warning"
       >
         <X className="size-3.5" />

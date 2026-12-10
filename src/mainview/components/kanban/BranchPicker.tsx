@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowDownUp, GitBranch, RefreshCw } from "lucide-react";
 import { api, type BranchInfo } from "@/lib/api";
@@ -54,6 +55,7 @@ const formatAge = (ms: number): string => {
  * value still means "use HEAD" downstream so the picker can sit unselected.
  */
 export function BranchPicker({ workdir, value, onChange, onAutoSelect, className, label, title, placement, disabled }: Props) {
+  const agtText = useTranslations();
   // Branches are tagged with the workdir they were fetched for. Without the
   // tag, switching projects would let the auto-select effect below see the
   // previous repo's `branches` array (state updates from `setBranches([])`
@@ -231,10 +233,10 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
           diverged ? (
             <span
               className="ml-auto inline-flex items-center gap-0.5 text-xs font-medium text-warning"
-              title={`${selected?.name} has diverged from ${selected?.upstream ?? "the remote"} (${ahead} ahead, ${behind} behind) — fast-forward not possible`}
+              title={agtText("{arg1} has diverged from {arg2} ({arg3} ahead, {arg4} behind) — fast-forward not possible", { arg1: String(selected?.name), arg2: String(selected?.upstream ?? "the remote"), arg3: String(ahead), arg4: String(behind) })}
             >
               <ArrowDownUp className="size-3" aria-hidden />
-              diverged
+              {agtText("diverged")}
             </span>
           ) : (
             <span
@@ -242,7 +244,7 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
               title={`${behind} commit${behind === 1 ? "" : "s"} behind ${selected?.upstream ?? "the remote"} — pull to fast-forward`}
             >
               <ArrowDownToLine className="size-3" aria-hidden />
-              {behind} behind
+              {behind}{" " + agtText("behind")}
             </span>
           )
         )}
@@ -252,14 +254,14 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
           disabled={disabled || !workdir || pulling || fetching || !canPull}
           title={
             pullError
-              ? `Git pull failed: ${pullError}`
+              ? agtText("Git pull failed: {arg1}", { arg1: String(pullError) })
               : !selected || selected.remote
-                ? "Select a local branch to pull"
+                ? agtText("Select a local branch to pull")
                 : !selected.upstream
-                  ? `No upstream configured for ${selected.name}`
+                  ? agtText("No upstream configured for {arg1}", { arg1: String(selected.name) })
                   : diverged
-                    ? `${selected.name} has diverged from ${selected.upstream} — fast-forward will fail; reconcile it manually`
-                    : `Fast-forward ${selected.name} to ${selected.upstream} (git pull --ff-only)`
+                    ? agtText("{arg1} has diverged from {arg2} — fast-forward will fail; reconcile it manually", { arg1: String(selected.name), arg2: String(selected.upstream) })
+                    : agtText("Fast-forward {arg1} to {arg2} (git pull --ff-only)", { arg1: String(selected.name), arg2: String(selected.upstream) })
           }
           className={cn(
             "inline-flex items-center gap-1 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
@@ -268,7 +270,7 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
           )}
         >
           <ArrowDownToLine className={cn("size-3", pulling && "animate-pulse")} aria-hidden />
-          {pulling ? "Pulling…" : "Pull"}
+          {pulling ? agtText("Pulling…") : agtText("Pull")}
         </button>
         <button
           type="button"
@@ -276,8 +278,8 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
           disabled={disabled || !workdir || fetching || pulling}
           title={
             fetchError
-              ? `Git fetch failed: ${fetchError}`
-              : "Fetch all branches from remote (git fetch --all --prune)"
+              ? agtText("Git fetch failed: {arg1}", { arg1: String(fetchError) })
+              : agtText("Fetch all branches from remote (git fetch --all --prune)")
           }
           className={cn(
             "inline-flex items-center gap-1 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
@@ -285,7 +287,7 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
           )}
         >
           <RefreshCw className={cn("size-3", fetching && "animate-spin")} aria-hidden />
-          {fetching ? "Fetching…" : "Fetch"}
+          {fetching ? agtText("Fetching…") : agtText("Fetch")}
         </button>
       </div>
       <SearchSelect
@@ -295,8 +297,8 @@ export function BranchPicker({ workdir, value, onChange, onAutoSelect, className
         className="w-full"
         placement={placement}
         disabled={disabled}
-        title={title ?? (error ? `Couldn't list branches: ${error}` : undefined)}
-        placeholder="Search branches…"
+        title={title ?? (error ? agtText("Couldn't list branches: {arg1}", { arg1: String(error) }) : undefined)}
+        placeholder={agtText("Search branches…")}
         triggerTestId="branch-picker-trigger"
         emptyLabel="HEAD"
         leadingIcon={<GitBranch className="size-3.5" />}

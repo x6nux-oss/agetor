@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/react";
 /**
  * The dictation setup panel (docs/plans/agetor-whisper.md §4.5, §7.3): the
  * two models with their size, a plain description and licence, and what each
@@ -185,6 +186,7 @@ function errorCodeOf(e: unknown): DictationErrorCode {
  * Reads and writes the dictation store; the caller passes only the id.
  */
 export function DictationModelRow({ modelId }: { modelId: DictationModelId }): React.ReactElement | null {
+  const agtText = useTranslations();
   const snap = useDictation();
   const model = DICTATION_MODELS.find((m) => m.id === modelId);
   const [pending, setPending] = React.useState(false);
@@ -266,19 +268,19 @@ export function DictationModelRow({ modelId }: { modelId: DictationModelId }): R
             <span className="text-sm font-medium">{name}</span>
             <span className="text-2xs text-muted-foreground">{formatModelBytes(model.bytes)}</span>
             {recommended ? (
-              <span className="rounded-full bg-success/10 px-2 py-0.5 text-3xs font-medium text-success">Recommended</span>
+              <span className="rounded-full bg-success/10 px-2 py-0.5 text-3xs font-medium text-success">{agtText("Recommended")}</span>
             ) : null}
             {inUse && view.state === "ready" ? (
               <span
                 data-testid={`dictation-inuse-${modelId}`}
                 className="rounded-full bg-muted px-2 py-0.5 text-3xs font-medium text-muted-foreground"
               >
-                In use
+                {agtText("In use")}
               </span>
             ) : null}
           </div>
           {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
-          <p className="mt-0.5 text-2xs text-muted-foreground">Licence: {model.licence}</p>
+          <p className="mt-0.5 text-2xs text-muted-foreground">{agtText("Licence:") + " "}{model.licence}</p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -289,56 +291,56 @@ export function DictationModelRow({ modelId }: { modelId: DictationModelId }): R
               disabled={pending || helperMissing}
               onClick={onDownload}
             >
-              Download
+              {agtText("Download")}
             </Button>
           ) : null}
           {view.state === "partial" ? (
             confirmRemove ? (
               <>
-                <span className="text-2xs text-muted-foreground">Discard {formatModelBytes(view.receivedBytes)} already downloaded?</span>
+                <span className="text-2xs text-muted-foreground">{agtText("Discard") + " "}{formatModelBytes(view.receivedBytes)}{" " + agtText("already downloaded?")}</span>
                 <Button size="sm" variant="destructive" data-testid={`dictation-remove-confirm-${modelId}`} disabled={pending} onClick={onRemove}>
-                  Discard
+                  {agtText("Discard")}
                 </Button>
                 <Button size="sm" variant="ghost" data-testid={`dictation-remove-keep-${modelId}`} onClick={() => setConfirmRemove(false)}>
-                  Keep
+                  {agtText("Keep")}
                 </Button>
               </>
             ) : (
               <>
                 <Button size="sm" data-testid={`dictation-download-${modelId}`} disabled={pending || helperMissing} onClick={onDownload}>
-                  Resume download
+                  {agtText("Resume download")}
                 </Button>
                 <Button size="sm" variant="ghost" data-testid={`dictation-remove-${modelId}`} disabled={pending} onClick={() => setConfirmRemove(true)}>
-                  Discard
+                  {agtText("Discard")}
                 </Button>
               </>
             )
           ) : null}
           {busy ? (
             <Button size="sm" variant="outline" data-testid={`dictation-cancel-${modelId}`} disabled={pending} onClick={onCancel}>
-              Cancel
+              {agtText("Cancel")}
             </Button>
           ) : null}
           {view.state === "ready" ? (
             confirmRemove ? (
               <>
-                <span className="text-2xs text-muted-foreground">Remove {formatModelBytes(model.bytes)}?</span>
+                <span className="text-2xs text-muted-foreground">{agtText("Remove") + " "}{formatModelBytes(model.bytes)}?</span>
                 <Button size="sm" variant="destructive" data-testid={`dictation-remove-confirm-${modelId}`} disabled={pending} onClick={onRemove}>
-                  Remove
+                  {agtText("Remove")}
                 </Button>
                 <Button size="sm" variant="ghost" data-testid={`dictation-remove-keep-${modelId}`} onClick={() => setConfirmRemove(false)}>
-                  Keep
+                  {agtText("Keep")}
                 </Button>
               </>
             ) : (
               <>
                 {!inUse ? (
                   <Button size="sm" data-testid={`dictation-use-${modelId}`} disabled={pending} onClick={onUse}>
-                    Use this model
+                    {agtText("Use this model")}
                   </Button>
                 ) : null}
                 <Button size="sm" variant="ghost" data-testid={`dictation-remove-${modelId}`} disabled={pending} onClick={() => setConfirmRemove(true)}>
-                  Remove
+                  {agtText("Remove")}
                 </Button>
               </>
             )
@@ -350,7 +352,7 @@ export function DictationModelRow({ modelId }: { modelId: DictationModelId }): R
         <div className="mt-3 space-y-1">
           <div
             role="progressbar"
-            aria-label={`Downloading ${name}`}
+            aria-label={agtText("Downloading {arg1}", { arg1: String(name) })}
             aria-valuemin={0}
             aria-valuemax={view.totalBytes}
             aria-valuenow={Math.min(view.receivedBytes, view.totalBytes)}
@@ -367,18 +369,18 @@ export function DictationModelRow({ modelId }: { modelId: DictationModelId }): R
       {view.state === "verifying" ? (
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground" data-testid={`dictation-verifying-${modelId}`}>
           <Loader2 aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
-          Verifying…
+          {agtText("Verifying…")}
         </p>
       ) : null}
       {view.state === "partial" ? (
         <p className="mt-2 text-2xs text-muted-foreground">
-          Paused at {formatModelBytes(view.receivedBytes)} of {formatModelBytes(model.bytes)}. It continues where it stopped.
+          {agtText("Paused at") + " "}{formatModelBytes(view.receivedBytes)} of {formatModelBytes(model.bytes)}{agtText(". It continues where it stopped.")}
         </p>
       ) : null}
       {view.state === "ready" ? (
         <p className="mt-2 flex items-center gap-1 text-2xs text-success" data-testid={`dictation-ready-${modelId}`}>
           <Check aria-hidden className="size-3" />
-          Ready
+          {agtText("Ready")}
         </p>
       ) : null}
       {errorText ? (
@@ -406,6 +408,7 @@ export function DictationSetup({ open, onClose }: DictationSetupProps): React.Re
 
 /** The open panel. Split out so a closed panel holds no store subscription. */
 function DictationSetupDialog({ onClose }: { onClose: () => void }): React.ReactElement {
+  const agtText = useTranslations();
   const snap = useDictation();
   // A fresh look every time the panel opens: a download may have finished while it was closed.
   React.useEffect(() => {
@@ -426,9 +429,9 @@ function DictationSetupDialog({ onClose }: { onClose: () => void }): React.React
       <div data-testid="dictation-setup" className="flex min-h-0 flex-1 flex-col">
         <DialogHeader>
           <div className="min-w-0">
-            <DialogTitle id="dictation-setup-title">Set up dictation</DialogTitle>
+            <DialogTitle id="dictation-setup-title">{agtText("Set up dictation")}</DialogTitle>
             <DialogDescription id="dictation-setup-description">
-              Speak into any text field and Agetor types what you said. Choose a speech model to download.
+              {agtText("Speak into any text field and Agetor types what you said. Choose a speech model to download.")}
             </DialogDescription>
           </div>
           <DialogClose onClick={onClose} />
@@ -436,13 +439,12 @@ function DictationSetupDialog({ onClose }: { onClose: () => void }): React.React
 
         <DialogBody className="space-y-3 text-sm">
           <p className="text-xs text-muted-foreground" data-testid="dictation-privacy-note">
-            The model is downloaded once from Hugging Face, and only when you press Download. After that dictation runs on
-            this Mac: your audio never leaves it.
+            {agtText("The model is downloaded once from Hugging Face, and only when you press Download. After that dictation runs on this Mac: your audio never leaves it.")}
           </p>
 
           {status === null && !statusFailed ? (
             <p className="text-xs text-muted-foreground" data-testid="dictation-loading">
-              {statusLoading ? "Loading…" : ""}
+              {statusLoading ? agtText("Loading…") : ""}
             </p>
           ) : null}
           {status === null && statusFailed ? (
@@ -450,16 +452,16 @@ function DictationSetupDialog({ onClose }: { onClose: () => void }): React.React
               tone="danger"
               action={
                 <Button size="sm" variant="ghost" onClick={() => void refreshStatus()}>
-                  Try again
+                  {agtText("Try again")}
                 </Button>
               }
             >
-              Couldn&apos;t load the dictation status.
+              {agtText("Couldn't load the dictation status.")}
             </Notice>
           ) : null}
           {status?.helper === "missing" ? (
             <Notice tone="warning" data-testid="dictation-helper-missing">
-              Dictation isn&apos;t included in this build.
+              {agtText("Dictation isn't included in this build.")}
             </Notice>
           ) : null}
 
@@ -471,7 +473,7 @@ function DictationSetupDialog({ onClose }: { onClose: () => void }): React.React
 
           {chosenReady ? (
             <Notice tone="info" data-testid="dictation-ready-note">
-              Dictation is ready. Close this panel and press the mic in a text field, or press Cmd+D.
+              {agtText("Dictation is ready. Close this panel and press the mic in a text field, or press Cmd+D.")}
             </Notice>
           ) : null}
 
@@ -481,8 +483,7 @@ function DictationSetupDialog({ onClose }: { onClose: () => void }): React.React
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3">
             <p className="min-w-0 flex-1 basis-48 text-xs text-muted-foreground">
-              Dictation needs microphone access. macOS asks the first time you dictate. If you said no, allow it in System
-              Settings.
+              {agtText("Dictation needs microphone access. macOS asks the first time you dictate. If you said no, allow it in System Settings.")}
             </p>
             <Button
               size="sm"
@@ -492,14 +493,14 @@ function DictationSetupDialog({ onClose }: { onClose: () => void }): React.React
                 void dictationApi().openMicrophoneSettings().catch(() => {});
               }}
             >
-              Open System Settings
+              {agtText("Open System Settings")}
             </Button>
           </div>
         </DialogBody>
 
         <DialogFooter>
           <Button variant="outline" size="sm" data-testid="dictation-setup-close" onClick={onClose}>
-            Close
+            {agtText("Close")}
           </Button>
         </DialogFooter>
       </div>
