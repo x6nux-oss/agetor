@@ -45,7 +45,7 @@ jobs:
 
       - name: Smoke-test built Windows installer and CLI
         shell: pwsh
-        run: ./scripts/smoke-windows.ps1
+        run: ./scripts/smoke-windows.ps1 -RequireGui
 
       - name: Store tested Windows download
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -2,7 +2,8 @@
 # belong to the runner's user. Never use this script against an existing app.
 param(
   [string] $Artifacts = "artifacts-win",
-  [string] $ExpectedRepository = $env:AGETOR_WINDOWS_RELEASE_REPOSITORY
+  [string] $ExpectedRepository = $env:AGETOR_WINDOWS_RELEASE_REPOSITORY,
+  [switch] $RequireGui
 )
 $ErrorActionPreference = "Stop"
 if ($env:GITHUB_ACTIONS -ne "true" -or $env:RUNNER_OS -ne "Windows" -or $env:RUNNER_ENVIRONMENT -ne "github-hosted") {
@@ -18,6 +19,7 @@ $env:AGETOR_DATA_DIR = Join-Path $work "app data"
 $env:AGETOR_HEADLESS_NOTIFICATIONS = "0"
 $installer = $null
 $launcher = $null
+$uiProbe = $null
 
 function Assert-Asset([string] $Name) {
   $path = Join-Path $artifactsPath $Name
@@ -82,6 +84,7 @@ try {
   $env:AGETOR_API_PORT = [string] $port
   $launcher = Start-Process -FilePath $launchPath -WorkingDirectory (Split-Path $launchPath) -PassThru
 
+  $ready = $false
   $deadline = [DateTime]::UtcNow.AddSeconds(90)
   do {
     try {
@@ -90,13 +93,24 @@ try {
         & $cli --no-daemon --data-dir $env:AGETOR_DATA_DIR --json ls
         if ($LASTEXITCODE -eq 0) {
           Write-Host "Packaged Windows app installed; its launcher opened the local core and the standalone CLI listed tasks."
-          return
+          $ready = $true
+          break
         }
       }
     } catch { } # still starting
     Start-Sleep -Milliseconds 700
   } while ([DateTime]::UtcNow -lt $deadline)
-  throw "The installed app did not become ready on loopback in 90 seconds."
+  if (!$ready) { throw "The installed app did not become ready on loopback in 90 seconds." }
+  if ($RequireGui) {
+    $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $probePath = Join-Path $PSScriptRoot 'smoke-windows-ui.ps1'
+    $uiProbe = Start-Process -FilePath $ps -ArgumentList @(
+      '-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-STA','-File',
+      ('"' + $probePath + '"'), '-AppRoot', ('"' + $app + '"')
+    ) -NoNewWindow -PassThru
+    if (!$uiProbe.WaitForExit(100000)) { throw "Native Windows GUI automation timed out." }
+    if ($uiProbe.ExitCode -ne 0) { throw "Native Windows GUI smoke failed." }
+  }
 } catch {
   Get-ChildItem -LiteralPath $env:TEMP -Filter "agetor-setup-error-*.log" |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1 |
@@ -105,6 +119,7 @@ try {
   if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 30 | Write-Host }
   throw
 } finally {
+  Stop-Tree $uiProbe
   Stop-Tree $launcher
   Stop-Tree $installer
   Remove-Item Env:AGETOR_SETUP_NO_LAUNCH -ErrorAction SilentlyContinue
